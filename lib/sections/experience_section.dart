@@ -257,16 +257,18 @@ class _EducationCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            item.period,
-            style: AppTypography.mono(
-              context,
-              fontSize: 12,
-              color: palette.accent,
-              fontWeight: FontWeight.w600,
+          if (item.period.isNotEmpty) ...[
+            Text(
+              item.period,
+              style: AppTypography.mono(
+                context,
+                fontSize: 12,
+                color: palette.accent,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
+            const SizedBox(height: 8),
+          ],
           Text(
             item.title,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
