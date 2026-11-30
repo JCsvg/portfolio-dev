@@ -18,7 +18,7 @@ class PortfolioData {
     location: 'Londrina, PR',
     email: 'jota.santos.correia@gmail.com',
     githubUrl: 'https://github.com/JCsvg',
-    linkedinUrl: 'https://www.linkedin.com/in/jo%C3%A3o-carlos-09700719b/',
+    linkedinUrl: 'https://www.linkedin.com/in/jcsvg/',
     lattesUrl: 'http://lattes.cnpq.br/8933955749860918',
     heroSummary:
         'Mestrando em Ciência da Computação na UEL. '
@@ -406,7 +406,7 @@ class PortfolioData {
       label: 'LinkedIn',
       value: 'Perfil',
       actionLabel: 'Conectar',
-      url: 'https://www.linkedin.com/in/jo%C3%A3o-carlos-09700719b/',
+      url: 'https://www.linkedin.com/in/jcsvg/',
     ),
     ContactItem(
       label: 'Currículo',
