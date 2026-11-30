@@ -24,32 +24,26 @@ class PortfolioData {
         'Mestrando em Ciência da Computação na UEL. '
         'Construo aplicações web e mobile, do banco de dados à tela que o usuário vê.',
     aboutParagraphs: [
-      'Sou João Carlos, chamado de JC. Concluo o bacharelado em Ciência da '
-          'Computação na Universidade Estadual de Londrina (UEL) em dezembro '
-          'de 2026 e pretendo iniciar o mestrado em 2027. Fiz parte da diretoria '
-          'da Codifica, empresa júnior da UEL, de 2023 a 2025.',
-      'No dia a dia trabalho de ponta a ponta: do back-end em PHP/Laravel, '
-          'Python e PostgreSQL às interfaces web em React e mobile em Flutter. '
-          'Também participo de pesquisa em otimização de código C/C++ com '
-          'LLVM/RISC-V e desenvolvo meu TCC com 10 a 12 diretrizes de IHC para '
-          'jogos de RPG voltadas a jogadores com TDAH.',
+      'Sou João Carlos (JC). Concluí Ciência da Computação na UEL em dezembro '
+          'de 2026, com um TCC de diretrizes de IHC para jogos de RPG. No mestrado, '
+          'também na UEL, continuo essa pesquisa e trabalho na aplicação das '
+          'diretrizes, na linha Metodologias e Técnicas de Computação.',
+      'Presidi a Codifica, empresa júnior da UEL, de 2023 a 2025, e estive na '
+          'diretoria do centro acadêmico em toda a graduação. Fui membro do PET '
+          'Computação & Design de 2024 a 2026 e hoje sou colaborador. Nas horas '
+          'livres, crio jogos e estudo game design.',
     ],
     codeCardLines: [
       CodeLineData(text: 'final dev = {'),
       CodeLineData(text: "  'nome': 'João Carlos (JC)',", highlightKey: 'nome'),
       CodeLineData(text: "  'cidade': 'Londrina, PR',", highlightKey: 'cidade'),
       CodeLineData(
-        text: "  'formacao': 'CC · UEL (Dez/2026)',",
+        text: "  'formacao': 'Bacharel CC (2026) · Mestrando UEL',",
         highlightKey: 'formacao',
       ),
       CodeLineData(
-        text: "  'stack': ['Laravel', 'React', 'Flutter', 'SQL', 'C/C++'],",
-        highlightKey: 'stack',
-      ),
-      CodeLineData(text: "  'so': 'Arch Linux (Omarchy)',", highlightKey: 'so'),
-      CodeLineData(
-        text: "  'meta2027': 'Mestrado + estágio flexível ou júnior',",
-        highlightKey: 'meta2027',
+        text: "  'foco': ['web', 'mobile', 'banco de dados'],",
+        highlightKey: 'foco',
       ),
       CodeLineData(text: '};'),
     ],
@@ -57,24 +51,24 @@ class PortfolioData {
 
   static const List<MetricItem> metrics = [
     MetricItem(
-      value: '270 h',
-      label: 'Estágio GAIA GovLearn',
-      detail: 'PHP 8.4, Laravel 13, React 19 e PostgreSQL 17 no AVA da UEL.',
+      value: '2 anos',
+      label: 'Presidente da Codifica',
+      detail: 'Empresa júnior da UEL, de 2023 a 2025.',
     ),
     MetricItem(
-      value: '2.085 h',
+      value: 'Desde 2024',
       label: 'PET Computação & Design',
-      detail: 'Extensão universitária desde setembro de 2024 na UEL.',
+      detail: 'Membro até 2026, hoje colaborador.',
     ),
     MetricItem(
-      value: '55 telas',
-      label: 'Aplicativo MOBIcode',
-      detail: 'Interface em Flutter para mobilidade urbana em Londrina.',
+      value: '2027',
+      label: 'Mestrado na UEL',
+      detail: 'Linha Metodologias e Técnicas de Computação.',
     ),
     MetricItem(
-      value: 'Dez/2026',
-      label: 'Conclusão na UEL',
-      detail: 'Ciência da Computação, nota 10,0 em TCC I e IA.',
+      value: '10,0',
+      label: 'Nota em TCC I',
+      detail: 'Diretrizes de IHC para jogos de RPG.',
     ),
   ];
 
