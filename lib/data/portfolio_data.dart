@@ -66,9 +66,9 @@ class PortfolioData {
       detail: 'Linha Metodologias e Técnicas de Computação.',
     ),
     MetricItem(
-      value: '10,0',
-      label: 'Nota em TCC I',
-      detail: 'Diretrizes de IHC para jogos de RPG.',
+      value: '2026',
+      label: 'Bacharel em Ciência da Computação',
+      detail: 'UEL, com TCC em diretrizes de IHC para jogos de RPG.',
     ),
   ];
 

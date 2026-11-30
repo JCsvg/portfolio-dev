@@ -37,16 +37,6 @@ class AboutSection extends StatelessWidget {
             if (i < profile.aboutParagraphs.length - 1)
               const SizedBox(height: 16),
           ],
-          const SizedBox(height: 20),
-          Wrap(
-            spacing: 10,
-            runSpacing: 10,
-            children: [
-              _FactTag(label: 'Base: ${profile.location}'),
-              const _FactTag(label: 'SO diário: Arch Linux (Omarchy)'),
-              const _FactTag(label: 'Meta 2027: Mestrado + estágio ou júnior'),
-            ],
-          ),
         ],
       ),
     );
@@ -190,30 +180,3 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
-class _FactTag extends StatelessWidget {
-  const _FactTag({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: palette.surfaceElevated,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: palette.border),
-      ),
-      child: Text(
-        label,
-        style: AppTypography.mono(
-          context,
-          fontSize: 11.5,
-          color: palette.textSecondary,
-        ),
-      ),
-    );
-  }
-}
