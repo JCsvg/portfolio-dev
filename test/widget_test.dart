@@ -146,7 +146,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('CineTela'), findsOneWidget);
     expect(find.text('MOBIcode'), findsOneWidget);
-    expect(find.text('Loja de Software'), findsNothing);
+    expect(find.text('Controle de Estoque'), findsNothing);
     expect(find.byType(ProjectCard), findsNWidgets(3));
     await tester.tap(find.byKey(const Key('filter-mobile')));
     await tester.pumpAndSettle();

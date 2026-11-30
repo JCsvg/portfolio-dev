@@ -322,15 +322,30 @@ class PortfolioData {
       repoUrl: 'https://github.com/JCsvg/spark-analise-climatica',
     ),
     ProjectItem(
-      id: 'loja-software',
-      title: 'Loja de Software',
+      id: 'controle-estoque',
+      title: 'Controle de Estoque',
       category: ProjectCategory.dataSql,
       summary:
-          'Sistema de terminal para uma loja de software, com cadastro de clientes, '
-          'produtos, vendedores, vendas e estoque. Os dados ficam no MySQL, e os '
-          'relatórios de vendas cruzam as tabelas com JOIN.',
+          'Sistema de terminal em Python que controla o estoque de uma loja, com preço '
+          'de custo, preço de venda e quantidade de cada produto no MySQL. A venda só '
+          'passa se houver saldo, baixa o estoque na hora e gera um recibo com data.',
       techStack: ['Python', 'MySQL', 'SQL', 'mysql-connector'],
       visualKind: ProjectVisualKind.databaseSchema,
+      imageAsset: 'assets/projects/estoque-capa.webp',
+      gallery: [
+        (
+          asset: 'assets/projects/estoque-menu.webp',
+          caption: 'Menu e tabela do estoque',
+        ),
+        (
+          asset: 'assets/projects/estoque-vendas.webp',
+          caption: 'Vendas com cliente, vendedor e produto',
+        ),
+        (
+          asset: 'assets/projects/estoque-vendedor.webp',
+          caption: 'Vendas de um vendedor',
+        ),
+      ],
       repoUrl: 'https://github.com/JCsvg/Projeto-BD',
     ),
     ProjectItem(
@@ -356,6 +371,21 @@ class PortfolioData {
           'CODE da UEL.',
       techStack: ['Python', 'pygame', 'PyInstaller'],
       visualKind: ProjectVisualKind.fightingGame,
+      imageAsset: 'assets/projects/medieval-ataque.webp',
+      gallery: [
+        (
+          asset: 'assets/projects/medieval-ataque.webp',
+          caption: 'Ataque do Necromante',
+        ),
+        (
+          asset: 'assets/projects/medieval-magia.webp',
+          caption: 'Pulo com magia',
+        ),
+        (
+          asset: 'assets/projects/medieval-cavaleiro.webp',
+          caption: 'Golpe do Cavaleiro',
+        ),
+      ],
       repoUrl:
           'https://github.com/PET-CODE-UEL/jogos-pet/tree/main/medieval-fighters',
     ),
