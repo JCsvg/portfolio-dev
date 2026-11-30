@@ -389,7 +389,7 @@ break
 default:s=null}s=A.a_(s,t.N)
 return s},
 aVN(){var s=A.cT().b,r=s==null?null:s.canvasKitVariant
-s=A.aYI(A.aPv(B.Nk,r==null?"auto":r))
+s=A.aYI(A.aPv(B.Nj,r==null?"auto":r))
 return new A.aa(s,new A.awV(),A.a2(s).h("aa<1,j>"))},
 aXP(a,b){return b+a},
 a11(){var s=0,r=A.Q(t.m),q,p,o,n
@@ -11477,7 +11477,7 @@ case 4:s=l.a
 s===$&&A.a()
 s=A.bv(s,200)
 r=A.bv(A.a4S(l,B.py,B.My),24)
-q=A.bv(A.a4S(l,B.py,B.Nu),32)
+q=A.bv(A.a4S(l,B.py,B.Nt),32)
 p=A.bv(l.a,10)
 o=A.bv(l.a,12)
 l.d===$&&A.a()
@@ -11487,8 +11487,8 @@ break
 case 5:s=l.a
 s===$&&A.a()
 s=A.bv(A.Bt(s+240),40)
-r=A.bv(A.a4S(l,B.pA,B.Oc),24)
-q=A.bv(A.a4S(l,B.pA,B.Od),32)
+r=A.bv(A.a4S(l,B.pA,B.Ob),24)
+q=A.bv(A.a4S(l,B.pA,B.Oc),32)
 p=A.bv(l.a+15,8)
 o=A.bv(l.a+15,12)
 l.d===$&&A.a()
@@ -19790,7 +19790,7 @@ r.toString
 A.eT(r)
 q=a.i(0,"swipeEdge")
 q.toString
-return new A.o3(s,r,B.Nb[A.e2(q)])},
+return new A.o3(s,r,B.Na[A.e2(q)])},
 Ei:function Ei(a,b){this.a=a
 this.b=b},
 o3:function o3(a,b,c){this.a=a
@@ -22056,7 +22056,7 @@ if(a.as!==q)return q?-1:1
 return 0},
 aPl(a,b){var s=A.a2(b).h("aa<1,dH>")
 s=A.a_(new A.aa(b,new A.a5M(),s),s.h("aB.E"))
-return A.aOA(!0,s,a,B.NI,!0,B.It,null)},
+return A.aOA(!0,s,a,B.NH,!0,B.It,null)},
 azt(a){var s
 try{a.dT()}catch(s){a.Pw()}a.w=B.a3E
 try{a.bk(A.aYD())}catch(s){}},
@@ -22726,7 +22726,7 @@ _.as=!0
 _.at=!1
 _.$ti=d},
 a8M(a,b){var s
-if(a.j(0,b))return new A.KX(B.NJ)
+if(a.j(0,b))return new A.KX(B.NI)
 s=A.b([],t.fJ)
 A.c7()
 a.nE(new A.a8N(b,A.ay(t.u),s))
@@ -27443,7 +27443,7 @@ OQ(a,b){var s=A.b([],t.Di)
 B.b.F(s,a)
 return new A.fb(s,b)},
 aJO(a,b){var s,r,q,p
-if(a==="")return A.OQ(B.NR,b==null?B.bW:b)
+if(a==="")return A.OQ(B.NQ,b==null?B.bW:b)
 s=new A.ajh(a,B.dq,a.length)
 s.uw()
 r=A.b([],t.Di)
@@ -28719,7 +28719,7 @@ a80(a){var s=a/100
 return(s<=0.0031308?s*12.92:1.055*Math.pow(s,0.4166666666666667)-0.055)*255},
 azH(a){var s=Math.pow(Math.abs(a),0.42)
 return A.qE(a)*400*s/(s+27.13)},
-azI(a){var s=A.aA1(a,B.Ob),r=A.azH(s[0]),q=A.azH(s[1]),p=A.azH(s[2])
+azI(a){var s=A.aA1(a,B.Oa),r=A.azH(s[0]),q=A.azH(s[1]),p=A.azH(s[2])
 return Math.atan2((r+q-2*p)/9,(11*r+-12*q+p)/11)},
 aPZ(a,b){var s,r,q,p,o,n=B.i.bl(b,4)<=1?0:100,m=(b&1)===0?0:100
 if(b<4){s=(a-n*0.7152-m*0.0722)/0.2126
@@ -30786,7 +30786,7 @@ wB(){var s=this.as
 s===$&&A.a()
 return s},
 wC(a,b,c,d){var s,r,q,p
-if(a<0||b<0)return B.NK
+if(a<0||b<0)return B.NJ
 s=this.a
 s===$&&A.a()
 s=s.a
@@ -30805,7 +30805,7 @@ l.push(new A.ee(n[0],n[1],n[2],n[3],B.l2[m]))}return l},
 d1(a){var s,r,q=this.a
 q===$&&A.a()
 s=q.a.getGlyphPositionAtCoordinate(a.a,a.b)
-r=B.Nd[J.ah(s.affinity.value)]
+r=B.Nc[J.ah(s.affinity.value)]
 return new A.ab(J.ah(s.pos),r)},
 Lu(a){var s=this.a
 s===$&&A.a()
@@ -36329,7 +36329,7 @@ ab7(){var s=this,r=s.r
 if(r==null){r=s.r=new A.Kr(s.c)
 r.d=new A.a6i(s)}return r},
 KE(a){var s,r,q,p,o,n,m=this
-if(B.b.v(B.Om,a.type)){s=m.ab7()
+if(B.b.v(B.Ol,a.type)){s=m.ab7()
 s.toString
 r=m.c.$0()
 q=r.b
@@ -36342,7 +36342,7 @@ if(m.f!==B.p5){m.f=B.p5
 m.RN()}}return m.d.a.a1X(a)},
 RN(){var s,r
 for(s=this.w,r=0;r<s.length;++r)s[r].$1(this.f)},
-a1W(a){if(B.b.v(B.Ny,a))return this.f===B.hS
+a1W(a){if(B.b.v(B.Nx,a))return this.f===B.hS
 return!1}}
 A.a6j.prototype={
 $0(){return new A.jZ(Date.now(),0,!1)},
@@ -43249,7 +43249,7 @@ if(o>0)return s
 return null}}
 A.amw.prototype={
 D(a,b){this.OU(b,0,b.length,!1)},
-bA(){this.OU(B.NF,0,0,!0)}}
+bA(){this.OU(B.NE,0,0,!0)}}
 A.awc.prototype={
 OU(a,b,c,d){var s=this.b.aqB(a,b,c,d)
 if(s!=null)this.a.oo(s,0,s.length,d)}}
@@ -46553,7 +46553,7 @@ r=A.nU(B.Rf,B.e,r==null?1:r)
 r.toString
 q=p.ai(q.gn())
 if(q==null)q=1
-return A.aAP(A.aFN(null,B.v,new A.vh(q,B.N6,new A.cp(B.CQ,this.e)),s,1,B.Wr),r)}}
+return A.aAP(A.aFN(null,B.v,new A.vh(q,B.N5,new A.cp(B.CQ,this.e)),s,1,B.Wr),r)}}
 A.Jp.prototype={
 l(){var s=this,r=s.bJ$
 if(r!=null)r.K(s.ghJ())
@@ -50059,7 +50059,7 @@ A.x5.prototype={
 G(){return"_CornerId."+this.b}}
 A.mE.prototype={}
 A.vj.prototype={
-ln(){var s,r,q,p=this,o=A.aWR(B.Nr,new A.ac6(p,p.b.gaV().R(0,p.a.gaV()))),n=p.a
+ln(){var s,r,q,p=this,o=A.aWR(B.Nq,new A.ac6(p,p.b.gaV().R(0,p.a.gaV()))),n=p.a
 n.toString
 s=o.a
 r=p.pX(n,s)
@@ -54979,7 +54979,7 @@ return s.b}}
 A.jF.prototype={
 G(){return"_ListTileSlot."+this.b}}
 A.Vy.prototype={
-gDb(){return B.Nm},
+gDb(){return B.Nl},
 HT(a){var s,r=this
 switch(a.a){case 0:s=r.d
 break
@@ -55297,7 +55297,7 @@ r.f=s.d},
 $S:0}
 A.O4.prototype={
 L(a){var s=this.c.P(0,new A.f(0,40.95))
-return A.aFN(A.n8(null,B.HJ,!0),B.N,new A.vh(1,B.O0,new A.cp(B.CO,B.p)),s,1.25,B.Ws)}}
+return A.aFN(A.n8(null,B.HJ,!0),B.N,new A.vh(1,B.O_,new A.cp(B.CO,B.p)),s,1.25,B.Ws)}}
 A.qD.prototype={
 G(){return"MaterialType."+this.b}}
 A.Bo.prototype={
@@ -55767,7 +55767,7 @@ $R:3,
 $S:225}
 A.OK.prototype={
 a7h(a){var s=t.Tr
-s=A.a_(new A.aa(B.Nq,new A.adm(a),s),s.h("aB.E"))
+s=A.a_(new A.aa(B.Np,new A.adm(a),s),s.h("aB.E"))
 return s},
 j(a,b){if(b==null)return!1
 if(this===b)return!0
@@ -60641,7 +60641,7 @@ return new A.nt(r.a.cE(s.giC()),r.b,r.c)},
 d1(a){var s=this.b
 return s.a.c.d1(a.R(0,s.giC()))},
 qJ(){var s,r,q=this.b,p=q.giC()
-if(!isFinite(p.a)||!isFinite(p.b))return B.NM
+if(!isFinite(p.a)||!isFinite(p.b))return B.NL
 s=q.f
 if(s==null){s=q.a.c.qJ()
 q.f=s}if(p.j(0,B.e))r=s
@@ -69959,7 +69959,7 @@ break
 case 1:return A.O(q,r)}})
 return A.P($async$Fg,r)},
 aaR(a,b){var s,r,q,p
-if(a===b)return B.NQ
+if(a===b)return B.NP
 s=A.b([],t.QP)
 if(a==null)s.push(b)
 else{r=B.b.fv(B.f5,a)
@@ -71968,7 +71968,7 @@ A.m6.prototype={}
 A.P5.prototype={
 lR(a,b){var s,r,q,p,o,n=$.a1.ah$.d.c
 if(n==null||n.e==null)return!1
-for(s=t.C,r=0;r<2;++r){q=B.Nz[r]
+for(s=t.C,r=0;r<2;++r){q=B.Ny[r]
 p=n.e
 p.toString
 o=A.ayV(p,q,s)
@@ -72080,7 +72080,7 @@ this.hK()}}
 A.oP.prototype={
 k(a){return"Entry#"+A.by(this)+"("+this.d.k(0)+")"}}
 A.yC.prototype={
-ak(){return new A.Fs(A.ay(t.me),B.NH,null,null)},
+ak(){return new A.Fs(A.ay(t.me),B.NG,null,null)},
 axv(a,b){return this.w.$2(a,b)},
 atL(a,b){return this.x.$2(a,b)}}
 A.Fs.prototype={
@@ -72307,7 +72307,7 @@ r=n.gafc()
 q=n.a
 q=q.ch
 q.toString
-l.a=A.aEa(!0,A.aFj(B.v,r,s,q,A.aJG(),n.gagI(),m,n.gahd(),B.NP,!0,"nav",B.a1H),"Navigator Scope",!0,m,m,m,m)}else n.a.toString
+l.a=A.aEa(!0,A.aFj(B.v,r,s,q,A.aJG(),n.gagI(),m,n.gahd(),B.NO,!0,"nav",B.a1H),"Navigator Scope",!0,m,m,m,m)}else n.a.toString
 l.b=null
 s=n.a
 s.toString
@@ -74734,7 +74734,7 @@ h.H5()
 r=h.gabD()
 q=q.vw
 h.e!==$&&A.aZ()
-h.e=new A.Qs(f,new A.bX(B.PU,l),new A.qy(),p,B.cu,0,k,h.gadV(),h.gadX(),r,B.cu,0,j,h.gadP(),h.gadR(),r,i,B.NL,s,g.CW,g.cx,g.cy,o,g,n,m,g.x,q,new A.LI(),new A.LI())
+h.e=new A.Qs(f,new A.bX(B.PU,l),new A.qy(),p,B.cu,0,k,h.gadV(),h.gadX(),r,B.cu,0,j,h.gadP(),h.gadR(),r,i,B.NK,s,g.CW,g.cx,g.cy,o,g,n,m,g.x,q,new A.LI(),new A.LI())
 return h},
 xH(a,b){var s,r,q,p=this,o=p.a.c,n=o.a.a.length
 if(n<a.b||n<a.a)return
@@ -78160,7 +78160,7 @@ j(a,b){var s=this
 if(b==null)return!1
 if(J.L(b)!==A.t(s))return!1
 return b instanceof A.dI&&b.a===s.a&&b.b==s.b&&b.d===s.d&&A.cg(null,null)},
-gq(a){return A.D(this.a,this.b,null,this.d,A.aX(B.NG),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
+gq(a){return A.D(this.a,this.b,null,this.d,A.aX(B.NF),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)},
 k(a){return"IconData(U+"+B.c.pg(B.i.jr(this.a,16).toUpperCase(),5,"0")+")"}}
 A.qf.prototype={
 cr(a){return!this.w.j(0,a.w)},
@@ -79641,7 +79641,7 @@ b=r?a1:a3.fr
 if(b==null)b=a2.b.c.z
 a3=r?a1:a3.fx
 if(a3==null)a3=a2.b.c.Q
-a=new A.Bw(a4,s,q,p,m,o,n,a5,g===!0,a6,a7,i,h,l,k,j,f,new A.ux(a1),B.NN,e===!0,d,c,b,a3,A.aQE(a2))
+a=new A.Bw(a4,s,q,p,m,o,n,a5,g===!0,a6,a7,i,h,l,k,j,f,new A.ux(a1),B.NM,e===!0,d,c,b,a3,A.aQE(a2))
 if(!a.j(0,a0.e))a0.ac(new A.aqG(a0,a))},
 Ae(){if(this.d==null)this.qr()},
 Iz(){this.qr()},
@@ -85900,7 +85900,7 @@ r.z2()
 return s.aZ()},
 l(){var s,r,q,p,o=this
 for(s=o.b,r=s.length,q=o.gFi(),p=0;p<s.length;s.length===r||(0,A.o)(s),++p)s[p].K(q)
-o.b=B.NO
+o.b=B.NN
 o.y=!1
 o.dC()},
 en(a,b){return a.n_(b)},
@@ -90296,7 +90296,7 @@ $ies:1}
 A.aj.prototype={
 b6(a,b){var s=this.b2(new A.pK(a,b))
 return s instanceof A.bi?-1:s.b},
-gdk(){return B.NS},
+gdk(){return B.NR},
 jo(a,b){},
 k(a){return A.t(this).k(0)}}
 A.PX.prototype={}
@@ -90877,7 +90877,7 @@ n=l.e
 i=i?32:58
 f=l.r
 m=f.i(0,"hero")
-return new A.Dj(A.no(!0,k,A.cF(A.b([new A.Ck("jc.dev",B.pr,s,o,l.gajC(),r,new A.as1(l),k),A.k6(new A.yu(A.aGb(A.jV(new A.f0(B.ne,A.cF(A.b([new A.fn(A.aAM(new A.N5(B.nw,new A.as2(l),new A.as3(l),k),l.w==="hero"),m),new A.bh(k,g,k,k),new A.fn(new A.Cu(l.f,B.O6,k),f.i(0,"projects")),new A.bh(k,g,k,k),new A.fn(new A.Kk(B.nw,B.Mq,k),f.i(0,"about")),new A.bh(k,g,k,k),new A.fn(B.X0,f.i(0,"stack")),new A.bh(k,g,k,k),new A.fn(B.JQ,f.i(0,"experience")),new A.bh(k,g,k,k),new A.fn(B.HZ,f.i(0,"contact"))],e),B.aL,B.w,B.D),k),k,k),n,new A.at(h,i,h,48)),n,k),1)],e),B.Z,B.w,B.D),k,k,k,k,!0,k,k,k,l.gaec(),k,!0),new A.Mk(j.b,d,k),l.d)}}
+return new A.Dj(A.no(!0,k,A.cF(A.b([new A.Ck("jc.dev",B.pr,s,o,l.gajC(),r,new A.as1(l),k),A.k6(new A.yu(A.aGb(A.jV(new A.f0(B.ne,A.cF(A.b([new A.fn(A.aAM(new A.N5(B.nw,new A.as2(l),new A.as3(l),k),l.w==="hero"),m),new A.bh(k,g,k,k),new A.fn(new A.Cu(l.f,B.O5,k),f.i(0,"projects")),new A.bh(k,g,k,k),new A.fn(new A.Kk(B.nw,B.Mq,k),f.i(0,"about")),new A.bh(k,g,k,k),new A.fn(B.X0,f.i(0,"stack")),new A.bh(k,g,k,k),new A.fn(B.JQ,f.i(0,"experience")),new A.bh(k,g,k,k),new A.fn(B.HZ,f.i(0,"contact"))],e),B.aL,B.w,B.D),k),k,k),n,new A.at(h,i,h,48)),n,k),1)],e),B.Z,B.w,B.D),k,k,k,k,!0,k,k,k,l.gaec(),k,!0),new A.Mk(j.b,d,k),l.d)}}
 A.arY.prototype={
 $0(){return this.b.w=this.a.a},
 $S:0}
@@ -90908,7 +90908,7 @@ $0(){return this.a.mG("contact")},
 $S:0}
 A.Kk.prototype={
 L(a){var s,r,q,p,o,n,m=null,l=A.dD(a),k=A.b6(a,B.cb,t.w).w.a.a,j=A.dv(20),i=A.pA(l.d,1),h=t.p,g=A.b([],h)
-for(s=l.f,r=0;r<2;++r){q=B.Og[r]
+for(s=l.f,r=0;r<2;++r){q=B.Of[r]
 p=A.Z(a).ok.y
 q=A.b([A.bw(q,m,m,m,m,p==null?m:p.v1(s,1.65),m,m)],h)
 if(r<1)q.push(B.c6)
@@ -91017,7 +91017,7 @@ $0(){return this.a.d=this.b},
 $S:0}
 A.MD.prototype={
 L(a){var s,r,q=null,p=A.b6(a,B.cb,t.w).w,o=t.p,n=A.b([B.UJ,B.AG],o)
-for(s=0;s<3;++s)B.b.F(n,A.b([new A.ZL(B.MS[s],s===2,q)],o))
+for(s=0;s<3;++s)B.b.F(n,A.b([new A.ZL(B.Oo[s],s===2,q)],o))
 n.push(B.c6)
 if(p.a.a>=860){p=A.b([],o)
 for(s=0;s<3;++s){r=A.b([new A.k5(1,B.cM,new A.Gf(B.pC[s],q),q)],o)
@@ -91137,7 +91137,7 @@ return A.ic(r,"\xe7","c")},
 L(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g=this,f=null,e=A.dD(a0),d=B.c.tg(B.c.du(g.RM(g.e.a.a)),A.d4("\\s+",!0,!1)),c=g.a.d,b=A.a2(c).h("b0<1>"),a=A.a_(new A.b0(c,new A.asC(g,d),b),b.h("w.E"))
 c=A.b6(a0,B.cc,t.w).w
 b=A.b([],t.p)
-for(s=e.d,r=e.e,q=e.a,p=e.f,o=t.kK,n=0;n<5;++n){m=B.NA[n]
+for(s=e.d,r=e.e,q=e.a,p=e.f,o=t.kK,n=0;n<5;++n){m=B.Nz[n]
 l=A.bw(m.c,f,f,f,f,f,f,f)
 k=g.d===m
 j=A.fl(a0,k?q:p,12,B.m,f)
@@ -91200,7 +91200,7 @@ A.R2.prototype={
 L(a){return A.a9A(new A.aiV(this,A.dD(a)))}}
 A.aiV.prototype={
 $2(a,a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f=null,e=a0.b,d=e>=660,c=t.p,b=A.b([B.UK,B.c6],c)
-for(s=this.b,r=s.d,s=s.f,q=e-216,p=0;p<5;++p){o=B.N3[p]
+for(s=this.b,r=s.d,s=s.f,q=e-216,p=0;p<5;++p){o=B.N2[p]
 n=d?200:e
 m=A.Z(a).ok.w
 m=m==null?f:m.Ib(B.d9)
@@ -92177,7 +92177,7 @@ s.r=A.b5(b).gn()
 if(a!==0)s.a=B.Mo[a]
 if(e!=null)s.smi(this.z[e])
 if(d===1){s.b=B.az
-if(f!=null&&f!==0)s.d=B.Of[f]
+if(f!=null&&f!==0)s.d=B.Oe[f]
 if(g!=null&&g!==0)s.e=B.Op[g]
 if(h!=null&&h!==4)s.ax=h
 if(i!=null&&i!==0)s.c=i}this.x.push(s)},
@@ -92769,7 +92769,7 @@ if((c4&4)!==0)c8.push(B.B4)
 c9=A.aZn(c6)
 c=A.a8V(c9)
 b6=c9.length>1?B.b.he(c9,1):e1
-n.push(new A.Zq(c7,c,b6,a0,a,B.pK[c3],A.aTb(c8),B.Nf[c5],A.b5(a1)))
+n.push(new A.Zq(c7,c,b6,a0,a,B.pK[c3],A.aTb(c8),B.Ne[c5],A.b5(a1)))
 continue A
 case 44:a=r.getUint16(s.b,!0)
 a0=r.getUint16(s.b+=2,!0)
@@ -92875,7 +92875,7 @@ r=a.ju(s)
 q=a.CQ(0)
 p=c?this.a9e(a.LQ(q)):a.wI(q)
 o=new A.bA($.S().r,B.B,null,null,A.b([],t.v))
-o.svy(B.N_[e])
+o.svy(B.MZ[e])
 b.y.push(o)
 b.ch=o
 A:for(n=0,m=0;n<s;++n)switch(r[n]){case 0:l=p[m]
@@ -93663,7 +93663,7 @@ $S:27}
 A.aov.prototype={
 $1(a0){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b=this,a=null
 if(a0==="SourceGraphic")return B.Mw
-if(a0==="SourceAlpha")return B.Oe
+if(a0==="SourceAlpha")return B.Od
 s=b.a
 if(s.v(0,a0))return a
 r=b.b.i(0,a0)
@@ -98626,7 +98626,7 @@ B.jE=new A.lY()
 B.E2=new A.adv()
 B.a51=new A.ae2()
 B.E4=new A.ae6()
-B.Og=s(["Sou Jo\xe3o Carlos (JC). Conclu\xed Ci\xeancia da Computa\xe7\xe3o na UEL em dezembro de 2026, com um TCC de diretrizes de IHC para jogos de RPG. No mestrado, tamb\xe9m na UEL, continuo essa pesquisa e trabalho na aplica\xe7\xe3o das diretrizes, na linha Metodologias e T\xe9cnicas de Computa\xe7\xe3o.","Presidi a Codifica, empresa j\xfanior da UEL, de 2023 a 2025, e estive na diretoria do centro acad\xeamico em toda a gradua\xe7\xe3o. Fui membro do PET Computa\xe7\xe3o & Design de 2024 a 2026 e hoje sou colaborador. Nas horas livres, procuro criar/estudar alguns jogos e estudar game design."],t.s)
+B.Of=s(["Sou Jo\xe3o Carlos (JC). Conclu\xed Ci\xeancia da Computa\xe7\xe3o na UEL em dezembro de 2026, com um TCC de diretrizes de IHC para jogos de RPG. No mestrado, tamb\xe9m na UEL, continuo essa pesquisa e trabalho na aplica\xe7\xe3o das diretrizes, na linha Metodologias e T\xe9cnicas de Computa\xe7\xe3o.","Presidi a Codifica, empresa j\xfanior da UEL, de 2023 a 2025, e estive na diretoria do centro acad\xeamico em toda a gradua\xe7\xe3o. Fui membro do PET Computa\xe7\xe3o & Design de 2024 a 2026 e hoje sou colaborador. Nas horas livres, procuro criar/estudar alguns jogos e estudar game design."],t.s)
 B.Dl=new A.ln()
 B.Dm=new A.ln()
 B.Dn=new A.ln()
@@ -98663,7 +98663,7 @@ B.aC=new A.akN()
 B.cI=new A.akP()
 B.dD=new A.akR()
 B.ek=new A.RX(0,0,0,0)
-B.NN=s([],A.a7("r<a4u>"))
+B.NM=s([],A.a7("r<a4u>"))
 B.a52=new A.akZ()
 B.bu={}
 B.lj=new A.bm(B.bu,[],t.li)
@@ -98918,8 +98918,8 @@ B.BY=new A.dR(0,-1)
 B.cv=new A.rY(0,"clamp")
 B.Hv=new A.A(0.9333333333333333,0.06274509803921569,0.06666666666666667,0.0784313725490196,B.h)
 B.ML=s([B.A,B.dG,B.Hv],t.t_)
-B.O_=s([0,0.47,1],t.n)
-B.Lp=new A.lP(B.BY,B.n0,B.cv,B.ML,B.O_,null)
+B.NZ=s([0,0.47,1],t.n)
+B.Lp=new A.lP(B.BY,B.n0,B.cv,B.ML,B.NZ,null)
 B.D8=new A.cz(null,null,null,null,null,B.Lp,B.ak)
 B.ci=new A.LW(0,"background")
 B.Il=new A.ut(B.D8,B.ci,null,null)
@@ -99065,8 +99065,8 @@ B.JI=new A.A7(null)
 B.JJ=new A.A9(0,"noOpinion")
 B.JK=new A.A9(1,"enabled")
 B.eY=new A.A9(2,"disabled")
-B.Ne=s([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.2126,0.7152,0.0722,0,0],t.n)
-B.JL=new A.uM(null,null,B.Ne,B.nI)
+B.Nd=s([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.2126,0.7152,0.0722,0,0],t.n)
+B.JL=new A.uM(null,null,B.Nd,B.nI)
 B.oE=new A.bN(0,"incrementable")
 B.kf=new A.bN(1,"scrollable")
 B.kg=new A.bN(10,"link")
@@ -99111,20 +99111,20 @@ B.kO=new A.pU(!1,!1,!1,!0)
 B.oI=new A.pV(!1,!1,!1,!1)
 B.oJ=new A.pV(!1,!1,!1,!0)
 B.JM=new A.Af(null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.N7=s(["Desenvolvi partes de um ambiente virtual de aprendizagem para a capacita\xe7\xe3o de servidores p\xfablicos municipais, com cursos, turmas, matr\xedculas, submiss\xf5es e boletim.","Trabalhei do banco de dados \xe0s interfaces web, com regras de neg\xf3cio no back-end e telas em React."],t.s)
-B.Nv=s(["React","TypeScript","PostgreSQL","Laravel","Docker"],t.s)
-B.JN=new A.uS("Est\xe1gio em desenvolvimento full stack","Departamento de Computa\xe7\xe3o da UEL \xb7 AVA (GAIA GovLearn)","2026","Est\xe1gio",B.N7,B.Nv)
+B.N6=s(["Desenvolvi partes de um ambiente virtual de aprendizagem para a capacita\xe7\xe3o de servidores p\xfablicos municipais, com cursos, turmas, matr\xedculas, submiss\xf5es e boletim.","Trabalhei do banco de dados \xe0s interfaces web, com regras de neg\xf3cio no back-end e telas em React."],t.s)
+B.Nu=s(["React","TypeScript","PostgreSQL","Laravel","Docker"],t.s)
+B.JN=new A.uS("Est\xe1gio em desenvolvimento full stack","Departamento de Computa\xe7\xe3o da UEL \xb7 AVA (GAIA GovLearn)","2026","Est\xe1gio",B.N6,B.Nu)
 B.Mk=s(["Fui membro at\xe9 2026 e sigo como colaborador durante o mestrado.","Participei do desenvolvimento do MOBIcode, aplicativo em Flutter de mobilidade urbana para Londrina.","Ajudei a escrever artigos do grupo e fui autor de alguns.","Colaborei na apostila de Python do grupo."],t.s)
 B.Mv=s(["Flutter","Dart","Python","Extens\xe3o"],t.s)
 B.JP=new A.uS("PET Computa\xe7\xe3o & Design","ProPET / UEL","2024 a Atual","Colaborador",B.Mk,B.Mv)
 B.MN=s(["Ajudei na capacita\xe7\xe3o de novos membros com um curso de Flutter que criei.","Liderei a administra\xe7\xe3o e a reestrutura\xe7\xe3o da empresa."],t.s)
 B.MP=s(["Gest\xe3o","Empresa j\xfanior","Flutter"],t.s)
-B.JO=new A.uS("Presidente","Codifica \xb7 Empresa j\xfanior da UEL","2023 a 2025","Gest\xe3o",B.MN,B.MP)
-B.MS=s([B.JN,B.JP,B.JO],A.a7("r<uS>"))
+B.JO=new A.uS("Empresa j\xfanior da UEL","Presidente da Codifica","2023 a 2025","Gest\xe3o",B.MN,B.MP)
+B.Oo=s([B.JN,B.JP,B.JO],A.a7("r<uS>"))
 B.MH=s(["Linha de pesquisa Metodologias e T\xe9cnicas de Computa\xe7\xe3o.","Continuo a pesquisa do TCC sobre diretrizes de IHC para jogos de RPG e trabalho na aplica\xe7\xe3o delas."],t.s)
 B.JH=new A.uH("Mestrado em Ci\xeancia da Computa\xe7\xe3o",u.E,"2027 a Atual",B.MH)
-B.NT=s(["TCC: diretrizes de IHC para jogos de RPG."],t.s)
-B.JF=new A.uH("Bacharelado em Ci\xeancia da Computa\xe7\xe3o",u.E,"2021 a 2026",B.NT)
+B.NS=s(["TCC: diretrizes de IHC para jogos de RPG."],t.s)
+B.JF=new A.uH("Bacharelado em Ci\xeancia da Computa\xe7\xe3o",u.E,"2021 a 2026",B.NS)
 B.MQ=s(["Flutter na Udemy: Flutter 5 em 1, Flutter Android/iOS e Flutter 2.0 Web.","Introdu\xe7\xe3o a Docker (Udemy).","Introdu\xe7\xe3o a MySQL (Alfahelix)."],t.s)
 B.JG=new A.uH("Certifica\xe7\xf5es","Udemy e Alfahelix","",B.MQ)
 B.pC=s([B.JH,B.JF,B.JG],A.a7("r<uH>"))
@@ -99338,20 +99338,20 @@ B.QI=new A.kq("experience","Experi\xeancia")
 B.QK=new A.kq("contact","Contato")
 B.pr=s([B.QL,B.QJ,B.QM,B.QI,B.QK],A.a7("r<kq>"))
 B.Lx=s([192,193,194],t.t)
-B.Nt=s([1373.2198709594231,-1100.4251190754821,-7.278681089101213],t.n)
-B.N5=s([-271.815969077903,559.6580465940733,-32.46047482791194],t.n)
+B.Ns=s([1373.2198709594231,-1100.4251190754821,-7.278681089101213],t.n)
+B.N4=s([-271.815969077903,559.6580465940733,-32.46047482791194],t.n)
 B.Or=s([1.9622899599665666,-57.173814538844006,308.7233197812385],t.n)
-B.Ly=s([B.Nt,B.N5,B.Or],t.zg)
+B.Ly=s([B.Ns,B.N4,B.Or],t.zg)
 B.ps=s(["text","multiline","number","phone","datetime","emailAddress","url","visiblePassword","name","address","none","webSearch","twitter"],t.s)
 B.LX=s([4,9,14,19],t.t)
-B.O7=s([137,80,78,71,13,10,26,10],t.Z)
+B.O6=s([137,80,78,71,13,10,26,10],t.Z)
 B.KJ=new A.nx(0,"png")
 B.KV=new A.ka(B.KJ,!1,0,"png")
-B.KH=new A.lN(B.O7,B.KV,0,"png")
-B.O8=s([71,73,70,56,55,97],t.Z)
-B.KG=new A.lN(B.O8,B.hU,1,"gif87a")
-B.Np=s([71,73,70,56,57,97],t.Z)
-B.KF=new A.lN(B.Np,B.hU,2,"gif89a")
+B.KH=new A.lN(B.O6,B.KV,0,"png")
+B.O7=s([71,73,70,56,55,97],t.Z)
+B.KG=new A.lN(B.O7,B.hU,1,"gif87a")
+B.No=s([71,73,70,56,57,97],t.Z)
+B.KF=new A.lN(B.No,B.hU,2,"gif89a")
 B.Lz=s([255,216,255],t.Z)
 B.KK=new A.nx(2,"jpeg")
 B.KZ=new A.ka(B.KK,!1,3,"jpeg")
@@ -99366,10 +99366,10 @@ B.M_=s([B.KH,B.KG,B.KF,B.KI,B.KE,B.KD],A.a7("r<lN>"))
 B.mV=new A.HX(0,"named")
 B.BQ=new A.HX(1,"anonymous")
 B.M8=s([B.mV,B.BQ],A.a7("r<HX>"))
-B.N8=s([0.41233895,0.35762064,0.18051042],t.n)
+B.N7=s([0.41233895,0.35762064,0.18051042],t.n)
 B.MA=s([0.2126,0.7152,0.0722],t.n)
-B.Ol=s([0.01932141,0.11916382,0.95034478],t.n)
-B.Ma=s([B.N8,B.MA,B.Ol],t.zg)
+B.Ok=s([0.01932141,0.11916382,0.95034478],t.n)
+B.Ma=s([B.N7,B.MA,B.Ok],t.zg)
 B.pt=s([0,4,12,1,5,13,3,7,15],t.t)
 B.a3V=new A.hn(0,1)
 B.a4_=new A.hn(0.5,1)
@@ -99392,16 +99392,16 @@ B.iU=new A.mn(5,"end")
 B.Mn=s([B.c7,B.ef,B.iT,B.fE,B.b7,B.iU],A.a7("r<mn>"))
 B.MI=s([2,1.13276676],t.n)
 B.LC=s([2.18349805,1.20311921],t.n)
-B.NW=s([2.33888662,1.28698796],t.n)
-B.NZ=s([2.48660575,1.36351941],t.n)
+B.NV=s([2.33888662,1.28698796],t.n)
+B.NY=s([2.48660575,1.36351941],t.n)
 B.Mt=s([2.62226596,1.44717976],t.n)
 B.MD=s([2.7514899,1.53385819],t.n)
-B.Nn=s([3.36298265,1.98288283],t.n)
+B.Nm=s([3.36298265,1.98288283],t.n)
 B.MR=s([4.08649929,2.23811846],t.n)
-B.Nc=s([4.85481134,2.47563463],t.n)
+B.Nb=s([4.85481134,2.47563463],t.n)
 B.Mz=s([5.62945551,2.72948597],t.n)
 B.MJ=s([6.43023796,2.98020421],t.n)
-B.pu=s([B.MI,B.LC,B.NW,B.NZ,B.Mt,B.MD,B.Nn,B.MR,B.Nc,B.Mz,B.MJ],t.zg)
+B.pu=s([B.MI,B.LC,B.NV,B.NY,B.Mt,B.MD,B.Nm,B.MR,B.Nb,B.Mz,B.MJ],t.zg)
 B.C7=new A.cr(0,"clear")
 B.C8=new A.cr(1,"src")
 B.Cn=new A.cr(2,"dst")
@@ -99473,29 +99473,29 @@ B.pz=s([B.a3F,B.a3K,B.a3I,B.a3J,B.a3H,B.a3G],A.a7("r<mF>"))
 B.pA=s([0,21,51,121,151,191,271,321,360],t.n)
 B.B=new A.C6(0,"nonZero")
 B.lu=new A.C6(1,"evenOdd")
-B.N_=s([B.B,B.lu],A.a7("r<C6>"))
-B.NX=s(["PHP","Dart","Python","TypeScript","C/C++","Bash","Ruby","LaTeX"],t.s)
-B.WH=new A.os("Linguagens",B.NX)
-B.Ns=s(["Rails","FastAPI","Flutter","React","Tailwind CSS"],t.s)
-B.WG=new A.os("Frameworks",B.Ns)
-B.N0=s(["PostgreSQL","Neo4j","MySQL"],t.s)
-B.WF=new A.os("Banco de Dados",B.N0)
-B.N9=s(["Git","LLVM","RISC-V","Linux","Docker"],t.s)
-B.WE=new A.os("Ferramentas",B.N9)
+B.MZ=s([B.B,B.lu],A.a7("r<C6>"))
+B.NW=s(["PHP","Dart","Python","TypeScript","C/C++","Bash","Ruby","LaTeX"],t.s)
+B.WH=new A.os("Linguagens",B.NW)
+B.Nr=s(["Rails","FastAPI","Flutter","React","Tailwind CSS"],t.s)
+B.WG=new A.os("Frameworks",B.Nr)
+B.N_=s(["PostgreSQL","Neo4j","MySQL"],t.s)
+B.WF=new A.os("Banco de Dados",B.N_)
+B.N8=s(["Git","LLVM","RISC-V","Linux","Docker"],t.s)
+B.WE=new A.os("Ferramentas",B.N8)
 B.MK=s(["POO","SOLID","Design Patterns","Scrum/Kanban","API RESTful"],t.s)
 B.WI=new A.os("Conceitos",B.MK)
-B.N3=s([B.WH,B.WG,B.WF,B.WE,B.WI],A.a7("r<os>"))
-B.N4=s([-1,0,0,1,0,0,-1,0,1,0,0,0,-1,1,0,1,1,1,1,0],t.n)
+B.N2=s([B.WH,B.WG,B.WF,B.WE,B.WI],A.a7("r<os>"))
+B.N3=s([-1,0,0,1,0,0,-1,0,1,0,0,0,-1,1,0,1,1,1,1,0],t.n)
 B.CL=new A.KM(2,"outer")
 B.o0=new A.A(0.09803921568627451,0,0,0,B.h)
 B.e=new A.f(0,0)
 B.Db=new A.en(0.2,B.CL,B.o0,B.e,11)
-B.N6=s([B.Db],t.sq)
+B.N5=s([B.Db],t.sq)
 B.AP=new A.Ei(0,"left")
 B.AQ=new A.Ei(1,"right")
-B.Nb=s([B.AP,B.AQ],A.a7("r<Ei>"))
+B.Na=s([B.AP,B.AQ],A.a7("r<Ei>"))
 B.a0=new A.Ev(0,"upstream")
-B.Nd=s([B.a0,B.j],A.a7("r<Ev>"))
+B.Nc=s([B.a0,B.j],A.a7("r<Ev>"))
 B.ad=new A.EB(0,"rtl")
 B.Q=new A.EB(1,"ltr")
 B.l2=s([B.ad,B.Q],A.a7("r<EB>"))
@@ -99504,18 +99504,18 @@ B.B0=new A.ox(1,"double")
 B.B1=new A.ox(2,"dotted")
 B.XH=new A.ox(3,"dashed")
 B.XJ=new A.ox(4,"wavy")
-B.Nf=s([B.XD,B.B0,B.B1,B.XH,B.XJ],A.a7("r<ox>"))
+B.Ne=s([B.XD,B.B0,B.B1,B.XH,B.XJ],A.a7("r<ox>"))
 B.Eu=new A.u1(0,"auto")
 B.Ev=new A.u1(1,"full")
 B.Ew=new A.u1(2,"chromium")
-B.Nk=s([B.Eu,B.Ev,B.Ew],A.a7("r<u1>"))
+B.Nj=s([B.Eu,B.Ev,B.Ew],A.a7("r<u1>"))
 B.cV=new A.jF(0,"leading")
 B.bM=new A.jF(1,"title")
 B.cW=new A.jF(2,"subtitle")
 B.eq=new A.jF(3,"trailing")
-B.Nm=s([B.cV,B.bM,B.cW,B.eq],A.a7("r<jF>"))
+B.Nl=s([B.cV,B.bM,B.cW,B.eq],A.a7("r<jF>"))
 B.bc=new A.ft(1,"fuchsia")
-B.Nq=s([B.ac,B.bc,B.I,B.b5,B.aE,B.b6],A.a7("r<ft>"))
+B.Np=s([B.ac,B.bc,B.I,B.b5,B.aE,B.b6],A.a7("r<ft>"))
 B.Bv=new A.x5(0,"topLeft")
 B.By=new A.x5(3,"bottomRight")
 B.a3x=new A.mE(B.Bv,B.By)
@@ -99524,44 +99524,44 @@ B.Bw=new A.x5(1,"topRight")
 B.Bx=new A.x5(2,"bottomLeft")
 B.a3y=new A.mE(B.Bw,B.Bx)
 B.a3z=new A.mE(B.Bx,B.Bw)
-B.Nr=s([B.a3x,B.a3A,B.a3y,B.a3z],A.a7("r<mE>"))
-B.Nu=s([35,30,20,25,30,35,30,25,25],t.n)
-B.Ny=s(["click","scroll"],t.s)
+B.Nq=s([B.a3x,B.a3A,B.a3y,B.a3z],A.a7("r<mE>"))
+B.Nt=s([35,30,20,25,30,35,30,25,25],t.n)
+B.Nx=s(["click","scroll"],t.s)
 B.Dg=new A.tP()
 B.iv=new A.Qm(1,"page")
 B.iw=new A.eI(B.br,B.iv)
-B.Nz=s([B.Dg,B.iw],A.a7("r<b4>"))
+B.Ny=s([B.Dg,B.iw],A.a7("r<b4>"))
 B.lA=new A.m7("Todos",0,"all")
 B.zE=new A.m7("Web",1,"fullStack")
 B.lz=new A.m7("Mobile",2,"mobile")
 B.il=new A.m7("Dados & SQL",3,"dataSql")
 B.ik=new A.m7("Sistemas",4,"systems")
-B.NA=s([B.lA,B.zE,B.lz,B.il,B.ik],A.a7("r<m7>"))
-B.NQ=s([],t.QP)
+B.Nz=s([B.lA,B.zE,B.lz,B.il,B.ik],A.a7("r<m7>"))
+B.NP=s([],t.QP)
 B.pE=s([],A.a7("r<b_r>"))
-B.NI=s([],t.D)
-B.NJ=s([],t.fJ)
-B.NM=s([],t.ER)
+B.NH=s([],t.D)
+B.NI=s([],t.fJ)
+B.NL=s([],t.ER)
 B.a5c=s([],t.ss)
 B.pD=s([],t.tc)
 B.i1=s([],t.jl)
 B.pF=s([],t.wi)
-B.NP=s([],A.a7("r<ku<@>>"))
-B.NS=s([],t.Vz)
-B.NR=s([],t.Di)
+B.NO=s([],A.a7("r<ku<@>>"))
+B.NR=s([],t.Vz)
+B.NQ=s([],t.Di)
 B.l3=s([],t.AO)
-B.NO=s([],t.D1)
+B.NN=s([],t.D1)
 B.i_=s([],t.QF)
-B.NK=s([],t.Lx)
-B.NL=s([],t.AS)
-B.NH=s([],t.p)
+B.NJ=s([],t.Lx)
+B.NK=s([],t.AS)
+B.NG=s([],t.p)
 B.pG=s([],t.n)
-B.NF=s([],t.t)
+B.NE=s([],t.t)
 B.t=s([],t.ee)
-B.NG=s([],t.XS)
+B.NF=s([],t.XS)
 B.Rd=new A.f(0,2)
 B.Da=new A.en(0.75,B.fX,B.o0,B.Rd,1.5)
-B.O0=s([B.Da],t.sq)
+B.O_=s([B.Da],t.sq)
 B.f5=s([B.cZ,B.cE,B.fV,B.fW,B.jy],t.QP)
 B.MM=s(["PHP 8.4","React 19","TypeScript","Vite","PostgreSQL 18","Docker"],t.s)
 B.T_=new A.kz(1,"cinemaSeats")
@@ -99569,59 +99569,59 @@ B.TF=new A.fh("assets/projects/cinetela-home.webp","Filmes em cartaz")
 B.Tj=new A.fh("assets/projects/cinetela-filme.webp","Sess\xf5es do filme")
 B.U7=new A.fh("assets/projects/cinetela-assentos.webp","Escolha de assentos")
 B.TB=new A.fh("assets/projects/cinetela-lanchonete.webp","Lanchonete")
-B.Oo=s([B.TF,B.Tj,B.U7,B.TB],t.k2)
-B.SW=new A.hd("cinetela","CineTela",B.zE,"Sistema de venda de ingressos de cinema, da escolha do filme e da sess\xe3o at\xe9 o assento, a lanchonete e o pagamento. O banco grava cada pedido numa transa\xe7\xe3o e n\xe3o deixa vender o mesmo assento duas vezes.",B.MM,B.T_,B.Oo,"assets/projects/cinetela-home.webp","https://github.com/JCsvg/cinetela","https://jcsvg.github.io/cinetela/")
-B.Na=s(["Flutter","Dart","signals","HTTP","Spring Boot","PostgreSQL"],t.s)
+B.On=s([B.TF,B.Tj,B.U7,B.TB],t.k2)
+B.SW=new A.hd("cinetela","CineTela",B.zE,"Sistema de venda de ingressos de cinema, da escolha do filme e da sess\xe3o at\xe9 o assento, a lanchonete e o pagamento. O banco grava cada pedido numa transa\xe7\xe3o e n\xe3o deixa vender o mesmo assento duas vezes.",B.MM,B.T_,B.On,"assets/projects/cinetela-home.webp","https://github.com/JCsvg/cinetela","https://jcsvg.github.io/cinetela/")
+B.N9=s(["Flutter","Dart","signals","HTTP","Spring Boot","PostgreSQL"],t.s)
 B.SZ=new A.kz(0,"mobileScreens")
 B.i0=s([],t.k2)
-B.SS=new A.hd("mobicode","MOBIcode",B.lz,"App de mobilidade urbana para o transporte coletivo de Londrina, feito em equipe no PET e apresentado no Pr\xf3-Ensino 2025 e 2026. Fiz o app em Flutter a partir do prot\xf3tipo no Figma e escrevi a especifica\xe7\xe3o do banco de dados.",B.Na,B.SZ,B.i0,"assets/projects/mobicode-capa.webp","https://github.com/PET-CODE-UEL/mobicode",null)
+B.SS=new A.hd("mobicode","MOBIcode",B.lz,"App de mobilidade urbana para o transporte coletivo de Londrina, feito em equipe no PET e apresentado no Pr\xf3-Ensino 2025 e 2026. Fiz o app em Flutter a partir do prot\xf3tipo no Figma e escrevi a especifica\xe7\xe3o do banco de dados.",B.N9,B.SZ,B.i0,"assets/projects/mobicode-capa.webp","https://github.com/PET-CODE-UEL/mobicode",null)
 B.MB=s(["Flutter","Dart","signals","Python","Sockets TCP","Docker"],t.s)
 B.T0=new A.kz(2,"p2pWhiteboard")
 B.Uc=new A.fh("assets/projects/sdwb-sala.webp","Cria\xe7\xe3o da sala")
 B.Tf=new A.fh("assets/projects/sdwb-quadro.webp","Quadro branco compartilhado")
-B.ND=s([B.Uc,B.Tf],t.k2)
-B.SR=new A.hd("sdwb","SDWB \xb7 Quadro Branco Distribu\xeddo",B.lz,"Quadro branco em que os participantes de uma sala desenham juntos, com os tra\xe7os indo direto de um computador para os outros. Foi feito para a disciplina de Sistemas Distribu\xeddos, usa rel\xf3gios de Lamport e troca o coordenador quando ele sai.",B.MB,B.T0,B.ND,null,"https://github.com/JCsvg/quadro-branco",null)
+B.NC=s([B.Uc,B.Tf],t.k2)
+B.SR=new A.hd("sdwb","SDWB \xb7 Quadro Branco Distribu\xeddo",B.lz,"Quadro branco em que os participantes de uma sala desenham juntos, com os tra\xe7os indo direto de um computador para os outros. Foi feito para a disciplina de Sistemas Distribu\xeddos, usa rel\xf3gios de Lamport e troca o coordenador quando ele sai.",B.MB,B.T0,B.NC,null,"https://github.com/JCsvg/quadro-branco",null)
 B.MC=s(["PostgreSQL 18","PL/pgSQL","SQL","Docker","mise"],t.s)
 B.zF=new A.kz(3,"databaseSchema")
 B.SQ=new A.hd("surveys-so","Integra\xe7\xe3o de Surveys Stack Overflow",B.il,"Trabalho de Banco de Dados 2 que integra as pesquisas de desenvolvedores do Stack Overflow de 2023 a 2025 num esquema normalizado no PostgreSQL. Fun\xe7\xf5es e triggers em PL/pgSQL fazem a carga e mant\xeam a integra\xe7\xe3o atualizada.",B.MC,B.zF,B.i0,"assets/projects/surveys.webp",null,null)
-B.Oj=s(["Python","OpenCV","NumPy","Tesseract","pytest"],t.s)
+B.Oi=s(["Python","OpenCV","NumPy","Tesseract","pytest"],t.s)
 B.T2=new A.kz(5,"licensePlate")
 B.Ti=new A.fh("assets/projects/alpr-placa.webp","Placa localizada na foto")
 B.TL=new A.fh("assets/projects/alpr-etapas.webp","Etapas do reconhecimento")
-B.MT=s([B.Ti,B.TL],t.k2)
-B.ST=new A.hd("alpr","Reconhecedor de Placas (ALPR)",B.ik,"Sistema que localiza a placa na foto de um ve\xedculo, identifica se ela \xe9 Antiga ou Mercosul e l\xea os caracteres. \xc9 o trabalho final de Processamento de Imagens, com a detec\xe7\xe3o feita s\xf3 por t\xe9cnicas cl\xe1ssicas, sem deep learning.",B.Oj,B.T2,B.MT,"assets/projects/alpr-placa.webp","https://github.com/JCsvg/crUEL_PDI_Reconhedor_de_Placas",null)
+B.MS=s([B.Ti,B.TL],t.k2)
+B.ST=new A.hd("alpr","Reconhecedor de Placas (ALPR)",B.ik,"Sistema que localiza a placa na foto de um ve\xedculo, identifica se ela \xe9 Antiga ou Mercosul e l\xea os caracteres. \xc9 o trabalho final de Processamento de Imagens, com a detec\xe7\xe3o feita s\xf3 por t\xe9cnicas cl\xe1ssicas, sem deep learning.",B.Oi,B.T2,B.MS,"assets/projects/alpr-placa.webp","https://github.com/JCsvg/crUEL_PDI_Reconhedor_de_Placas",null)
 B.LY=s(["Python","PySpark 4.1","Docker","Jupyter","matplotlib"],t.s)
 B.T1=new A.kz(4,"sparkPipeline")
 B.SX=new A.hd("spark-clima","An\xe1lise Clim\xe1tica com Apache Spark",B.il,"An\xe1lise feita em dupla que cruza s\xe9ries hist\xf3ricas de temperatura e de emiss\xf5es de CO2 num cluster Apache Spark em Docker. Minha parte foi a sess\xe3o Spark, a limpeza dos dados (ETL) e as quatro primeiras perguntas.",B.LY,B.T1,B.i0,"assets/projects/spark-clima.webp","https://github.com/JCsvg/spark-analise-climatica",null)
-B.NC=s(["Python","MySQL","SQL","mysql-connector"],t.s)
+B.NB=s(["Python","MySQL","SQL","mysql-connector"],t.s)
 B.U4=new A.fh("assets/projects/estoque-menu.webp","Menu e tabela do estoque")
 B.U8=new A.fh("assets/projects/estoque-vendas.webp","Vendas com cliente, vendedor e produto")
 B.Tp=new A.fh("assets/projects/estoque-vendedor.webp","Vendas de um vendedor")
-B.Oi=s([B.U4,B.U8,B.Tp],t.k2)
-B.SU=new A.hd("controle-estoque","Controle de Estoque",B.il,"Sistema de terminal em Python que controla o estoque de uma loja, com pre\xe7o de custo, pre\xe7o de venda e quantidade de cada produto no MySQL. A venda s\xf3 passa se houver saldo, baixa o estoque na hora e gera um recibo com data.",B.NC,B.zF,B.Oi,"assets/projects/estoque-capa.webp","https://github.com/JCsvg/Projeto-BD",null)
-B.N1=s(["Python","Pygame","PyOpenGL","NumPy"],t.s)
+B.Oh=s([B.U4,B.U8,B.Tp],t.k2)
+B.SU=new A.hd("controle-estoque","Controle de Estoque",B.il,"Sistema de terminal em Python que controla o estoque de uma loja, com pre\xe7o de custo, pre\xe7o de venda e quantidade de cada produto no MySQL. A venda s\xf3 passa se houver saldo, baixa o estoque na hora e gera um recibo com data.",B.NB,B.zF,B.Oh,"assets/projects/estoque-capa.webp","https://github.com/JCsvg/Projeto-BD",null)
+B.N0=s(["Python","Pygame","PyOpenGL","NumPy"],t.s)
 B.T3=new A.kz(6,"solarSystem")
-B.SV=new A.hd("sistema-solar","Simulador do Sistema Solar",B.ik,"Simula\xe7\xe3o 3D do Sistema Solar com planetas texturizados, \xf3rbitas e c\xe2mera livre controlada pelo teclado. Foi um exerc\xedcio da disciplina de Computa\xe7\xe3o Gr\xe1fica, escrito em Python sobre o OpenGL.",B.N1,B.T3,B.i0,"assets/projects/sistema-solar.webp","https://github.com/JCsvg/crUEL-Computacao_Grafica",null)
-B.N2=s(["Python","pygame","PyInstaller"],t.s)
+B.SV=new A.hd("sistema-solar","Simulador do Sistema Solar",B.ik,"Simula\xe7\xe3o 3D do Sistema Solar com planetas texturizados, \xf3rbitas e c\xe2mera livre controlada pelo teclado. Foi um exerc\xedcio da disciplina de Computa\xe7\xe3o Gr\xe1fica, escrito em Python sobre o OpenGL.",B.N0,B.T3,B.i0,"assets/projects/sistema-solar.webp","https://github.com/JCsvg/crUEL-Computacao_Grafica",null)
+B.N1=s(["Python","pygame","PyInstaller"],t.s)
 B.T4=new A.kz(7,"fightingGame")
 B.Tx=new A.fh("assets/projects/medieval-ataque.webp","Ataque do Necromante")
 B.TW=new A.fh("assets/projects/medieval-magia.webp","Pulo com magia")
 B.TK=new A.fh("assets/projects/medieval-cavaleiro.webp","Golpe do Cavaleiro")
-B.O4=s([B.Tx,B.TW,B.TK],t.k2)
-B.SY=new A.hd("medieval-fighters","Medieval Fighters",B.ik,"Jogo de luta 2D para dois jogadores no mesmo teclado, em que um Necromante enfrenta um Cavaleiro em rounds com placar. Fiz o jogo em Python para o PET CODE da UEL.",B.N2,B.T4,B.O4,"assets/projects/medieval-ataque.webp","https://github.com/PET-CODE-UEL/jogos-pet/tree/main/medieval-fighters",null)
-B.O6=s([B.SW,B.SS,B.SR,B.SQ,B.ST,B.SX,B.SU,B.SV,B.SY],A.a7("r<hd>"))
+B.O3=s([B.Tx,B.TW,B.TK],t.k2)
+B.SY=new A.hd("medieval-fighters","Medieval Fighters",B.ik,"Jogo de luta 2D para dois jogadores no mesmo teclado, em que um Necromante enfrenta um Cavaleiro em rounds com placar. Fiz o jogo em Python para o PET CODE da UEL.",B.N1,B.T4,B.O3,"assets/projects/medieval-ataque.webp","https://github.com/PET-CODE-UEL/jogos-pet/tree/main/medieval-fighters",null)
+B.O5=s([B.SW,B.SS,B.SR,B.SQ,B.ST,B.SX,B.SU,B.SV,B.SY],A.a7("r<hd>"))
 B.Mf=s([0.001200833568784504,0.002389694492170889,0.0002795742885861124],t.n)
-B.NB=s([0.0005891086651375999,0.0029785502573438758,0.0003270666104008398],t.n)
+B.NA=s([0.0005891086651375999,0.0029785502573438758,0.0003270666104008398],t.n)
 B.Mx=s([0.00010146692491640572,0.0005364214359186694,0.0032979401770712076],t.n)
-B.Ob=s([B.Mf,B.NB,B.Mx],t.zg)
-B.Oc=s([45,95,45,20,45,90,45,45,45],t.n)
-B.Od=s([120,120,20,45,20,15,20,120,120],t.n)
+B.Oa=s([B.Mf,B.NA,B.Mx],t.zg)
+B.Ob=s([45,95,45,20,45,90,45,45,45],t.n)
+B.Oc=s([120,120,20,45,20,15,20,120,120],t.n)
 B.Xf=new A.i3(!0,0,0,0,0)
-B.Oe=s([B.Xf],t.FQ)
+B.Od=s([B.Xf],t.FQ)
 B.at=new A.wk(0,"butt")
 B.iS=new A.wk(1,"round")
 B.X6=new A.wk(2,"square")
-B.Of=s([B.at,B.iS,B.X6],A.a7("r<wk>"))
+B.Oe=s([B.at,B.iS,B.X6],A.a7("r<wk>"))
 B.e_=new A.hP(0,"controlModifier")
 B.e0=new A.hP(1,"shiftModifier")
 B.e1=new A.hP(2,"altModifier")
@@ -99633,7 +99633,7 @@ B.lo=new A.hP(7,"functionModifier")
 B.vS=new A.hP(8,"symbolModifier")
 B.pI=s([B.e_,B.e0,B.e1,B.e2,B.ll,B.lm,B.ln,B.lo,B.vS],A.a7("r<hP>"))
 B.l4=s([!0,!1],t.HZ)
-B.Om=s(["pointerdown","pointermove","pointerleave","pointerup","pointercancel","touchstart","touchend","touchmove","touchcancel","mousedown","mousemove","mouseleave","mouseup","wheel"],t.s)
+B.Ol=s(["pointerdown","pointermove","pointerleave","pointerup","pointercancel","touchstart","touchend","touchmove","touchcancel","mousedown","mousemove","mouseleave","mouseup","wheel"],t.s)
 B.pJ=s([1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304,8388608,16777216,33554432,67108864,134217728,268435456,536870912,1073741824,2147483648],t.t)
 B.kU=new A.h6(100)
 B.JZ=new A.h6(200)
@@ -100363,57 +100363,57 @@ B.M3=s([54,null,null,8589935158],t.Z)
 B.M4=s([55,null,null,8589935159],t.Z)
 B.M5=s([56,null,null,8589935160],t.Z)
 B.M7=s([57,null,null,8589935161],t.Z)
-B.Ng=s([8589934852,8589934852,8589934853,null],t.Z)
+B.Nf=s([8589934852,8589934852,8589934853,null],t.Z)
 B.LF=s([4294967555,null,4294967555,null],t.Z)
 B.LG=s([4294968065,null,null,8589935154],t.Z)
 B.LH=s([4294968066,null,null,8589935156],t.Z)
 B.LI=s([4294968067,null,null,8589935158],t.Z)
 B.LJ=s([4294968068,null,null,8589935160],t.Z)
 B.LO=s([4294968321,null,null,8589935157],t.Z)
-B.Nh=s([8589934848,8589934848,8589934849,null],t.Z)
+B.Ng=s([8589934848,8589934848,8589934849,null],t.Z)
 B.LE=s([4294967423,null,null,8589935150],t.Z)
 B.LK=s([4294968069,null,null,8589935153],t.Z)
 B.LD=s([4294967309,null,null,8589935117],t.Z)
 B.LL=s([4294968070,null,null,8589935159],t.Z)
 B.LP=s([4294968327,null,null,8589935152],t.Z)
-B.Ni=s([8589934854,8589934854,8589934855,null],t.Z)
+B.Nh=s([8589934854,8589934854,8589934855,null],t.Z)
 B.LM=s([4294968071,null,null,8589935155],t.Z)
 B.LN=s([4294968072,null,null,8589935161],t.Z)
-B.Nj=s([8589934850,8589934850,8589934851,null],t.Z)
-B.vN=new A.db(["*",B.LQ,"+",B.LR,"-",B.LS,".",B.LT,"/",B.LU,"0",B.LV,"1",B.LW,"2",B.LZ,"3",B.M0,"4",B.M1,"5",B.M2,"6",B.M3,"7",B.M4,"8",B.M5,"9",B.M7,"Alt",B.Ng,"AltGraph",B.LF,"ArrowDown",B.LG,"ArrowLeft",B.LH,"ArrowRight",B.LI,"ArrowUp",B.LJ,"Clear",B.LO,"Control",B.Nh,"Delete",B.LE,"End",B.LK,"Enter",B.LD,"Home",B.LL,"Insert",B.LP,"Meta",B.Ni,"PageDown",B.LM,"PageUp",B.LN,"Shift",B.Nj],A.a7("db<j,M<v?>>"))
+B.Ni=s([8589934850,8589934850,8589934851,null],t.Z)
+B.vN=new A.db(["*",B.LQ,"+",B.LR,"-",B.LS,".",B.LT,"/",B.LU,"0",B.LV,"1",B.LW,"2",B.LZ,"3",B.M0,"4",B.M1,"5",B.M2,"6",B.M3,"7",B.M4,"8",B.M5,"9",B.M7,"Alt",B.Nf,"AltGraph",B.LF,"ArrowDown",B.LG,"ArrowLeft",B.LH,"ArrowRight",B.LI,"ArrowUp",B.LJ,"Clear",B.LO,"Control",B.Ng,"Delete",B.LE,"End",B.LK,"Enter",B.LD,"Home",B.LL,"Insert",B.LP,"Meta",B.Nh,"PageDown",B.LM,"PageUp",B.LN,"Shift",B.Ni],A.a7("db<j,M<v?>>"))
 B.M6=s([B.pS,null,null,B.vy],t.L)
-B.NU=s([B.vk,null,null,B.vz],t.L)
+B.NT=s([B.vk,null,null,B.vz],t.L)
 B.MG=s([B.vl,null,null,B.vA],t.L)
-B.Nl=s([B.vm,null,null,B.de],t.L)
+B.Nk=s([B.vm,null,null,B.de],t.L)
 B.Lv=s([B.vn,null,null,B.vB],t.L)
-B.O9=s([B.vo,null,null,B.le],t.L)
-B.O5=s([B.vp,null,null,B.ff],t.L)
+B.O8=s([B.vo,null,null,B.le],t.L)
+B.O4=s([B.vp,null,null,B.ff],t.L)
 B.Me=s([B.vq,null,null,B.df],t.L)
-B.Ok=s([B.vr,null,null,B.fg],t.L)
-B.O3=s([B.vs,null,null,B.dg],t.L)
+B.Oj=s([B.vr,null,null,B.fg],t.L)
+B.O2=s([B.vs,null,null,B.dg],t.L)
 B.Mc=s([B.vt,null,null,B.lf],t.L)
 B.LA=s([B.vu,null,null,B.dh],t.L)
 B.Mp=s([B.vv,null,null,B.fh],t.L)
-B.NV=s([B.vw,null,null,B.di],t.L)
-B.NY=s([B.vx,null,null,B.fi],t.L)
+B.NU=s([B.vw,null,null,B.di],t.L)
+B.NX=s([B.vx,null,null,B.fi],t.L)
 B.Mg=s([B.dX,B.dX,B.fd,null],t.L)
-B.Oa=s([B.i4,null,B.i4,null],t.L)
-B.MU=s([B.c2,null,null,B.df],t.L)
-B.MV=s([B.bR,null,null,B.dg],t.L)
-B.MW=s([B.bS,null,null,B.dh],t.L)
-B.Oh=s([B.c3,null,null,B.di],t.L)
-B.O1=s([B.l8,null,null,B.lf],t.L)
+B.O9=s([B.i4,null,B.i4,null],t.L)
+B.MT=s([B.c2,null,null,B.df],t.L)
+B.MU=s([B.bR,null,null,B.dg],t.L)
+B.MV=s([B.bS,null,null,B.dh],t.L)
+B.Og=s([B.c3,null,null,B.di],t.L)
+B.O0=s([B.l8,null,null,B.lf],t.L)
 B.Mh=s([B.dW,B.dW,B.fc,null],t.L)
-B.Nw=s([B.b2,null,null,B.de],t.L)
-B.MX=s([B.db,null,null,B.ff],t.L)
+B.Nv=s([B.b2,null,null,B.de],t.L)
+B.MW=s([B.db,null,null,B.ff],t.L)
 B.Mb=s([B.i3,null,null,B.ld],t.L)
-B.MY=s([B.dc,null,null,B.fh],t.L)
-B.O2=s([B.fb,null,null,B.le],t.L)
+B.MX=s([B.dc,null,null,B.fh],t.L)
+B.O1=s([B.fb,null,null,B.le],t.L)
 B.Mi=s([B.dY,B.dY,B.fe,null],t.L)
-B.MZ=s([B.f9,null,null,B.fg],t.L)
-B.NE=s([B.fa,null,null,B.fi],t.L)
+B.MY=s([B.f9,null,null,B.fg],t.L)
+B.ND=s([B.fa,null,null,B.fi],t.L)
 B.Mj=s([B.cN,B.cN,B.dd,null],t.L)
-B.Qd=new A.db(["*",B.M6,"+",B.NU,"-",B.MG,".",B.Nl,"/",B.Lv,"0",B.O9,"1",B.O5,"2",B.Me,"3",B.Ok,"4",B.O3,"5",B.Mc,"6",B.LA,"7",B.Mp,"8",B.NV,"9",B.NY,"Alt",B.Mg,"AltGraph",B.Oa,"ArrowDown",B.MU,"ArrowLeft",B.MV,"ArrowRight",B.MW,"ArrowUp",B.Oh,"Clear",B.O1,"Control",B.Mh,"Delete",B.Nw,"End",B.MX,"Enter",B.Mb,"Home",B.MY,"Insert",B.O2,"Meta",B.Mi,"PageDown",B.MZ,"PageUp",B.NE,"Shift",B.Mj],A.a7("db<j,M<h?>>"))
+B.Qd=new A.db(["*",B.M6,"+",B.NT,"-",B.MG,".",B.Nk,"/",B.Lv,"0",B.O8,"1",B.O4,"2",B.Me,"3",B.Oj,"4",B.O2,"5",B.Mc,"6",B.LA,"7",B.Mp,"8",B.NU,"9",B.NX,"Alt",B.Mg,"AltGraph",B.O9,"ArrowDown",B.MT,"ArrowLeft",B.MU,"ArrowRight",B.MV,"ArrowUp",B.Og,"Clear",B.O0,"Control",B.Mh,"Delete",B.Nv,"End",B.MW,"Enter",B.Mb,"Home",B.MX,"Insert",B.O1,"Meta",B.Mi,"PageDown",B.MY,"PageUp",B.ND,"Shift",B.Mj],A.a7("db<j,M<h?>>"))
 B.QW={multiply:0,screen:1,overlay:2,darken:3,lighten:4,"color-dodge":5,"color-burn":6,"hard-light":7,"soft-light":8,difference:9,exclusion:10,hue:11,saturation:12,color:13,luminosity:14}
 B.Cx=new A.e5(24,"multiply")
 B.Cc=new A.e5(14,"screen")
@@ -100475,12 +100475,12 @@ B.U0=new A.W("M8 6H5.5v4L3 12l2.5 2v4H8 M16 6h2.5v4l2.5 2-2.5 2v4H16","M9 10.5h5
 B.Qg=new A.bm(B.R7,[B.TH,B.U3,B.TD,B.TR,B.TJ,B.Tz,B.Tu,B.To,B.Ty,B.Ug,B.Ts,B.Tw,B.Te,B.Tv,B.U2,B.Tg,B.TE,B.Uf,B.TA,B.Tt,B.TC,B.U1,B.Ub,B.Tk,B.U6,B.TP,B.Tl,B.Ud,B.U9,B.TT,B.U0],A.a7("bm<j,+(j,j)>"))
 B.R_={"zh-Hant":0,"zh-TW":1,"zh-MO":2,"zh-HK":3,ja:4,ko:5,zh:6,"zh-Hans":7,"zh-CN":8}
 B.l1=s(["Noto Sans TC"],t.s)
-B.No=s(["Noto Sans HK","Noto Sans TC"],t.s)
+B.Nn=s(["Noto Sans HK","Noto Sans TC"],t.s)
 B.M9=s(["Noto Sans JP"],t.s)
 B.LB=s(["Noto Sans KR"],t.s)
 B.pB=s(["Noto Sans SC"],t.s)
-B.On=s(["Noto Sans SC","Noto Sans TC"],t.s)
-B.i9=new A.bm(B.R_,[B.l1,B.l1,B.l1,B.No,B.M9,B.LB,B.pB,B.pB,B.On],t.AH)
+B.Om=s(["Noto Sans SC","Noto Sans TC"],t.s)
+B.i9=new A.bm(B.R_,[B.l1,B.l1,B.l1,B.Nn,B.M9,B.LB,B.pB,B.pB,B.Om],t.AH)
 B.QX={matrix:0,translate:1,scale:2,rotate:3,skewX:4,skewY:5}
 B.Qi=new A.bm(B.QX,[A.aZD(),A.aZI(),A.aZF(),A.aZE(),A.aZG(),A.aZH()],A.a7("bm<j,iS(M<H>,iS)>"))
 B.QU={Abort:0,Again:1,AltLeft:2,AltRight:3,ArrowDown:4,ArrowLeft:5,ArrowRight:6,ArrowUp:7,AudioVolumeDown:8,AudioVolumeMute:9,AudioVolumeUp:10,Backquote:11,Backslash:12,Backspace:13,BracketLeft:14,BracketRight:15,BrightnessDown:16,BrightnessUp:17,BrowserBack:18,BrowserFavorites:19,BrowserForward:20,BrowserHome:21,BrowserRefresh:22,BrowserSearch:23,BrowserStop:24,CapsLock:25,Comma:26,ContextMenu:27,ControlLeft:28,ControlRight:29,Convert:30,Copy:31,Cut:32,Delete:33,Digit0:34,Digit1:35,Digit2:36,Digit3:37,Digit4:38,Digit5:39,Digit6:40,Digit7:41,Digit8:42,Digit9:43,DisplayToggleIntExt:44,Eject:45,End:46,Enter:47,Equal:48,Escape:49,Esc:50,F1:51,F10:52,F11:53,F12:54,F13:55,F14:56,F15:57,F16:58,F17:59,F18:60,F19:61,F2:62,F20:63,F21:64,F22:65,F23:66,F24:67,F3:68,F4:69,F5:70,F6:71,F7:72,F8:73,F9:74,Find:75,Fn:76,FnLock:77,GameButton1:78,GameButton10:79,GameButton11:80,GameButton12:81,GameButton13:82,GameButton14:83,GameButton15:84,GameButton16:85,GameButton2:86,GameButton3:87,GameButton4:88,GameButton5:89,GameButton6:90,GameButton7:91,GameButton8:92,GameButton9:93,GameButtonA:94,GameButtonB:95,GameButtonC:96,GameButtonLeft1:97,GameButtonLeft2:98,GameButtonMode:99,GameButtonRight1:100,GameButtonRight2:101,GameButtonSelect:102,GameButtonStart:103,GameButtonThumbLeft:104,GameButtonThumbRight:105,GameButtonX:106,GameButtonY:107,GameButtonZ:108,Help:109,Home:110,Hyper:111,Insert:112,IntlBackslash:113,IntlRo:114,IntlYen:115,KanaMode:116,KeyA:117,KeyB:118,KeyC:119,KeyD:120,KeyE:121,KeyF:122,KeyG:123,KeyH:124,KeyI:125,KeyJ:126,KeyK:127,KeyL:128,KeyM:129,KeyN:130,KeyO:131,KeyP:132,KeyQ:133,KeyR:134,KeyS:135,KeyT:136,KeyU:137,KeyV:138,KeyW:139,KeyX:140,KeyY:141,KeyZ:142,KeyboardLayoutSelect:143,Lang1:144,Lang2:145,Lang3:146,Lang4:147,Lang5:148,LaunchApp1:149,LaunchApp2:150,LaunchAssistant:151,LaunchControlPanel:152,LaunchMail:153,LaunchScreenSaver:154,MailForward:155,MailReply:156,MailSend:157,MediaFastForward:158,MediaPause:159,MediaPlay:160,MediaPlayPause:161,MediaRecord:162,MediaRewind:163,MediaSelect:164,MediaStop:165,MediaTrackNext:166,MediaTrackPrevious:167,MetaLeft:168,MetaRight:169,MicrophoneMuteToggle:170,Minus:171,NonConvert:172,NumLock:173,Numpad0:174,Numpad1:175,Numpad2:176,Numpad3:177,Numpad4:178,Numpad5:179,Numpad6:180,Numpad7:181,Numpad8:182,Numpad9:183,NumpadAdd:184,NumpadBackspace:185,NumpadClear:186,NumpadClearEntry:187,NumpadComma:188,NumpadDecimal:189,NumpadDivide:190,NumpadEnter:191,NumpadEqual:192,NumpadMemoryAdd:193,NumpadMemoryClear:194,NumpadMemoryRecall:195,NumpadMemoryStore:196,NumpadMemorySubtract:197,NumpadMultiply:198,NumpadParenLeft:199,NumpadParenRight:200,NumpadSubtract:201,Open:202,PageDown:203,PageUp:204,Paste:205,Pause:206,Period:207,Power:208,PrintScreen:209,PrivacyScreenToggle:210,Props:211,Quote:212,Resume:213,ScrollLock:214,Select:215,SelectTask:216,Semicolon:217,ShiftLeft:218,ShiftRight:219,ShowAllWindows:220,Slash:221,Sleep:222,Space:223,Super:224,Suspend:225,Tab:226,Turbo:227,Undo:228,WakeUp:229,ZoomToggle:230}
@@ -101083,9 +101083,9 @@ B.Aa=new A.f4([B.ab,B.b3,B.c5,B.b4,B.bw],t.Lu)
 B.Hz=new A.A(0.23529411764705882,0,0,0,B.h)
 B.Rg=new A.f(0,4)
 B.Dc=new A.en(0.5,B.fX,B.Hz,B.Rg,10)
-B.Nx=s([B.Dc],t.sq)
+B.Nw=s([B.Dc],t.sq)
 B.Ux=new A.kD(B.jB,B.p)
-B.Vs=new A.i0(null,null,null,B.Nx,B.Ux)
+B.Vs=new A.i0(null,null,null,B.Nw,B.Ux)
 B.Vt=new A.ad(B.fb,!1,!0,!1,!1,B.n)
 B.Ab=new A.ad(B.l6,!1,!1,!1,!0,B.n)
 B.Vu=new A.ad(B.pN,!0,!1,!1,!1,B.n)
@@ -102104,7 +102104,7 @@ return A.b([A.E(A.E(A.al(),q),"Alphabetic"),A.E(A.E(A.al(),q),"Ideographic")],t.
 s($,"b3z","aMI",()=>{var q="PlaceholderAlignment"
 return A.b([A.E(A.E(A.al(),q),"Baseline"),A.E(A.E(A.al(),q),"AboveBaseline"),A.E(A.E(A.al(),q),"BelowBaseline"),A.E(A.E(A.al(),q),"Top"),A.E(A.E(A.al(),q),"Bottom"),A.E(A.E(A.al(),q),"Middle")],t.O)})
 r($,"b3o","aMB",()=>A.cT().gY3()+"roboto/v32/KFOmCnqEu92Fr1Me4GZLCzYlKw.woff2")
-s($,"b2M","aMa",()=>A.aQQ(B.N4))
+s($,"b2M","aMa",()=>A.aQQ(B.N3))
 s($,"b2L","a1m",()=>A.a9V(A.aNV($.aMa())))
 s($,"b_N","cY",()=>{var q,p=A.E(A.E(A.pl(),"window"),"screen")
 p=p==null?null:A.E(p,"width")
