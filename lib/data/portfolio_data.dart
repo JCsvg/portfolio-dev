@@ -136,8 +136,8 @@ class PortfolioData {
       tags: ['Flutter', 'Dart', 'Python', 'Extensão'],
     ),
     ExperienceItem(
-      role: 'Presidente',
-      organization: 'Codifica · Empresa júnior da UEL',
+      role: 'Empresa júnior da UEL',
+      organization: 'Presidente da Codifica',
       period: '2023 a 2025',
       badge: 'Gestão',
       bullets: [
