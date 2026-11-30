@@ -31,7 +31,7 @@ class PortfolioData {
       'Presidi a Codifica, empresa júnior da UEL, de 2023 a 2025, e estive na '
           'diretoria do centro acadêmico em toda a graduação. Fui membro do PET '
           'Computação & Design de 2024 a 2026 e hoje sou colaborador. Nas horas '
-          'livres, crio jogos e estudo game design.',
+          'livres, procuro criar/estudar alguns jogos e estudar game design.',
     ],
     codeCardLines: [
       CodeLineData(text: 'final dev = {'),
