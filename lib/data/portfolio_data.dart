@@ -277,6 +277,7 @@ class PortfolioData {
       techStack: ['PostgreSQL 18', 'PL/pgSQL', 'SQL', 'Docker', 'mise'],
       visualKind: ProjectVisualKind.databaseSchema,
       imageAsset: 'assets/projects/surveys.webp',
+      repoUrl: 'https://github.com/JCsvg/BD2-T1-StackOverflow-Survey',
     ),
     ProjectItem(
       id: 'alpr',
