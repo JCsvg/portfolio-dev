@@ -129,8 +129,9 @@ class PortfolioData {
       badge: 'Pesquisa',
       bullets: [
         'Participo de um projeto que busca fazer a ferramenta SMR reescrever código C/C++ para acelerar programas, por exemplo trocando uma multiplicação de matrizes comum por uma função de biblioteca especializada.',
-        'Criei, com apoio de agentes de programação, pipelines de testes em scripts locais que geram casos, comparam o resultado obtido com o esperado e apontam as falhas.',
-        'Escrevi instruções e guias técnicos para configurar o ambiente e orientar quem entra no projeto.',
+        'Construí versões em C e com intrinsics dos kernels de uma biblioteca de matrizes, que partia de código em assembly.',
+        'Desenvolvi e alterei instruções de baixo nível para operações com matrizes, como leitura e escrita na memória com deslocamento, e documentei o uso em guias técnicos.',
+        'Montei, com apoio de agentes de programação, pipelines de testes em scripts locais que geram casos, comparam o resultado obtido com o esperado e apontam as falhas.',
       ],
       tags: ['C/C++', 'Python', 'Bash', 'Testes'],
     ),
