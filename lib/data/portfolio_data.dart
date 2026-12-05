@@ -120,13 +120,13 @@ class PortfolioData {
         'Desenvolvi partes de um ambiente virtual de aprendizagem para a capacitação de servidores públicos municipais, com cursos, turmas, matrículas, submissões e boletim.',
         'Trabalhei do banco de dados às interfaces web, com regras de negócio no back-end e telas em React.',
       ],
-      tags: ['React', 'TypeScript', 'PostgreSQL', 'Laravel', 'Docker'],
+      tags: ['React', 'TypeScript', 'PostgreSQL', 'PHP', 'Docker'],
     ),
     ExperienceItem(
       role: 'PET Computação & Design',
       organization: 'ProPET / UEL',
       period: '2024 a Atual',
-      badge: 'Colaborador',
+      badge: 'Bolsista/Colaborador',
       bullets: [
         'Fui membro até 2026 e sigo como colaborador durante o mestrado.',
         'Participei do desenvolvimento do MOBIcode, aplicativo em Flutter de mobilidade urbana para Londrina.',
