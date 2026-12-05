@@ -28,7 +28,7 @@ class ExperienceSection extends StatelessWidget {
           compactSubtitle: 'Desenvolvimento, pesquisa e extensão',
           subtitle:
               'Atuação prática em desenvolvimento full stack, pesquisa em '
-              'compiladores e extensão universitária.',
+              'otimização de código e extensão universitária.',
         ),
         const SizedBox(height: 28),
         for (var i = 0; i < experiences.length; i++) ...[

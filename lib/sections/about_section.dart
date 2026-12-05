@@ -54,7 +54,7 @@ class AboutSection extends StatelessWidget {
           compactSubtitle: 'Minha trajetória na UEL',
           subtitle:
               'Trajetória na UEL combinando sistemas web, aplicativos móveis, '
-              'bancos relacionais e pesquisa em compiladores.',
+              'bancos relacionais e pesquisa em otimização de código.',
         ),
         const SizedBox(height: 28),
         if (isDesktop)

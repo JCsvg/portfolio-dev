@@ -96,7 +96,7 @@ class PortfolioData {
     ),
     SkillCategory(
       title: 'Ferramentas',
-      skills: ['Git', 'LLVM', 'RISC-V', 'Linux', 'Docker'],
+      skills: ['Git', 'Linux', 'Docker'],
     ),
     SkillCategory(
       title: 'Conceitos',
@@ -121,6 +121,18 @@ class PortfolioData {
         'Trabalhei do banco de dados às interfaces web, com regras de negócio no back-end e telas em React.',
       ],
       tags: ['React', 'TypeScript', 'PostgreSQL', 'PHP', 'Docker'],
+    ),
+    ExperienceItem(
+      role: 'Otimização de Código com Casamento e Reescrita de Padrões',
+      organization: 'Departamento de Computação da UEL',
+      period: '2026',
+      badge: 'Pesquisa',
+      bullets: [
+        'Participo de um projeto que busca fazer a ferramenta SMR reescrever código C/C++ para acelerar programas, por exemplo trocando uma multiplicação de matrizes comum por uma função de biblioteca especializada.',
+        'Criei, com apoio de agentes de programação, pipelines de testes em scripts locais que geram casos, comparam o resultado obtido com o esperado e apontam as falhas.',
+        'Escrevi instruções e guias técnicos para configurar o ambiente e orientar quem entra no projeto.',
+      ],
+      tags: ['C/C++', 'Python', 'Bash', 'Testes'],
     ),
     ExperienceItem(
       role: 'PET Computação & Design',
