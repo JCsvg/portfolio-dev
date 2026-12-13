@@ -37,7 +37,7 @@ void main() {
         lessThan(180),
       );
 
-      expect(find.byType(ProjectCard), findsNWidgets(9));
+      expect(find.byType(ProjectCard), findsNWidgets(12));
       final firstRow = find
           .byType(ProjectCard)
           .evaluate()
@@ -108,7 +108,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(allFilter);
       await tester.pumpAndSettle();
-      expect(find.byType(ProjectCard), findsNWidgets(9));
+      expect(find.byType(ProjectCard), findsNWidgets(12));
       final cinetela = find.byKey(const Key('project-cinetela'));
       await tester.ensureVisible(cinetela);
       await tester.pumpAndSettle();
@@ -158,7 +158,8 @@ void main() {
     expect(find.text('Nenhum projeto encontrado.'), findsOneWidget);
     await tester.tap(find.byTooltip('Limpar pesquisa'));
     await tester.pumpAndSettle();
-    expect(find.byType(ProjectCard), findsNWidgets(2));
+    expect(find.byType(ProjectCard), findsNWidgets(3));
+    expect(find.text('Mão Amiga'), findsOneWidget);
     await tester.enterText(search, 'tracos participantes');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('project-sdwb')), findsOneWidget);

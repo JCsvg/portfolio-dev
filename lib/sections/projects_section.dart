@@ -49,6 +49,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
         [
           item.title,
           item.summary,
+          if (item.status != null) item.status!,
           item.category.label,
           ...item.techStack,
         ].join(' '),

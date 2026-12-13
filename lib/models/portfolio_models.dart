@@ -130,6 +130,7 @@ class ProjectItem {
     required this.summary,
     required this.techStack,
     required this.visualKind,
+    this.status,
     this.gallery = const [],
     this.imageAsset,
     this.repoUrl,
@@ -142,6 +143,7 @@ class ProjectItem {
   final String summary;
   final List<String> techStack;
   final ProjectVisualKind visualKind;
+  final String? status;
   final List<({String asset, String caption})> gallery;
   final String? imageAsset;
   final String? repoUrl;

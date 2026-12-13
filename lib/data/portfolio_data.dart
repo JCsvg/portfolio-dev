@@ -94,10 +94,7 @@ class PortfolioData {
       title: 'Banco de Dados',
       skills: ['PostgreSQL', 'Neo4j', 'MySQL'],
     ),
-    SkillCategory(
-      title: 'Ferramentas',
-      skills: ['Git', 'Linux', 'Docker'],
-    ),
+    SkillCategory(title: 'Ferramentas', skills: ['Git', 'Linux', 'Docker']),
     SkillCategory(
       title: 'Conceitos',
       skills: [
@@ -281,19 +278,24 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'surveys-so',
+      status: 'Concluído',
       title: 'Integração de Surveys Stack Overflow',
       category: ProjectCategory.dataSql,
-      summary:
-          'Trabalho de Banco de Dados 2 que integra as pesquisas de desenvolvedores do '
-          'Stack Overflow de 2023 a 2025 num esquema normalizado no PostgreSQL. Funções '
-          'e triggers em PL/pgSQL fazem a carga e mantêm a integração atualizada.',
-      techStack: ['PostgreSQL 18', 'PL/pgSQL', 'SQL', 'Docker', 'mise'],
+      summary: 'Integrei as pesquisas de 2023 a 2025 no PostgreSQL. O painel permite comparar linguagens e modalidades de trabalho por ano e área de atuação.',
+      techStack: ['PostgreSQL 18', 'PL/pgSQL', 'SQL', 'Docker', 'TypeScript'],
       visualKind: ProjectVisualKind.databaseSchema,
       imageAsset: 'assets/projects/surveys.webp',
-      repoUrl: 'https://github.com/JCsvg/BD2-T1-StackOverflow-Survey',
+      gallery: [
+        (
+          asset: 'assets/projects/surveys-painel.webp',
+          caption: 'Linguagens e modalidades por ano e área',
+        ),
+      ],
+      repoUrl: 'https://github.com/JCsvg/stackoverflow-survey-dashboard',
     ),
     ProjectItem(
       id: 'alpr',
+      status: 'Em revisão',
       title: 'Reconhecedor de Placas (ALPR)',
       category: ProjectCategory.systems,
       summary:
@@ -318,43 +320,93 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'spark-clima',
+      status: 'Concluído',
       title: 'Análise Climática com Apache Spark',
       category: ProjectCategory.dataSql,
-      summary:
-          'Análise feita em dupla que cruza séries históricas de temperatura e de '
-          'emissões de CO2 num cluster Apache Spark em Docker. Minha parte foi a sessão '
-          'Spark, a limpeza dos dados (ETL) e as quatro primeiras perguntas.',
-      techStack: ['Python', 'PySpark 4.1', 'Docker', 'Jupyter', 'matplotlib'],
+      summary: 'Análise em dupla de temperaturas e emissões de CO₂. Trabalhei na sessão Spark, na limpeza dos dados e nas quatro primeiras perguntas. O painel permite comparar países e períodos.',
+      techStack: [
+        'Python',
+        'PySpark 4.1',
+        'Docker',
+        'Jupyter',
+        'matplotlib',
+        'TypeScript',
+      ],
       visualKind: ProjectVisualKind.sparkPipeline,
       imageAsset: 'assets/projects/spark-clima.webp',
-      repoUrl: 'https://github.com/JCsvg/spark-analise-climatica',
+      gallery: [
+        (
+          asset: 'assets/projects/spark-clima-painel.webp',
+          caption: 'Temperatura e emissões anuais',
+        ),
+      ],
+      repoUrl: 'https://github.com/JCsvg/spark-climate-dashboard',
     ),
     ProjectItem(
       id: 'controle-estoque',
+      status: 'Concluído',
       title: 'Controle de Estoque',
       category: ProjectCategory.dataSql,
-      summary:
-          'Sistema de terminal em Python que controla o estoque de uma loja, com preço '
-          'de custo, preço de venda e quantidade de cada produto no MySQL. A venda só '
-          'passa se houver saldo, baixa o estoque na hora e gera um recibo com data.',
-      techStack: ['Python', 'MySQL', 'SQL', 'mysql-connector'],
+      summary: 'Painel de licenças de software com busca e registro de vendas. A API em FastAPI grava a compra, o pagamento e a baixa de estoque em uma única transação no MySQL.',
+      techStack: ['FastAPI', 'MySQL', 'TypeScript', 'pytest'],
       visualKind: ProjectVisualKind.databaseSchema,
       imageAsset: 'assets/projects/estoque-capa.webp',
       gallery: [
         (
           asset: 'assets/projects/estoque-menu.webp',
-          caption: 'Menu e tabela do estoque',
+          caption: 'Estoque de licenças',
         ),
         (
           asset: 'assets/projects/estoque-vendas.webp',
           caption: 'Vendas com cliente, vendedor e produto',
         ),
+      ],
+      repoUrl: 'https://github.com/JCsvg/software-store-api',
+    ),
+    ProjectItem(
+      id: 'cinegrafo',
+      title: 'Cinegrafo',
+      status: 'Concluído',
+      category: ProjectCategory.dataSql,
+      summary: 'Catálogo de filmes com filtros por título, gênero e ano. A API consulta no Neo4j as relações entre filmes, elenco e avaliações.',
+      techStack: ['Neo4j', 'Cypher', 'FastAPI', 'TypeScript'],
+      visualKind: ProjectVisualKind.databaseSchema,
+      imageAsset: 'assets/projects/filmes.webp',
+      gallery: [
         (
-          asset: 'assets/projects/estoque-vendedor.webp',
-          caption: 'Vendas de um vendedor',
+          asset: 'assets/projects/filmes-painel.webp',
+          caption: 'Catálogo de 9.125 filmes',
         ),
       ],
-      repoUrl: 'https://github.com/JCsvg/Projeto-BD',
+    ),
+    ProjectItem(
+      id: 'tormenta20',
+      title: 'Tormenta20 API',
+      status: 'Em andamento',
+      category: ProjectCategory.dataSql,
+      summary: 'Estou organizando os dados do livro para desenvolver uma API de consulta de Tormenta20.',
+      techStack: ['Python', 'FastAPI', 'SQL'],
+      visualKind: ProjectVisualKind.databaseSchema,
+    ),
+    ProjectItem(
+      id: 'mao-amiga',
+      title: 'Mão Amiga',
+      category: ProjectCategory.mobile,
+      status: 'Protótipo',
+      summary: 'Aplicativo Flutter para aproximar voluntários e organizações. O protótipo de IHC permite acompanhar publicações, descobrir ONGs e consultar eventos com dois perfis de demonstração.',
+      techStack: ['Flutter', 'Dart', 'Signals'],
+      visualKind: ProjectVisualKind.mobileScreens,
+      imageAsset: 'assets/projects/mao-amiga.webp',
+      gallery: [
+        (
+          asset: 'assets/projects/mao-feed.webp',
+          caption: 'Publicações de organizações',
+        ),
+        (
+          asset: 'assets/projects/mao-login.webp',
+          caption: 'Acesso ao aplicativo',
+        ),
+      ],
     ),
     ProjectItem(
       id: 'sistema-solar',
@@ -371,6 +423,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'medieval-fighters',
+      status: 'Em revisão',
       title: 'Medieval Fighters',
       category: ProjectCategory.systems,
       summary:
@@ -381,6 +434,10 @@ class PortfolioData {
       visualKind: ProjectVisualKind.fightingGame,
       imageAsset: 'assets/projects/medieval-ataque.webp',
       gallery: [
+        (
+          asset: 'assets/projects/medieval-menu.webp',
+          caption: 'Tela inicial e controles dos dois jogadores',
+        ),
         (
           asset: 'assets/projects/medieval-ataque.webp',
           caption: 'Ataque do Necromante',
@@ -394,8 +451,7 @@ class PortfolioData {
           caption: 'Golpe do Cavaleiro',
         ),
       ],
-      repoUrl:
-          'https://github.com/PET-CODE-UEL/jogos-pet/tree/main/medieval-fighters',
+      repoUrl: 'https://github.com/PET-CODE-UEL/jogos-pet/tree/main/medieval-fighters',
     ),
   ];
 

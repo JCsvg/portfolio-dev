@@ -67,6 +67,31 @@ class _ProjectCardState extends State<ProjectCard> {
                 ),
               ),
             ),
+            if (project.status case final status?)
+              Positioned(
+                top: 12,
+                left: 12,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xED142337),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      status,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             AnimatedContainer(
               duration: duration,
               decoration: BoxDecoration(
@@ -165,6 +190,11 @@ class _ProjectDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     _media(context),
+                    if (project.status case final status?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(status, style: theme.labelLarge),
+                      ),
                     const SizedBox(height: 16),
                     Semantics(
                       header: true,
