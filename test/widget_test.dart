@@ -46,6 +46,7 @@ void main() {
           .toList();
       expect(firstRow.map((r) => r.top).toSet().length, 1);
       expect(firstRow.first.width, closeTo(firstRow.first.height, .01));
+      expect(find.text('Concluído'), findsNWidgets(8));
       expect(find.text('Neo4j'), findsOneWidget);
       expect(find.text('MOBIcode'), findsOneWidget);
       expect(find.text('Medieval Fighters'), findsOneWidget);

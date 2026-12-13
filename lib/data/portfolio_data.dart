@@ -192,6 +192,7 @@ class PortfolioData {
   static const List<ProjectItem> projects = [
     ProjectItem(
       id: 'cinetela',
+      status: 'Concluído',
       title: 'CineTela',
       category: ProjectCategory.fullStack,
       summary:
@@ -231,6 +232,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'mobicode',
+      status: 'Concluído',
       title: 'MOBIcode',
       category: ProjectCategory.mobile,
       summary:
@@ -251,6 +253,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sdwb',
+      status: 'Concluído',
       title: 'SDWB · Quadro Branco Distribuído',
       category: ProjectCategory.mobile,
       summary:
@@ -267,12 +270,16 @@ class PortfolioData {
         'Docker',
       ],
       visualKind: ProjectVisualKind.p2pWhiteboard,
+      imageAsset: 'assets/projects/sdwb-dupla.webp',
       gallery: [
+        (asset: 'assets/projects/sdwb-inicio.webp', caption: 'Tela inicial'),
         (asset: 'assets/projects/sdwb-sala.webp', caption: 'Criação da sala'),
         (
           asset: 'assets/projects/sdwb-quadro.webp',
           caption: 'Quadro branco compartilhado',
         ),
+        (asset: 'assets/projects/sdwb-dupla.webp', caption: 'Desenho sincronizado entre dois participantes'),
+        (asset: 'assets/projects/sdwb-notificacoes.webp', caption: 'Entrada de um participante na sala'),
       ],
       repoUrl: 'https://github.com/JCsvg/quadro-branco',
     ),
@@ -412,6 +419,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sistema-solar',
+      status: 'Concluído',
       title: 'Simulador do Sistema Solar',
       category: ProjectCategory.systems,
       summary:
@@ -421,6 +429,11 @@ class PortfolioData {
       techStack: ['Python', 'Pygame', 'PyOpenGL', 'NumPy'],
       visualKind: ProjectVisualKind.solarSystem,
       imageAsset: 'assets/projects/sistema-solar.webp',
+      gallery: [
+        (asset: 'assets/projects/solar-inicio.webp', caption: 'Tela inicial'),
+        (asset: 'assets/projects/solar-sistema.webp', caption: 'Planetas e órbitas'),
+        (asset: 'assets/projects/sistema-solar.webp', caption: 'Simulação em 3D'),
+      ],
       repoUrl: 'https://github.com/JCsvg/crUEL-Computacao_Grafica',
     ),
     ProjectItem(
