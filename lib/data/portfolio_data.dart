@@ -365,6 +365,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'cinegrafo',
+      repoUrl: 'https://github.com/JCsvg/BD2T2',
       title: 'Cinegrafo',
       status: 'Concluído',
       category: ProjectCategory.dataSql,
@@ -390,6 +391,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'mao-amiga',
+      repoUrl: 'https://github.com/JCsvg/mao-amiga',
       title: 'Mão Amiga',
       category: ProjectCategory.mobile,
       status: 'Protótipo',
