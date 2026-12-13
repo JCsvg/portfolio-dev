@@ -68,30 +68,7 @@ class _ProjectCardState extends State<ProjectCard> {
               ),
             ),
             if (project.status case final status?)
-              Positioned(
-                top: 12,
-                left: 12,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xED142337),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      status,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 13,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+              Positioned(top: 12, left: 12, child: _ProjectStatus(status)),
             AnimatedContainer(
               duration: duration,
               decoration: BoxDecoration(
@@ -193,7 +170,10 @@ class _ProjectDialog extends StatelessWidget {
                     if (project.status case final status?)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
-                        child: Text(status, style: theme.labelLarge),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _ProjectStatus(status),
+                        ),
                       ),
                     const SizedBox(height: 16),
                     Semantics(
@@ -206,6 +186,16 @@ class _ProjectDialog extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
+                    if (project.discipline case final discipline?)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Text(
+                          'Projeto de $discipline · UEL',
+                          style: theme.labelLarge?.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      ),
                     Text(
                       project.summary,
                       style: theme.bodyLarge?.copyWith(height: 1.5),
@@ -270,6 +260,39 @@ class _ProjectDialog extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ProjectStatus extends StatelessWidget {
+  const _ProjectStatus(this.status);
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (background, foreground) = switch (status) {
+      'Concluído' => (const Color(0xff093d2d), const Color(0xff87f5bd)),
+      'Em revisão' => (const Color(0xff493509), const Color(0xffffde73)),
+      'Em andamento' => (const Color(0xff102f5c), const Color(0xff9ed0ff)),
+      _ => (const Color(0xff142337), Colors.white),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: foreground.withValues(alpha: .35)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Text(
+          status,
+          style: TextStyle(
+            color: foreground,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
         ),
       ),
     );

@@ -37,7 +37,7 @@ void main() {
         lessThan(180),
       );
 
-      expect(find.byType(ProjectCard), findsNWidgets(12));
+      expect(find.byType(ProjectCard), findsNWidgets(13));
       final firstRow = find
           .byType(ProjectCard)
           .evaluate()
@@ -46,10 +46,30 @@ void main() {
           .toList();
       expect(firstRow.map((r) => r.top).toSet().length, 1);
       expect(firstRow.first.width, closeTo(firstRow.first.height, .01));
-      expect(find.text('Concluído'), findsNWidgets(8));
+      expect(find.text('Concluído'), findsNWidgets(11));
+      expect(find.text('Em revisão'), findsOneWidget);
+      expect(find.text('Em andamento'), findsOneWidget);
+      expect(find.text('Catálogo de Filmes com Neo4j'), findsOneWidget);
       expect(find.text('Neo4j'), findsOneWidget);
       expect(find.text('MOBIcode'), findsOneWidget);
       expect(find.text('Medieval Fighters'), findsOneWidget);
+      expect(find.text('Chat Online TCP/UDP'), findsOneWidget);
+      for (final entry in {
+        'alpr': 0xff87f5bd,
+        'mao-amiga': 0xff87f5bd,
+        'medieval-fighters': 0xffffde73,
+        'tormenta20': 0xff9ed0ff,
+      }.entries) {
+        final label = find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is ProjectCard && w.project.id == entry.key,
+          ),
+          matching: find.textContaining(
+            RegExp(r'^(Concluído|Em revisão|Em andamento)$'),
+          ),
+        );
+        expect(tester.widget<Text>(label).style?.color, Color(entry.value));
+      }
       expect(find.text('CineTela'), findsOneWidget);
 
       final initialThemeContext = tester.element(heroName);
@@ -109,7 +129,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(allFilter);
       await tester.pumpAndSettle();
-      expect(find.byType(ProjectCard), findsNWidgets(12));
+      expect(find.byType(ProjectCard), findsNWidgets(13));
       final cinetela = find.byKey(const Key('project-cinetela'));
       await tester.ensureVisible(cinetela);
       await tester.pumpAndSettle();

@@ -253,6 +253,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sdwb',
+      discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
       title: 'SDWB · Quadro Branco Distribuído',
       category: ProjectCategory.mobile,
@@ -285,6 +286,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'surveys-so',
+      discipline: 'Banco de Dados II',
       status: 'Concluído',
       title: 'Integração de Surveys Stack Overflow',
       category: ProjectCategory.dataSql,
@@ -302,7 +304,8 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'alpr',
-      status: 'Em revisão',
+      discipline: 'Processamento de Imagens',
+      status: 'Concluído',
       title: 'Reconhecedor de Placas (ALPR)',
       category: ProjectCategory.systems,
       summary:
@@ -327,6 +330,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'spark-clima',
+      discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
       title: 'Análise Climática com Apache Spark',
       category: ProjectCategory.dataSql,
@@ -351,6 +355,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'controle-estoque',
+      discipline: 'Banco de Dados I',
       status: 'Concluído',
       title: 'Controle de Estoque',
       category: ProjectCategory.dataSql,
@@ -371,9 +376,10 @@ class PortfolioData {
       repoUrl: 'https://github.com/JCsvg/software-store-api',
     ),
     ProjectItem(
-      id: 'cinegrafo',
+      id: 'catalogo-neo4j',
+      discipline: 'Banco de Dados II',
       repoUrl: 'https://github.com/JCsvg/BD2T2',
-      title: 'Cinegrafo',
+      title: 'Catálogo de Filmes com Neo4j',
       status: 'Concluído',
       category: ProjectCategory.dataSql,
       summary: 'Catálogo de filmes com filtros por título, gênero e ano. A API consulta no Neo4j as relações entre filmes, elenco e avaliações.',
@@ -398,10 +404,11 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'mao-amiga',
+      discipline: 'Engenharia de Software e Interação Humano-Computador',
       repoUrl: 'https://github.com/JCsvg/mao-amiga',
       title: 'Mão Amiga',
       category: ProjectCategory.mobile,
-      status: 'Protótipo',
+      status: 'Concluído',
       summary: 'Aplicativo Flutter para aproximar voluntários e organizações. O protótipo de IHC permite acompanhar publicações, descobrir ONGs e consultar eventos com dois perfis de demonstração.',
       techStack: ['Flutter', 'Dart', 'Signals'],
       visualKind: ProjectVisualKind.mobileScreens,
@@ -419,6 +426,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sistema-solar',
+      discipline: 'Computação Gráfica',
       status: 'Concluído',
       title: 'Simulador do Sistema Solar',
       category: ProjectCategory.systems,
@@ -431,10 +439,28 @@ class PortfolioData {
       imageAsset: 'assets/projects/sistema-solar.webp',
       gallery: [
         (asset: 'assets/projects/solar-inicio.webp', caption: 'Tela inicial'),
+        (asset: 'assets/projects/solar-controles.webp', caption: 'Controles da simulação'),
         (asset: 'assets/projects/solar-sistema.webp', caption: 'Planetas e órbitas'),
         (asset: 'assets/projects/sistema-solar.webp', caption: 'Simulação em 3D'),
       ],
       repoUrl: 'https://github.com/JCsvg/crUEL-Computacao_Grafica',
+    ),
+    ProjectItem(
+      id: 'chat-online-tcp-udp',
+      title: 'Chat Online TCP/UDP',
+      discipline: 'Redes I',
+      status: 'Concluído',
+      category: ProjectCategory.systems,
+      summary: 'Chat entre dois computadores via TCP/IP e UDP.',
+      techStack: ['Python', 'Pygame', 'Sockets', 'TCP', 'UDP'],
+      visualKind: ProjectVisualKind.p2pWhiteboard,
+      imageAsset: 'assets/projects/chat-tcp.webp',
+      gallery: [
+        (asset: 'assets/projects/chat-entrada.webp', caption: 'Criar sala'),
+        (asset: 'assets/projects/chat-tcp.webp', caption: 'Conversa por TCP'),
+        (asset: 'assets/projects/chat-udp.webp', caption: 'Conversa por UDP'),
+      ],
+      repoUrl: 'https://github.com/JCsvg/chat-online-tcp-udp',
     ),
     ProjectItem(
       id: 'medieval-fighters',
