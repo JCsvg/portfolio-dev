@@ -23,10 +23,13 @@ flutter:
   uses-material-design: true
   assets:
     - assets/projects/
+    - assets/rpg/
+    - assets/fonts/PixelifySans-OFL.txt
+    - assets/fonts/VT323-OFL.txt
   fonts:
-    - family: DM Sans
+    - family: Pixelify
       fonts:
-        - asset: assets/fonts/DMSans.ttf
-    - family: IBM Plex Mono
+        - asset: assets/fonts/PixelifySans.ttf
+    - family: VT323
       fonts:
-        - asset: assets/fonts/IBMPlexMono-Regular.ttf
+        - asset: assets/fonts/VT323.ttf

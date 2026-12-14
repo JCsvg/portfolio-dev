@@ -11,10 +11,9 @@ class PortfolioData {
     brandMark: 'jc.dev',
     name: 'João Carlos',
     shortName: 'JC',
-    roleHeadline: 'Desenvolvedor Full Stack.',
+    roleHeadline: 'Dev Full Stack Jr',
     terminalPrompt: 'jc@JCsvg:~\$ whoami',
-    availabilityLabel:
-        'Disponível para estágio flexível ou júnior em 2027 · Londrina, PR',
+    availabilityLabel: 'Estou procurando estágio ou vaga júnior com horário flexível em Londrina ou home office.',
     location: 'Londrina, PR',
     email: 'jota.santos.correia@gmail.com',
     githubUrl: 'https://github.com/JCsvg',
@@ -88,15 +87,26 @@ class PortfolioData {
       ],
     ),
     SkillCategory(
-      title: 'Frameworks e bibliotecas',
-      skills: ['Rails', 'Spring Boot', 'FastAPI', 'Flutter', 'React', 'Tailwind CSS', 'Pygame'],
+      title: 'Frameworks/Bibliotecas',
+      skills: [
+        'Rails',
+        'Spring Boot',
+        'FastAPI',
+        'Flutter',
+        'React',
+        'Tailwind CSS',
+        'Pygame',
+      ],
     ),
     SkillCategory(
       title: 'Banco de Dados',
       skills: ['PostgreSQL', 'Neo4j', 'MySQL'],
     ),
     SkillCategory(title: 'Ferramentas', skills: ['Git', 'Linux', 'Docker']),
-    SkillCategory(title: 'Testes e CI/CD', skills: ['GitHub Actions', 'Pytest']),
+    SkillCategory(
+      title: 'Testes e CI/CD',
+      skills: ['GitHub Actions', 'Pytest'],
+    ),
     SkillCategory(
       title: 'Conceitos',
       skills: [
@@ -122,12 +132,12 @@ class PortfolioData {
       tags: ['React', 'TypeScript', 'PostgreSQL', 'PHP', 'Docker'],
     ),
     ExperienceItem(
-      role: 'Otimização de Código com Casamento e Reescrita de Padrões',
-      organization: 'Departamento de Computação da UEL',
+      role: 'Estágio na Eldorado',
+      organization: 'Otimização de Código com Casamento e Reescrita de Padrões',
       period: '2026',
-      badge: 'Pesquisa',
+      badge: 'Estágio',
       bullets: [
-        'Participo de um projeto que busca fazer a ferramenta SMR reescrever código C/C++ para acelerar programas, por exemplo trocando uma multiplicação de matrizes comum por uma função de biblioteca especializada.',
+        'Participei de um projeto que busca fazer a ferramenta SMR reescrever código C/C++ para acelerar programas, por exemplo trocando uma multiplicação de matrizes comum por uma função de biblioteca especializada.',
         'Construí versões em C e com intrinsics dos kernels de uma biblioteca de matrizes, que partia de código em assembly.',
         'Desenvolvi e alterei instruções de baixo nível para operações com matrizes, como leitura e escrita na memória com deslocamento, e documentei o uso em guias técnicos.',
         'Montei, com apoio de agentes de programação, pipelines de testes em scripts locais que geram casos, comparam o resultado obtido com o esperado e apontam as falhas.',
@@ -178,12 +188,12 @@ class PortfolioData {
     ),
     EducationItem(
       title: 'Certificações',
-      institution: 'Udemy e Alfahelix',
+      institution: 'Udemy',
       period: '',
       highlights: [
         'Flutter na Udemy: Flutter 5 em 1, Flutter Android/iOS e Flutter 2.0 Web.',
         'Introdução a Docker (Udemy).',
-        'Introdução a MySQL (Alfahelix).',
+        'Introdução a MySQL (Udemy).',
       ],
     ),
   ];
@@ -244,9 +254,18 @@ class PortfolioData {
       visualKind: ProjectVisualKind.p2pWhiteboard,
       imageAsset: 'assets/projects/pizzaria-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/pizzaria-v3-inicio.webp', caption: 'Cardápio e horários'),
-        (asset: 'assets/projects/pizzaria-v3-detalhe.webp', caption: 'Bordas e adicionais'),
-        (asset: 'assets/projects/pizzaria-v3-mobile.webp', caption: 'Montagem no celular'),
+        (
+          asset: 'assets/projects/pizzaria-v3-inicio.webp',
+          caption: 'Cardápio e horários',
+        ),
+        (
+          asset: 'assets/projects/pizzaria-v3-detalhe.webp',
+          caption: 'Bordas e adicionais',
+        ),
+        (
+          asset: 'assets/projects/pizzaria-v3-mobile.webp',
+          caption: 'Montagem no celular',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/pizzaria',
     ),
@@ -261,9 +280,18 @@ class PortfolioData {
       visualKind: ProjectVisualKind.p2pWhiteboard,
       imageAsset: 'assets/projects/ensalamento-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/ensalamento-v3-inicio.webp', caption: 'Semana da sala B-201'),
-        (asset: 'assets/projects/ensalamento-v3-detalhe.webp', caption: 'Detalhes da aula'),
-        (asset: 'assets/projects/ensalamento-v3-mobile.webp', caption: 'Consulta no celular'),
+        (
+          asset: 'assets/projects/ensalamento-v3-inicio.webp',
+          caption: 'Semana da sala B-201',
+        ),
+        (
+          asset: 'assets/projects/ensalamento-v3-detalhe.webp',
+          caption: 'Detalhes da aula',
+        ),
+        (
+          asset: 'assets/projects/ensalamento-v3-mobile.webp',
+          caption: 'Consulta no celular',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/ensalamento',
     ),
@@ -278,9 +306,18 @@ class PortfolioData {
       visualKind: ProjectVisualKind.p2pWhiteboard,
       imageAsset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp', caption: 'Agenda por prazo'),
-        (asset: 'assets/projects/gerenciador-de-tarefas-v3-detalhe.webp', caption: 'Quadro de tarefas'),
-        (asset: 'assets/projects/gerenciador-de-tarefas-v3-mobile.webp', caption: 'Agenda no celular'),
+        (
+          asset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp',
+          caption: 'Agenda por prazo',
+        ),
+        (
+          asset: 'assets/projects/gerenciador-de-tarefas-v3-detalhe.webp',
+          caption: 'Quadro de tarefas',
+        ),
+        (
+          asset: 'assets/projects/gerenciador-de-tarefas-v3-mobile.webp',
+          caption: 'Agenda no celular',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/gerenciador-de-tarefas',
     ),
@@ -312,7 +349,7 @@ class PortfolioData {
       discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
       title: 'SDWB · Quadro Branco Distribuído',
-      category: ProjectCategory.mobile,
+      category: ProjectCategory.systems,
       summary:
           'Quadro branco em que os participantes de uma sala desenham juntos, com os '
           'traços indo direto de um computador para os outros. Foi feito para a '
@@ -335,8 +372,14 @@ class PortfolioData {
           asset: 'assets/projects/sdwb-quadro.webp',
           caption: 'Quadro branco compartilhado',
         ),
-        (asset: 'assets/projects/sdwb-dupla.webp', caption: 'Desenho sincronizado entre dois participantes'),
-        (asset: 'assets/projects/sdwb-notificacoes.webp', caption: 'Entrada de um participante na sala'),
+        (
+          asset: 'assets/projects/sdwb-dupla.webp',
+          caption: 'Desenho sincronizado entre dois participantes',
+        ),
+        (
+          asset: 'assets/projects/sdwb-notificacoes.webp',
+          caption: 'Entrada de um participante na sala',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/quadro-branco',
     ),
@@ -503,9 +546,18 @@ class PortfolioData {
       imageAsset: 'assets/projects/sistema-solar.webp',
       gallery: [
         (asset: 'assets/projects/solar-inicio.webp', caption: 'Tela inicial'),
-        (asset: 'assets/projects/solar-controles.webp', caption: 'Controles da simulação'),
-        (asset: 'assets/projects/solar-sistema.webp', caption: 'Planetas e órbitas'),
-        (asset: 'assets/projects/sistema-solar.webp', caption: 'Simulação em 3D'),
+        (
+          asset: 'assets/projects/solar-controles.webp',
+          caption: 'Controles da simulação',
+        ),
+        (
+          asset: 'assets/projects/solar-sistema.webp',
+          caption: 'Planetas e órbitas',
+        ),
+        (
+          asset: 'assets/projects/sistema-solar.webp',
+          caption: 'Simulação em 3D',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/crUEL-Computacao_Grafica',
     ),
@@ -522,8 +574,14 @@ class PortfolioData {
       imageAsset: 'assets/projects/chat-tcp-6a884218.webp',
       gallery: [
         (asset: 'assets/projects/chat-entrada.webp', caption: 'Criar sala'),
-        (asset: 'assets/projects/chat-tcp-6a884218.webp', caption: 'Conversa por TCP'),
-        (asset: 'assets/projects/chat-udp-cb5db13c.webp', caption: 'Conversa por UDP'),
+        (
+          asset: 'assets/projects/chat-tcp-6a884218.webp',
+          caption: 'Conversa por TCP',
+        ),
+        (
+          asset: 'assets/projects/chat-udp-cb5db13c.webp',
+          caption: 'Conversa por UDP',
+        ),
       ],
       repoUrl: 'https://github.com/JCsvg/chat-online-tcp-udp',
     ),
@@ -589,6 +647,7 @@ class PortfolioData {
       value: 'Currículo em PDF',
       actionLabel: 'Baixar currículo',
       url: resumeFile,
+      copyableValue: 'https://drive.google.com/drive/folders/1dnWTi9xU_duKTdjhHuw6HDTk7UQTXH-P?usp=sharing',
     ),
     ContactItem(
       label: 'Currículo Lattes',

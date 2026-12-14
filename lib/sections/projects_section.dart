@@ -1,36 +1,47 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
+import '../data/portfolio_data.dart';
 import '../models/portfolio_models.dart';
+import '../models/world.dart';
 import '../theme/app_theme.dart';
+import '../widgets/game_ui.dart';
 import '../widgets/project_card.dart';
+import '../widgets/skill_icon.dart';
+import '../widgets/world_map.dart';
+
+const _tools = [
+  'Flutter',
+  'React',
+  'TypeScript',
+  'PostgreSQL',
+  'Python',
+  'Docker',
+  'FastAPI',
+  'Ruby on Rails',
+];
+bool _uses(ProjectItem project, String tool) =>
+    project.techStack.any((tech) => tech == tool || tech.startsWith('$tool '));
 
 class ProjectsSection extends StatefulWidget {
-  const ProjectsSection({
-    super.key,
-    required this.projects,
-    required this.searchFocus,
-  });
+  const ProjectsSection({super.key, required this.searchFocus});
   final FocusNode searchFocus;
-  final List<ProjectItem> projects;
-
   @override
   State<ProjectsSection> createState() => _ProjectsSectionState();
 }
 
 class _ProjectsSectionState extends State<ProjectsSection> {
-  ProjectCategory _selected = ProjectCategory.all;
-
-  String? _current;
   final _search = TextEditingController();
-
-  void _filter(ProjectCategory category) {
-    setState(() {
-      _selected = category;
-      _current = null;
-    });
-  }
+  final _map = GlobalKey();
+  final _preview = GlobalKey();
+  String? _tool;
+  String _selected = 'cinetela';
+  ProjectCategory _category = ProjectCategory.all;
+  bool _expanded = true;
+  bool _mobileMap = false;
+  final _ordered = [
+    for (final id in places.keys)
+      PortfolioData.projects.firstWhere((p) => p.id == id),
+  ];
 
   @override
   void dispose() {
@@ -47,78 +58,90 @@ class _ProjectsSectionState extends State<ProjectsSection> {
       .replaceAll('ú', 'u')
       .replaceAll('ç', 'c');
 
-  @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final terms = _normalize(_search.text).trim().split(RegExp(r'\s+'));
-    final projects = widget.projects.where((item) {
-      if (_selected != ProjectCategory.all && item.category != _selected) {
+  List<ProjectItem> get _matches {
+    final terms = _normalize(_search.text.trim()).split(RegExp(r'\s+'));
+    return _ordered.where((p) {
+      if (_category != ProjectCategory.all && p.category != _category) {
         return false;
       }
+      if (_tool != null && !_uses(p, _tool!)) return false;
       final text = _normalize(
         [
-          item.title,
-          item.subtitle,
-          item.summary,
-          if (item.discipline != null) item.discipline!,
-          if (item.status != null) item.status!,
-          item.category.label,
-          ...item.techStack,
+          p.title,
+          p.summary,
+          p.subtitle,
+          p.discipline ?? '',
+          p.status ?? '',
+          p.category.label,
+          ...p.techStack,
         ].join(' '),
       );
       return terms.every(text.contains);
     }).toList();
-    final groups = {
-      for (final category in ProjectCategory.values.skip(1))
-        category: projects.where((item) => item.category == category).toList(),
-    };
-    final ordered = groups.values.expand((items) => items);
-    final chosen = ordered.where((item) => item.id == _current).firstOrNull;
-    final preview = chosen ?? ordered.firstOrNull;
-    int count(ProjectCategory category) => category == ProjectCategory.all
-        ? widget.projects.length
-        : widget.projects.where((item) => item.category == category).length;
-    final filters = Wrap(
-      spacing: 6,
-      runSpacing: 4,
-      children: [
-        for (final category in ProjectCategory.values)
-          ChoiceChip(
-            key: Key('filter-${category.name}'),
-            label: Text('${category.label}  ${count(category)}'),
-            selected: _selected == category,
-            onSelected: (_) => _filter(category),
-            showCheckmark: false,
-            labelStyle: AppTypography.mono(
-              context,
-              fontSize: 12,
-              color: _selected == category
-                  ? palette.background
-                  : palette.textSecondary,
-            ),
-            selectedColor: palette.textPrimary,
-            backgroundColor: palette.background,
-            side: BorderSide(
-              color: _selected == category
-                  ? palette.textPrimary
-                  : palette.border,
-            ),
-            shape: const StadiumBorder(),
-          ),
-      ],
+  }
+
+  void _filter(VoidCallback change) {
+    setState(() {
+      change();
+      final matches = _matches;
+      if (matches.isNotEmpty && !matches.any((p) => p.id == _selected)) {
+        _selected = matches.first.id;
+      }
+      _expanded = true;
+    });
+  }
+
+  void _select(String id, {bool details = false}) {
+    final inList = MediaQuery.sizeOf(context).width < 960 && !_mobileMap;
+    final again = id == _selected;
+    setState(() {
+      _expanded = !inList || !again || !_expanded;
+      _selected = id;
+    });
+    if (!_expanded) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = (details || inList || again) ? _preview : _map;
+      if (target.currentContext != null) {
+        reveal(target.currentContext!, alignment: target == _map ? 0.25 : 0.1);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final mobile = MediaQuery.sizeOf(context).width < 960;
+    final matches = _matches;
+    final selected = _ordered.firstWhere((item) => item.id == _selected);
+    final map = WorldMap(
+      key: _map,
+      selected: _selected,
+      matches: matches.map((p) => p.id).toSet(),
+      onSelect: _select,
+    );
+    final preview = ProjectPreview(
+      key: _preview,
+      project: selected,
+      options: matches,
+      select: (id) => _select(id, details: true),
     );
     final search = TextField(
       controller: _search,
       focusNode: widget.searchFocus,
-      onChanged: (_) {
-        _filter(_selected);
-      },
+      onChanged: (_) => _filter(() {}),
+      style: body(20, p.textPrimary),
       decoration: InputDecoration(
+        isDense: true,
         filled: true,
-        fillColor: palette.surface,
-        hintText: 'Pesquisar por nome ou ferramenta',
-        hintStyle: const TextStyle(fontSize: 14),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        fillColor: p.surface,
+        hintText: mobile ? 'Pesquisar' : 'Pesquisar por nome ou ferramenta',
+        hintStyle: body(19, p.textSecondary),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.zero,
+          borderSide: BorderSide(color: p.border, width: 2),
+        ),
+        prefixIcon: const Icon(Icons.search, size: 20),
         suffixIcon: _search.text.isEmpty
             ? const Tooltip(
                 message: 'Atalho de pesquisa: /',
@@ -127,202 +150,307 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             : IconButton(
                 tooltip: 'Limpar pesquisa',
                 icon: const Icon(Icons.close),
-                onPressed: () {
-                  _search.clear();
-                  _filter(_selected);
-                  widget.searchFocus.requestFocus();
-                },
+                onPressed: () => _filter(_search.clear),
               ),
       ),
     );
-    return LayoutBuilder(
-      builder: (context, box) {
-        final compact = box.maxWidth < 890;
-        final list = Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    final category = DropdownButtonHideUnderline(
+      child: DropdownButton<ProjectCategory>(
+        value: _category,
+        dropdownColor: p.surface,
+        style: pixel(16, p.textPrimary),
+        isExpanded: true,
+        items: [
+          for (final c in ProjectCategory.values)
+            DropdownMenuItem(value: c, child: Text(c.label)),
+        ],
+        onChanged: (c) => _filter(() => _category = c!),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TitleBlock(
+          'Mapa do mundo',
+          mobile
+              ? 'Toque num lugar para entrar. Escolha um item para ver onde foi usado.'
+              : 'Cada construção é um projeto. Clique e o personagem vai até lá. Escolha um item para ver onde ele foi usado.',
+        ),
+        LayoutBuilder(
+          builder: (context, box) {
+            final cols = box.maxWidth >= 880
+                ? 8
+                : box.maxWidth < 280
+                ? 2
+                : 4;
+            const gap = 10.0;
+            return Wrap(
+              spacing: gap,
+              runSpacing: gap,
+              children: [
+                for (final tool in _tools)
+                  SizedBox(
+                    width: (box.maxWidth - gap * (cols - 1)) / cols,
+                    child: _ToolSlot(
+                      tool: tool,
+                      count: _ordered.where((item) => _uses(item, tool)).length,
+                      selected: _tool == tool,
+                      compact: mobile,
+                      onTap: () =>
+                          _filter(() => _tool = tool == _tool ? null : tool),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 18),
+        Row(
+          spacing: 10,
           children: [
-            for (final group in groups.entries)
-              if (group.value.isNotEmpty) ...[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                  child: Row(
+            Expanded(child: search),
+            SizedBox(width: mobile ? 108 : 160, child: category),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (mobile && matches.isNotEmpty) ...[
+          GameButton(_mobileMap ? 'Ver lista' : 'Explorar mapa', () {
+            setState(() {
+              _mobileMap = !_mobileMap;
+              _expanded = true;
+            });
+          }, compact: true),
+          const SizedBox(height: 16),
+        ],
+        if (matches.isEmpty)
+          Panel(
+            padding: const EdgeInsets.all(20),
+            child: Wrap(
+              spacing: 20,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                const Text('Nenhum projeto encontrado.'),
+                GameButton(
+                  'Limpar filtros',
+                  () => _filter(() {
+                    _search.clear();
+                    _tool = null;
+                    _category = ProjectCategory.all;
+                  }),
+                  compact: true,
+                ),
+              ],
+            ),
+          )
+        else if (!mobile || _mobileMap) ...[
+          if (mobile) ...[
+            InteractiveViewer(maxScale: 4, child: map),
+            Row(
+              children: [
+                for (final step in [-1, 1]) ...[
+                  if (step == 1)
+                    Expanded(
+                      child: Text(
+                        selected.title,
+                        style: pixel(17),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  IconButton(
+                    tooltip: step < 0 ? 'Projeto anterior' : 'Próximo projeto',
+                    onPressed: matches.length < 2
+                        ? null
+                        : () => _select(
+                            matches[(matches.indexOf(selected) + step) %
+                                    matches.length]
+                                .id,
+                          ),
+                    icon: Icon(
+                      step < 0 ? Icons.chevron_left : Icons.chevron_right,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ] else
+            map,
+          const SizedBox(height: 24),
+          preview,
+        ] else ...[
+          for (final region in regions.entries)
+            if (matches.any((item) => item.category == region.key))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: Panel(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        group.key.label,
-                        style: AppTypography.mono(
-                          context,
-                          fontSize: 13,
-                          color: palette.textSecondary,
+                      Container(
+                        height: 88,
+                        alignment: Alignment.bottomLeft,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: AssetImage(
+                              'assets/rpg/world-${night(context) ? "night" : "day"}.png',
+                            ),
+                            filterQuality: FilterQuality.none,
+                            fit: BoxFit.none,
+                            scale: .25,
+                            alignment: switch (region.key) {
+                              ProjectCategory.fullStack => const Alignment(
+                                -.8,
+                                -.82,
+                              ),
+                              ProjectCategory.mobile => const Alignment(
+                                .8,
+                                -.44,
+                              ),
+                              ProjectCategory.dataSql => const Alignment(
+                                -.95,
+                                .96,
+                              ),
+                              _ => const Alignment(.98, .25),
+                            },
+                          ),
+                        ),
+                        child: Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(5),
+                          child: Text(region.value, style: pixel(18, ink)),
                         ),
                       ),
-                      Expanded(
-                        child: Divider(
-                          indent: 12,
-                          endIndent: 12,
-                          color: palette.border,
+                      for (final item in matches.where(
+                        (p) => p.category == region.key,
+                      )) ...[
+                        Material(
+                          color: _selected == item.id && _expanded
+                              ? selectedGold
+                              : Colors.transparent,
+                          child: InkWell(
+                            key: Key('project-${item.id}'),
+                            onTap: () => _select(item.id),
+                            child: Padding(
+                              padding: const EdgeInsets.all(10),
+                              child: Row(
+                                spacing: 12,
+                                children: [
+                                  sprite(item.id, 46),
+                                  Expanded(
+                                    child: Text(
+                                      item.title,
+                                      style: pixel(
+                                        17,
+                                        _selected == item.id && _expanded
+                                            ? ink
+                                            : p.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  Icon(
+                                    _selected == item.id && _expanded
+                                        ? Icons.expand_less
+                                        : Icons.expand_more,
+                                    color: _selected == item.id && _expanded
+                                        ? ink
+                                        : p.textSecondary,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${group.value.length}',
-                        style: AppTypography.mono(
-                          context,
-                          fontSize: 12,
-                          color: palette.textMuted,
-                        ),
-                      ),
+                        if (_selected == item.id && _expanded) preview,
+                      ],
                     ],
                   ),
                 ),
-                for (final item in group.value)
-                  Padding(
-                    key: ValueKey(item.id),
-                    padding: const EdgeInsets.only(bottom: 6),
-                    child: ProjectCard(
-                      project: item,
-                      compact: compact,
-                      selected: (compact ? chosen : preview) == item,
-                      onSelect: () {
-                        setState(
-                          () => _current = compact && chosen == item
-                              ? null
-                              : item.id,
-                        );
-                      },
-                    ),
-                  ),
-                const SizedBox(height: 20),
-              ],
-          ],
-        );
-        final heading = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(
-                'Projetos',
-                style: TextStyle(
-                  fontSize: compact ? 38 : 54,
-                  height: 1.1,
-                  letterSpacing: -1.8,
-                  fontWeight: FontWeight.w700,
-                ),
               ),
-            ),
-            if (!compact)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Text(
-                  '${widget.projects.length} projetos · passe o mouse para ver cada um',
-                  style: TextStyle(color: palette.textSecondary, fontSize: 16),
-                ),
-              ),
-          ],
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Divider(height: 1, color: palette.border),
-            const SizedBox(height: 22),
-            if (compact) ...[
-              heading,
-              const SizedBox(height: 16),
-              search,
-            ] else
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(child: heading),
-                  SizedBox(width: 350, child: search),
-                ],
-              ),
-            const SizedBox(height: 16),
-            filters,
-            const SizedBox(height: 28),
-            if (preview == null)
-              Semantics(
-                liveRegion: true,
-                child: const Text('Nenhum projeto encontrado.'),
-              )
-            else if (compact)
-              list
-            else
-              _DesktopProjects(list: list, project: preview),
-          ],
-        );
-      },
+        ],
+      ],
     );
   }
 }
 
-/// A prévia acompanha a rolagem da página até o fim da lista.
-/// Quando for mais alta que a janela, deixa o rodapé dela visível.
-class _DesktopProjects extends StatefulWidget {
-  const _DesktopProjects({required this.list, required this.project});
-  final Widget list;
-  final ProjectItem project;
-  @override
-  State<_DesktopProjects> createState() => _DesktopProjectsState();
-}
-
-class _DesktopProjectsState extends State<_DesktopProjects> {
-  final _row = GlobalKey();
-  final _panel = GlobalKey();
-  final _offset = ValueNotifier(0.0);
-  ScrollPosition? _scroll;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _scroll?.removeListener(_pin);
-    _scroll = Scrollable.of(context).position..addListener(_pin);
-  }
-
-  @override
-  void dispose() {
-    _scroll?.removeListener(_pin);
-    _offset.dispose();
-    super.dispose();
-  }
-
-  void _pin() {
-    if (!mounted) return;
-    final row = _row.currentContext?.findRenderObject() as RenderBox?;
-    final panel = _panel.currentContext?.findRenderObject() as RenderBox?;
-    if (row == null || panel == null || !row.hasSize || !panel.hasSize) return;
-    final viewport =
-        Scrollable.of(context).context.findRenderObject() as RenderBox;
-    final top = row.localToGlobal(Offset.zero, ancestor: viewport).dy;
-    final limit = math.min(16.0, viewport.size.height - panel.size.height - 12);
-    _offset.value = (limit - top).clamp(
-      0.0,
-      row.size.height - panel.size.height,
-    );
-  }
-
+class _ToolSlot extends StatelessWidget {
+  const _ToolSlot({
+    required this.tool,
+    required this.count,
+    required this.selected,
+    required this.compact,
+    required this.onTap,
+  });
+  final String tool;
+  final int count;
+  final bool selected, compact;
+  final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _pin());
-    return Row(
-      key: _row,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(child: widget.list),
-        const SizedBox(width: 36),
-        Expanded(
-          child: ValueListenableBuilder<double>(
-            key: _panel,
-            valueListenable: _offset,
-            builder: (_, y, child) =>
-                Transform.translate(offset: Offset(0, y), child: child),
-            child: ProjectPreview(
-              key: ValueKey(widget.project.id),
-              project: widget.project,
+    final p = AppPalette.of(context);
+    final color = selected ? ink : p.textPrimary;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Panel(
+        color: selected ? selectedGold : p.surface,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: Key('tool-$tool'),
+            onTap: onTap,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                vertical: compact ? 8 : 12,
+                horizontal: 3,
+              ),
+              child: Column(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: p.background,
+                      border: Border.all(color: p.border, width: 3),
+                    ),
+                    padding: EdgeInsets.all(compact ? 4 : 7),
+                    child: SkillIcon(
+                      tool,
+                      size: compact ? 32 : 40,
+                      color: night(context)
+                          ? switch (tool) {
+                              'Flutter' => const Color(0xff5cc7ff),
+                              'React' => const Color(0xff6ce4fd),
+                              'TypeScript' => const Color(0xff73aeff),
+                              'PostgreSQL' => const Color(0xff9ac2ea),
+                              'Python' => const Color(0xffffd962),
+                              'Docker' => const Color(0xff4ebfff),
+                              'FastAPI' => const Color(0xff47e5c9),
+                              _ => const Color(0xffff8484),
+                            }
+                          : const Color(0xff164971),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    height: compact ? 29 : 21,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          compact && tool == 'Ruby on Rails'
+                              ? 'Ruby on\nRails'
+                              : tool,
+                          textAlign: TextAlign.center,
+                          style: pixel(compact ? 13 : 16, color),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Text('($count)', style: body(20, color)),
+                ],
+              ),
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

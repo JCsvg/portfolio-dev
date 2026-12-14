@@ -1,182 +1,202 @@
 import 'package:flutter/material.dart';
 
-import '../models/portfolio_models.dart';
+import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
-import '../widgets/section_header.dart';
+import '../widgets/game_ui.dart';
+import '../widgets/console_portrait.dart';
+import '../widgets/skill_icon.dart';
 
-/// Seção Sobre com resumo pessoal e grade 2x2 de métricas concretas.
+const _categories = [
+  (Icons.code, 0xff6d3aa0, 0xffefe0ff),
+  (Icons.widgets_outlined, 0xffa44806, 0xffffe7cc),
+  (Icons.storage_rounded, 0xff257334, 0xffdcf1dd),
+  (Icons.build_outlined, 0xff215bb3, 0xffdbe8fb),
+  (Icons.fact_check_outlined, 0xff9d3026, 0xfffbdcd9),
+  (Icons.schema_outlined, 0xff146777, 0xffccf4fb),
+];
+
 class AboutSection extends StatelessWidget {
-  const AboutSection({super.key, required this.profile, required this.metrics});
-
-  final ProfileData profile;
-  final List<MetricItem> metrics;
-
+  const AboutSection({super.key});
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final width = MediaQuery.sizeOf(context).width;
-    final isDesktop = width >= 960;
-    final isSmallMobile = width < 560;
-
-    final bioCard = Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < profile.aboutParagraphs.length; i++) ...[
-            Text(
-              profile.aboutParagraphs[i],
-              style: Theme.of(context).textTheme.bodyLarge
-                  ?.copyWith(color: palette.textSecondary, height: 1.65),
-            ),
-            if (i < profile.aboutParagraphs.length - 1)
-              const SizedBox(height: 16),
-          ],
-        ],
-      ),
-    );
-
-    final metricsGrid = _MetricsGrid(
-      metrics: metrics,
-      singleColumn: isSmallMobile,
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    const profile = PortfolioData.profile;
+    const skills = PortfolioData.skillCategories;
+    final mobile = MediaQuery.sizeOf(context).width < 900;
+    final stats = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader(
-          title: 'Sobre',
-          compactSubtitle: 'Minha trajetória na UEL',
-          subtitle:
-              'Trajetória na UEL combinando sistemas web, aplicativos móveis, '
-              'bancos relacionais e pesquisa em otimização de código.',
+        const ColoredBox(
+          color: ink,
+          child: Padding(padding: EdgeInsets.all(4), child: ConsolePortrait()),
         ),
-        const SizedBox(height: 28),
-        if (isDesktop)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 6, child: bioCard),
-                const SizedBox(width: 24),
-                Expanded(flex: 5, child: metricsGrid),
-              ],
-            ),
-          )
-        else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [bioCard, const SizedBox(height: 20), metricsGrid],
+        const SizedBox(height: 14),
+        for (final (icon, label, value, tint) in [
+          (
+            'name',
+            'Nome',
+            '${profile.name} (${profile.shortName})',
+            0xffe3cff2,
           ),
-      ],
-    );
-  }
-}
-
-class _MetricsGrid extends StatelessWidget {
-  const _MetricsGrid({required this.metrics, required this.singleColumn});
-
-  final List<MetricItem> metrics;
-  final bool singleColumn;
-
-  @override
-  Widget build(BuildContext context) {
-    if (singleColumn) {
-      return Column(
-        children: [
-          for (var i = 0; i < metrics.length; i++) ...[
-            _MetricCard(item: metrics[i]),
-            if (i < metrics.length - 1) const SizedBox(height: 14),
-          ],
-        ],
-      );
-    }
-
-    final rows = <List<MetricItem>>[];
-    for (var i = 0; i < metrics.length; i += 2) {
-      rows.add(metrics.sublist(i, (i + 2).clamp(0, metrics.length)));
-    }
-
-    return Column(
-      children: [
-        for (var r = 0; r < rows.length; r++) ...[
-          IntrinsicHeight(
+          ('class', 'Classe', profile.roleHeadline, 0xfffde3cc),
+          (
+            'education',
+            'Formação',
+            'Ciência da Computação (UEL)\nMestrando em CC (UEL)',
+            0xffdbe8fb,
+          ),
+          ('city', 'Cidade', profile.location, 0xfffbdcd9),
+          ('flag', 'Guilda', PortfolioData.experiences[2].role, 0xffdcf1dd),
+        ]) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
               children: [
-                Expanded(child: _MetricCard(item: rows[r][0])),
-                const SizedBox(width: 14),
+                Container(
+                  color: Color(tint),
+                  padding: const EdgeInsets.all(7),
+                  child: sprite(icon, 24),
+                ),
                 Expanded(
-                  child: rows[r].length > 1
-                      ? _MetricCard(item: rows[r][1])
-                      : const SizedBox.shrink(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(label, style: pixel(16)),
+                      Text(value),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          if (r < rows.length - 1) const SizedBox(height: 14),
+          Divider(height: 2, color: AppPalette.of(context).border),
         ],
+      ],
+    );
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 14,
+      children: [
+        const Text(
+          'Concluí Ciência da Computação na UEL em dezembro de 2026, com um TCC de diretrizes de IHC para jogos de RPG. No mestrado, continuo essa pesquisa.',
+        ),
+        const Text(
+          'Nas horas livres, procuro criar e estudar alguns jogos e estudar game design.',
+        ),
+        Text('Habilidades', style: pixel(26)),
+        LayoutBuilder(
+          builder: (context, box) {
+            final width = box.maxWidth < 566
+                ? box.maxWidth
+                : (box.maxWidth - 18) / 2;
+            return Wrap(
+              spacing: 18,
+              runSpacing: 18,
+              children: [
+                for (final (i, c) in _categories.indexed)
+                  SizedBox(
+                    width: width,
+                    child: _Skills(
+                      title: skills[i].title,
+                      labels: skills[i].skills,
+                      colors: c,
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+        const _Skills(
+          title: 'Conquistas',
+          labels: ['Flutter (Udemy)', 'Docker (Udemy)', 'MySQL (Udemy)'],
+          colors: (Icons.emoji_events_outlined, 0xff795700, 0xffffefbb),
+        ),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const TitleBlock('Ficha do personagem', 'Quem está jogando.'),
+        Panel(
+          padding: EdgeInsets.all(mobile ? 16 : 28),
+          child: mobile
+              ? Column(spacing: 20, children: [stats, details])
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 36,
+                  children: [
+                    SizedBox(width: 300, child: stats),
+                    Expanded(child: details),
+                  ],
+                ),
+        ),
       ],
     );
   }
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.item});
-
-  final MetricItem item;
-
+class _Skills extends StatelessWidget {
+  const _Skills({
+    required this.title,
+    required this.labels,
+    required this.colors,
+  });
+  final String title;
+  final List<String> labels;
+  final (IconData, int, int) colors;
   @override
-  Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: palette.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            item.value,
-            style: AppTypography.mono(
-              context,
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: palette.accent,
-            ),
-          ),
-          const SizedBox(height: 10),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      border: Border.all(color: AppPalette.of(context).border, width: 3),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          color: Color(colors.$2),
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            spacing: 10,
             children: [
-              Text(
-                item.label,
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: palette.textPrimary,
-                ),
+              Container(
+                padding: const EdgeInsets.all(3),
+                color: Colors.white,
+                child: Icon(colors.$1, color: Color(colors.$2), size: 24),
               ),
-              const SizedBox(height: 4),
-              Text(
-                item.detail,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: palette.textSecondary, height: 1.4),
-              ),
+              Expanded(child: Text(title, style: pixel(19, Colors.white))),
             ],
           ),
-        ],
-      ),
-    );
-  }
+        ),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in labels)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 3,
+                    horizontal: 8,
+                  ),
+                  color: Color(colors.$3),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      SkillIcon(
+                        item.split(' (').first,
+                        size: 21,
+                        color: Color(colors.$2),
+                      ),
+                      Flexible(child: Text(item, style: body(19, ink))),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
-

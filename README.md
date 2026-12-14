@@ -25,4 +25,4 @@ Textos, projetos, stack e contatos ficam em `lib/data/portfolio_data.dart`.
 
 ## Licenças de terceiros
 
-As fontes DM Sans e IBM Plex Mono usam a SIL Open Font License 1.1 (`assets/fonts/DMSans-OFL.txt` e `assets/fonts/IBMPlexMono-OFL.txt`). Os ícones em `assets/icons/` vêm do Devicon, sob licença MIT (`assets/icons/Devicon-LICENSE.txt`).
+As fontes Pixelify Sans e VT323 usam a SIL Open Font License 1.1 (`assets/fonts/PixelifySans-OFL.txt` e `assets/fonts/VT323-OFL.txt`). Os ícones em `assets/icons/` vêm do Devicon, sob licença MIT (`assets/icons/Devicon-LICENSE.txt`).

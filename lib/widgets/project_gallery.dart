@@ -119,7 +119,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
       child: Column(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.zero,
             child: ColoredBox(
               color: palette.background,
               child: AspectRatio(
@@ -170,21 +170,23 @@ class _ProjectGalleryState extends State<ProjectGallery> {
                               child: InkWell(
                                 onTap: () => _go(i),
                                 child: Container(
-                                  width: 58,
+                                  width: MediaQuery.sizeOf(context).width < 460
+                                      ? 44
+                                      : 58,
                                   height: 42,
                                   clipBehavior: Clip.antiAlias,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(7),
+                                    borderRadius: BorderRadius.zero,
                                     border: Border.all(
                                       color: i == _current
-                                          ? palette.accent
+                                          ? selectedGold
                                           : palette.border,
                                       width: 2,
                                     ),
                                   ),
                                   padding: const EdgeInsets.all(2),
                                   child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(4),
+                                    borderRadius: BorderRadius.zero,
                                     child: Image.asset(
                                       photos[i].asset,
                                       fit: BoxFit.cover,

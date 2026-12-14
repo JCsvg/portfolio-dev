@@ -161,12 +161,12 @@ class ContactItem {
     required this.value,
     required this.actionLabel,
     required this.url,
-    this.copyableValue,
-  });
+    String? copyableValue,
+  }) : copyableValue = copyableValue ?? url;
 
   final String label;
   final String value;
   final String actionLabel;
   final String url;
-  final String? copyableValue;
+  final String copyableValue;
 }

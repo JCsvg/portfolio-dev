@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../theme/app_theme.dart';
-
 /// Pictogramas monocromáticos desenhados em uma grade de 24 unidades.
 const _glyphs = <String, (String, String)>{
   'E-mail': ('M3 6.5h18v12H3z M3.5 7l8.5 7 8.5-7', 'M4 17l4.2-4 M20 17l-4.2-4'),
@@ -34,10 +32,7 @@ const _glyphs = <String, (String, String)>{
     'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M21 17a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
     'M6 9v5q0 3 3 3h4 M15.5 17l1 1 2-2',
   ),
-  'Pytest': (
-    'M3 5h18 M6 8v10 M10 8v13 M14 8v8 M18 8v4',
-    'M6 2h12',
-  ),
+  'Pytest': ('M3 5h18 M6 8v10 M10 8v13 M14 8v8 M18 8v4', 'M6 2h12'),
   'Pygame': (
     'M8 6h8q4 0 5 7l.5 4q0 4-4 1l-3-3h-5l-3 3q-4 3-4-1l.5-4q1-7 5-7z',
     'M6 11h4 M8 9v4 M15 12h.2 M17.5 10h.2',
@@ -107,14 +102,6 @@ const _glyphs = <String, (String, String)>{
     'M12 2.7l9.3 9.3-9.3 9.3L2.7 12z M8.1 6.8l7.8 7.8 M10.7 9.5v6',
     'M12 16.4a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0z M17.8 15.2a1.3 1.3 0 1 1-2.6 0 1.3 1.3 0 0 1 2.6 0z',
   ),
-  'LLVM': (
-    'M3 5.3l7 2.2 6.4 5.4 4.2-.9-1.4 3.3 1.1 2.2-3.7-1.2L12 19l1.2-3.1-5.5-2.2 2.1-.8L5 9.9l2-.2z',
-    'M5.9 7.3l7.8 5.2 M15.7 8.8l3 .8-1.4 2.2',
-  ),
-  'RISC-V': (
-    'M6 6h12v12H6z M9 3v3m6-3v3 M9 18v3m6-3v3 M3 9h3m-3 6h3 M18 9h3m-3 6h3',
-    'M9 9.3l3 5.5 3-5.5',
-  ),
   'Linux': (
     'M7 17c-1.1-2.4.6-4.3 1.1-6.5.4-2.1-.5-6.8 3.9-6.8s3.5 4.7 3.9 6.8c.5 2.2 2.2 4.1 1.1 6.5 M7.9 15.6c-3.1 1.3-4.2 3.2-2.5 4.3l4.6-1.1c1.2.7 2.8.7 4 0l4.6 1.1c1.7-1.1.6-3-2.5-4.3',
     'M10 8.2h.2m3.6 0h.2 M10.1 10.4l1.9 1.2 1.9-1.2-1.9-.8z',
@@ -146,35 +133,21 @@ const _glyphs = <String, (String, String)>{
 };
 
 class SkillIcon extends StatelessWidget {
-  const SkillIcon(
-    this.name, {
-    super.key,
-    this.size = 26,
-    this.inheritColor = false,
-  });
+  const SkillIcon(this.name, {super.key, required this.color, this.size = 24});
   final String name;
+  final Color color;
   final double size;
-  final bool inheritColor;
 
   @override
   Widget build(BuildContext context) {
-    final key = switch (name) {
-      'Gmail' => 'E-mail',
-      'Lattes' => 'Currículo Lattes',
-      _ => name,
-    };
-    final (primary, detail) = _glyphs[key]!;
-    final palette = AppPalette.of(context);
-    final ink = inheritColor
-        ? IconTheme.of(context).color ?? palette.accent
-        : palette.accent;
-    String hex(Color color) =>
-        '#${color.toARGB32().toRadixString(16).substring(2)}';
+    final (primary, detail) =
+        _glyphs[name == 'Ruby on Rails' ? 'Rails' : name]!;
     return SvgPicture.string(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
       '<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.05">'
-      '<path stroke="${hex(ink)}" d="$primary"/>'
-      '<path stroke="${hex(ink)}" d="$detail"/></g></svg>',
+      '<path stroke="currentColor" d="$primary"/>'
+      '<path stroke="currentColor" d="$detail"/></g></svg>',
+      theme: SvgTheme(currentColor: color),
       width: size,
       height: size,
       excludeFromSemantics: true,

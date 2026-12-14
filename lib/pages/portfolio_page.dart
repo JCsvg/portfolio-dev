@@ -7,280 +7,151 @@ import '../sections/contact_section.dart';
 import '../sections/experience_section.dart';
 import '../sections/hero_section.dart';
 import '../sections/projects_section.dart';
-import '../sections/stack_section.dart';
 import '../theme/app_theme.dart';
-import '../widgets/navbar.dart';
-import '../widgets/ambient_background.dart';
+import '../widgets/game_ui.dart';
+import '../widgets/pixel_loop.dart';
 
-/// Página principal do portfólio em rolagem única com navegação por âncoras.
 class PortfolioPage extends StatefulWidget {
-  const PortfolioPage({
-    super.key,
-    required this.isDarkMode,
-    required this.onToggleTheme,
-  });
-
-  final bool isDarkMode;
+  const PortfolioPage({super.key, required this.onToggleTheme});
   final VoidCallback onToggleTheme;
-
   @override
   State<PortfolioPage> createState() => _PortfolioPageState();
 }
 
 class _PortfolioPageState extends State<PortfolioPage> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  final ScrollController _scrollController = ScrollController();
-
-  final FocusNode _projectSearch = FocusNode();
-
-  final Map<String, GlobalKey> _sectionKeys = {
-    'hero': GlobalKey(),
-    'projects': GlobalKey(),
-    'about': GlobalKey(),
-    'stack': GlobalKey(),
-    'experience': GlobalKey(),
-    'contact': GlobalKey(),
+  final _keys = {
+    for (final label in ['Mapa', 'Missões', 'Ficha', 'Contato'])
+      label: GlobalKey(),
   };
-
-  static const List<NavSectionItem> _navItems = [
-    NavSectionItem(id: 'projects', label: 'Projetos'),
-    NavSectionItem(id: 'about', label: 'Sobre'),
-    NavSectionItem(id: 'stack', label: 'Stack'),
-    NavSectionItem(id: 'experience', label: 'Experiência'),
-    NavSectionItem(id: 'contact', label: 'Contato'),
-  ];
-
-  String _activeSectionId = 'hero';
-
-  @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
-  }
-
+  final _search = FocusNode();
   @override
   void dispose() {
-    _scrollController.removeListener(_onScroll);
-    _scrollController.dispose();
-    _projectSearch.dispose();
+    _search.dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    String current = 'hero';
-    for (final entry in _sectionKeys.entries) {
-      final ctx = entry.value.currentContext;
-      if (ctx == null) continue;
-      final renderObj = ctx.findRenderObject();
-      if (renderObj is! RenderBox || !renderObj.hasSize) continue;
-      final top = renderObj.localToGlobal(Offset.zero).dy;
-      if (top <= 160) {
-        current = entry.key;
-      }
-    }
-    if (_scrollController.position.extentAfter < 1) current = 'contact';
-    if (current != _activeSectionId && mounted) {
-      setState(() => _activeSectionId = current);
-    }
-  }
-
-  KeyEventResult _handleShortcut(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        (event.character ?? event.logicalKey.keyLabel) != '/' ||
-        HardwareKeyboard.instance.isControlPressed ||
-        HardwareKeyboard.instance.isMetaPressed ||
-        HardwareKeyboard.instance.isAltPressed ||
-        _projectSearch.hasFocus) {
-      return KeyEventResult.ignored;
-    }
-    _projectSearch.requestFocus();
-    _scrollToSection('projects');
-    return KeyEventResult.handled;
-  }
-
-  Future<void> _scrollToSection(String id) async {
-    final targetContext = _sectionKeys[id]?.currentContext;
-    if (targetContext == null) return;
-    if (_scaffoldKey.currentState?.isEndDrawerOpen ?? false) {
-      Navigator.of(context).pop();
-    }
-    setState(() => _activeSectionId = id);
-    await Scrollable.ensureVisible(
-      targetContext,
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 500),
-      curve: Curves.easeOutCubic,
-      alignment: 0,
-    );
-  }
-
+  void _go(String label) => reveal(_keys[label]!.currentContext!);
   @override
   Widget build(BuildContext context) {
-    final palette = AppPalette.of(context);
-    final width = MediaQuery.sizeOf(context).width;
-    final horizontalPadding = width < 640 ? 16.0 : 28.0;
-    final sectionGap = width < 640 ? 48.0 : 66.0;
-
+    final mobile = MediaQuery.sizeOf(context).width < 760;
+    final p = AppPalette.of(context);
     return Scaffold(
-      key: _scaffoldKey,
-      endDrawer: Drawer(
-        backgroundColor: palette.surface,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
+      body: SafeArea(
+        child: Focus(
+          autofocus: true,
+          onKeyEvent: (node, event) {
+            final keyboard = HardwareKeyboard.instance;
+            if (event is KeyDownEvent &&
+                (event.character ?? event.logicalKey.keyLabel) == '/' &&
+                !_search.hasFocus &&
+                !keyboard.isMetaPressed &&
+                !keyboard.isControlPressed &&
+                !keyboard.isAltPressed) {
+              _search.requestFocus();
+              reveal(_search.context!, alignment: .18);
+              return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
+          child: SingleChildScrollView(
+            child: Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 1280),
+                padding: EdgeInsets.fromLTRB(
+                  mobile ? 16 : 28,
+                  0,
+                  mobile ? 16 : 28,
+                  72,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      PortfolioData.profile.brandMark,
-                      style: AppTypography.mono(
-                        context,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: palette.accent,
-                      ),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Divider(color: palette.border),
-                const SizedBox(height: 12),
-                for (final item in _navItems)
-                  ListTile(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    selected: _activeSectionId == item.id,
-                    selectedTileColor: palette.accentSoft,
-                    title: Text(
-                      item.label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: _activeSectionId == item.id
-                            ? palette.accent
-                            : palette.textPrimary,
-                      ),
-                    ),
-                    onTap: () => _scrollToSection(item.id),
-                  ),
-                const Spacer(),
-                OutlinedButton.icon(
-                  onPressed: widget.onToggleTheme,
-                  icon: Icon(
-                    widget.isDarkMode
-                        ? Icons.light_mode_outlined
-                        : Icons.dark_mode_outlined,
-                  ),
-                  label: Text(
-                    widget.isDarkMode ? 'Usar tema claro' : 'Usar tema escuro',
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      body: Focus(
-        autofocus: true,
-        skipTraversal: true,
-        onKeyEvent: _handleShortcut,
-        child: Column(
-          children: [
-            PortfolioNavbar(
-              brandMark: PortfolioData.profile.brandMark,
-              items: _navItems,
-              activeSectionId: _activeSectionId,
-              isDarkMode: widget.isDarkMode,
-              onSelectSection: _scrollToSection,
-              onToggleTheme: widget.onToggleTheme,
-              onOpenMobileMenu: () =>
-                  _scaffoldKey.currentState?.openEndDrawer(),
-            ),
-            Expanded(
-              child: AmbientBackground(
-                scroll: _scrollController,
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    width < 640 ? 32 : 58,
-                    horizontalPadding,
-                    48,
-                  ),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1180),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: mobile ? 14 : 20),
+                      child: Row(
                         children: [
-                          KeyedSubtree(
-                            key: _sectionKeys['hero'],
-                            child: TickerMode(
-                              enabled: _activeSectionId == 'hero',
-                              child: HeroSection(
-                                profile: PortfolioData.profile,
-                                onViewProjects: () =>
-                                    _scrollToSection('projects'),
-                                onGoToContact: () =>
-                                    _scrollToSection('contact'),
+                          SizedBox(
+                            key: const Key('brand-hero'),
+                            width: mobile ? 30 : 39,
+                            height: mobile ? 37 : 48,
+                            child: PixelLoop(
+                              stepMs: 160,
+                              builder: (tick) => sprite(
+                                'jc-front${const [0, 1, 0, 2][tick % 4]}',
+                                mobile ? 30 : 39,
+                                mobile ? 37 : 48,
                               ),
                             ),
                           ),
-                          SizedBox(height: sectionGap),
-                          KeyedSubtree(
-                            key: _sectionKeys['projects'],
-                            child: ProjectsSection(
-                              searchFocus: _projectSearch,
-                              projects: PortfolioData.projects,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                PortfolioData.profile.brandMark,
+                                style: pixel(22),
+                              ),
                             ),
                           ),
-                          SizedBox(height: sectionGap),
-                          KeyedSubtree(
-                            key: _sectionKeys['about'],
-                            child: AboutSection(
-                              profile: PortfolioData.profile,
-                              metrics: PortfolioData.metrics,
+                          if (!mobile)
+                            for (final name in _keys.keys)
+                              TextButton(
+                                onPressed: () => _go(name),
+                                child: Text(
+                                  name,
+                                  style: pixel(21, p.textPrimary, 400),
+                                ),
+                              ),
+                          const SizedBox(width: 8),
+                          GameButton(
+                            night(context) ? 'Modo dia' : 'Modo noite',
+                            widget.onToggleTheme,
+                            key: const Key('theme-toggle-button'),
+                            icon: Icon(
+                              night(context)
+                                  ? Icons.wb_sunny_rounded
+                                  : Icons.nightlight_round,
+                              color: night(context)
+                                  ? selectedGold
+                                  : const Color(0xff464ba0),
+                              size: mobile ? 18 : 22,
                             ),
+                            compact: mobile,
                           ),
-                          SizedBox(height: sectionGap),
-                          KeyedSubtree(
-                            key: _sectionKeys['stack'],
-                            child: const StackSection(
-                              categories: PortfolioData.skillCategories,
+                          if (mobile)
+                            PopupMenuButton<String>(
+                              key: const Key('mobile-menu-button'),
+                              icon: const Icon(Icons.menu),
+                              onSelected: _go,
+                              itemBuilder: (_) => [
+                                for (final name in _keys.keys)
+                                  PopupMenuItem(
+                                    value: name,
+                                    child: Text(name, style: pixel(19)),
+                                  ),
+                              ],
                             ),
-                          ),
-                          SizedBox(height: sectionGap),
-                          KeyedSubtree(
-                            key: _sectionKeys['experience'],
-                            child: const ExperienceSection(
-                              experiences: PortfolioData.experiences,
-                              educationItems: PortfolioData.educationItems,
-                            ),
-                          ),
-                          SizedBox(height: sectionGap),
-                          KeyedSubtree(
-                            key: _sectionKeys['contact'],
-                            child: const ContactSection(
-                              profile: PortfolioData.profile,
-                              contacts: PortfolioData.contacts,
-                            ),
-                          ),
                         ],
                       ),
                     ),
-                  ),
+                    HeroSection(explore: () => _go('Mapa')),
+                    for (final entry in _keys.entries)
+                      Padding(
+                        key: entry.value,
+                        padding: EdgeInsets.only(top: mobile ? 46 : 76),
+                        child: switch (entry.key) {
+                          'Mapa' => ProjectsSection(searchFocus: _search),
+                          'Missões' => const ExperienceSection(),
+                          'Ficha' => const AboutSection(),
+                          _ => const ContactSection(),
+                        },
+                      ),
+                  ],
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
