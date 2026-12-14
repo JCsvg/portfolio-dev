@@ -121,12 +121,13 @@ class EducationItem {
   final List<String> highlights;
 }
 
-/// Projeto exibido na grade: título, descrição, stack, foto e link.
+/// Projeto exibido na lista: título, descrição, stack, foto e link.
 class ProjectItem {
   const ProjectItem({
     required this.id,
     required this.title,
     required this.category,
+    required this.subtitle,
     required this.summary,
     required this.techStack,
     required this.visualKind,
@@ -141,6 +142,7 @@ class ProjectItem {
   final String id;
   final String title;
   final ProjectCategory category;
+  final String subtitle;
   final String summary;
   final List<String> techStack;
   final ProjectVisualKind visualKind;

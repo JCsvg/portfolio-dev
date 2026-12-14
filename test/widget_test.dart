@@ -9,7 +9,7 @@ import 'package:portfolio_jc/widgets/project_card.dart';
 
 void main() {
   testWidgets(
-    'Renderiza seções, alterna tema, filtra projetos e abre a janela de detalhes',
+    'Renderiza seções, alterna tema, filtra projetos e atualiza a prévia',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1440, 900);
       tester.view.devicePixelRatio = 1.0;
@@ -34,32 +34,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         tester.getTopLeft(find.byKey(const Key('filter-all'))).dy,
-        lessThan(180),
+        lessThan(245),
       );
 
       expect(find.byType(ProjectCard), findsNWidgets(16));
-      final firstRow = find
-          .byType(ProjectCard)
-          .evaluate()
-          .take(3)
-          .map((e) => tester.getRect(find.byWidget(e.widget)))
-          .toList();
-      expect(firstRow.map((r) => r.top).toSet().length, 1);
-      final viewport = find.byKey(const Key('projects-viewport'));
-      final bounds = tester.getRect(viewport);
       final cards = find.byType(ProjectCard);
-      expect(tester.getBottomLeft(cards.at(8)).dy, closeTo(bounds.bottom, .01));
-      expect(tester.getTopLeft(cards.at(9)).dy, greaterThan(bounds.bottom));
-      final scrollbar = tester.widget<Scrollbar>(find.descendant(
-        of: viewport, matching: find.byType(Scrollbar),
-      ));
-      expect(scrollbar.thumbVisibility, isTrue);
-      final controller = scrollbar.controller!;
-      controller.jumpTo(controller.position.maxScrollExtent);
-      await tester.pumpAndSettle();
-      expect(tester.getBottomLeft(cards.last).dy, closeTo(bounds.bottom, .01));
+      final preview = find.byType(ProjectPreview);
+      expect(preview, findsOneWidget);
+      expect(
+        tester.getTopRight(cards.first).dx,
+        lessThan(tester.getTopLeft(preview).dx),
+      );
+      expect(find.text('Todos  16'), findsOneWidget);
+      expect(find.text('Web  4'), findsOneWidget);
       expect(find.text('Testes e CI/CD'), findsOneWidget);
-      expect(firstRow.first.width, closeTo(firstRow.first.height, .01));
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(cards.at(1)));
+      await tester.pumpAndSettle();
+      expect(find.text('~/projetos/pizzaria'), findsOneWidget);
+      await mouse.removePointer();
+      await tester.drag(cards.first, const Offset(0, -720));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(preview).dy, greaterThan(0));
+      expect(tester.getTopLeft(cards.first).dy, lessThan(0));
+      await tester.ensureVisible(find.byKey(const Key('filter-all')));
+      await tester.pumpAndSettle();
       expect(find.text('Concluído'), findsNWidgets(14));
       expect(find.text('Em revisão'), findsOneWidget);
       expect(find.text('Em andamento'), findsOneWidget);
@@ -111,32 +110,24 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      expect(find.text('MOBIcode'), findsOneWidget);
+      expect(find.text('~/projetos/mobicode'), findsOneWidget);
       expect(find.text('Medieval Fighters'), findsNothing);
-
+      final second = find.byKey(const Key('project-sdwb'));
+      await tester.ensureVisible(second);
+      await tester.pumpAndSettle();
+      await tester.tap(second);
+      await tester.pumpAndSettle();
+      expect(find.text('~/projetos/sdwb'), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
       final detailsButton = find.byKey(const Key('project-mobicode'));
       await tester.ensureVisible(detailsButton);
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
       await tester.tap(detailsButton);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-
-      expect(find.text('Ferramentas usadas'), findsOneWidget);
-      expect(find.text('Solução'), findsNothing);
+      await tester.pumpAndSettle();
       expect(find.text('Ver repositório'), findsOneWidget);
       expect(find.text('Ver demo'), findsNothing);
-      // Sem galeria, a capa aparece inteira em 2:1.
-      final cover = find.byKey(const Key('project-dialog-cover'));
-      expect(cover, findsOneWidget);
-      expect(tester.widget<Image>(cover).fit, BoxFit.contain);
-      final coverSize = tester.getSize(cover);
-      expect(coverSize.width / coverSize.height, closeTo(2, .01));
       expect(find.byTooltip('Próxima imagem'), findsNothing);
-      expect(find.byType(Dialog), findsOneWidget);
-      await tester.tap(find.byTooltip('Fechar projeto'));
-      await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Ferramentas usadas'), findsNothing);
 
       final allFilter = find.byKey(const Key('filter-all'));
       await tester.ensureVisible(allFilter);
@@ -151,14 +142,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ver repositório'), findsOneWidget);
       expect(find.text('Ver demo'), findsOneWidget);
-      expect(find.byKey(const Key('project-dialog-cover')), findsNothing);
       final nextImage = find.byTooltip('Próxima imagem');
       await tester.ensureVisible(nextImage);
       await tester.tap(nextImage);
       await tester.pumpAndSettle();
       expect(find.text('Sessões do filme'), findsOneWidget);
-      await tester.tap(find.byTooltip('Fechar projeto'));
+      await tester.tap(find.byTooltip('Imagem 3 de 4'));
       await tester.pumpAndSettle();
+      expect(find.text('Escolha de assentos'), findsOneWidget);
+
       expect(find.byType(Dialog), findsNothing);
     },
   );
@@ -281,7 +273,42 @@ void main() {
     expect(find.text('CineTela'), findsNothing);
     await tester.tap(find.byKey(const Key('project-mobicode')));
     await tester.pumpAndSettle();
-    expect(find.text('Ferramentas usadas'), findsOneWidget);
+    expect(find.byType(ProjectPreview), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
+    await tester.tap(find.byKey(const Key('project-mobicode')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectPreview), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('A galeria volta à capa ao trocar de projeto no celular', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(const PortfolioApp(useGoogleFonts: false));
+    await tester.pumpAndSettle();
+    Future<void> select(Finder target) async {
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    await select(find.byKey(const Key('project-pizzaria')));
+    await select(find.byTooltip('Imagem 3 de 3'));
+    expect(find.text('Montagem no celular'), findsOneWidget);
+    await select(find.byKey(const Key('project-ensalamento')));
+    expect(
+      find.byKey(const Key('project-ensalamento')).hitTestable(),
+      findsOneWidget,
+    );
+    expect(find.text('Montagem no celular'), findsNothing);
+    expect(find.text('Semana da sala B-201'), findsOneWidget);
+    expect(find.byType(ProjectPreview), findsOneWidget);
   });
 }

@@ -123,7 +123,7 @@ class _ProjectGalleryState extends State<ProjectGallery> {
             child: ColoredBox(
               color: palette.background,
               child: AspectRatio(
-                aspectRatio: 2,
+                aspectRatio: 1.6,
                 child: PageView.builder(
                   controller: _pages,
                   itemCount: photos.length,
@@ -147,40 +147,74 @@ class _ProjectGalleryState extends State<ProjectGallery> {
             ),
           ),
           if (photos.length > 1)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                IconButton(
-                  tooltip: 'Imagem anterior',
-                  onPressed: () => _go(_current - 1),
-                  icon: const Icon(Icons.chevron_left),
-                ),
-                for (var i = 0; i < photos.length; i++)
-                  Semantics(
-                    selected: i == _current,
-                    child: IconButton(
-                      tooltip: 'Imagem ${i + 1} de ${photos.length}',
-                      onPressed: () => _go(i),
-                      icon: Icon(
-                        i == _current ? Icons.circle : Icons.circle_outlined,
-                        size: 10,
-                        color: palette.accent,
-                      ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Imagem anterior',
+                    onPressed: () => _go(_current - 1),
+                    icon: const Icon(Icons.chevron_left),
+                  ),
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        for (var i = 0; i < photos.length; i++)
+                          Semantics(
+                            selected: i == _current,
+                            child: Tooltip(
+                              message: 'Imagem ${i + 1} de ${photos.length}',
+                              child: InkWell(
+                                onTap: () => _go(i),
+                                child: Container(
+                                  width: 58,
+                                  height: 42,
+                                  clipBehavior: Clip.antiAlias,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(7),
+                                    border: Border.all(
+                                      color: i == _current
+                                          ? palette.accent
+                                          : palette.border,
+                                      width: 2,
+                                    ),
+                                  ),
+                                  padding: const EdgeInsets.all(2),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: Image.asset(
+                                      photos[i].asset,
+                                      fit: BoxFit.cover,
+                                      alignment: Alignment.topCenter,
+                                      semanticLabel: photos[i].caption,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
-                IconButton(
-                  tooltip: 'Próxima imagem',
-                  onPressed: () => _go(_current + 1),
-                  icon: const Icon(Icons.chevron_right),
-                ),
-              ],
+                  IconButton(
+                    tooltip: 'Próxima imagem',
+                    onPressed: () => _go(_current + 1),
+                    icon: const Icon(Icons.chevron_right),
+                  ),
+                ],
+              ),
             ),
-          const SizedBox(height: 4),
-          Text(
-            photos[_current].caption,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: palette.textSecondary),
-          ),
+          if (photos.length > 1) ...[
+            const SizedBox(height: 4),
+            Text(
+              photos[_current].caption,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: palette.textSecondary),
+            ),
+          ],
         ],
       ),
     );

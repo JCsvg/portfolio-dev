@@ -189,11 +189,12 @@ class PortfolioData {
   ];
 
   // Cada projeto tem título, descrição, stack, foto e link. Projeto sem foto
-  // usa a ilustração de `visualKind`. Com `gallery` vazia, a janela mostra a
+  // usa a ilustração de `visualKind`. Com `gallery` vazia, a prévia mostra a
   // capa (`imageAsset`) inteira.
   static const List<ProjectItem> projects = [
     ProjectItem(
       id: 'cinetela',
+      subtitle: 'Ingressos de cinema, do filme ao pagamento',
       status: 'Concluído',
       title: 'CineTela',
       category: ProjectCategory.fullStack,
@@ -234,54 +235,58 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'pizzaria',
+      subtitle: 'Pedidos para retirada com vagas por horário',
       title: "Papa's Pizza",
       status: 'Concluído',
       category: ProjectCategory.fullStack,
       summary: 'Pizzas com bordas e adicionais, agendamento de retirada e painel da cozinha.',
       techStack: ['Ruby on Rails', 'Flutter Web', 'PostgreSQL', 'Docker'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/pizzaria-v2-inicio.webp',
+      imageAsset: 'assets/projects/pizzaria-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/pizzaria-v2-inicio.webp', caption: 'Cardápio e horários'),
-        (asset: 'assets/projects/pizzaria-v2-detalhe.webp', caption: 'Bordas e adicionais'),
-        (asset: 'assets/projects/pizzaria-v2-mobile.webp', caption: 'Montagem no celular'),
+        (asset: 'assets/projects/pizzaria-v3-inicio.webp', caption: 'Cardápio e horários'),
+        (asset: 'assets/projects/pizzaria-v3-detalhe.webp', caption: 'Bordas e adicionais'),
+        (asset: 'assets/projects/pizzaria-v3-mobile.webp', caption: 'Montagem no celular'),
       ],
       repoUrl: 'https://github.com/JCsvg/pizzaria',
     ),
     ProjectItem(
       id: 'ensalamento',
+      subtitle: 'Grade de salas com controle de conflitos',
       title: 'Campus: Software de Ensalamento',
       status: 'Concluído',
       category: ProjectCategory.fullStack,
       summary: 'Grade semanal, busca de salas livres e realocação de aulas com controle de conflitos de sala e professor.',
       techStack: ['FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/ensalamento-v2-inicio.webp',
+      imageAsset: 'assets/projects/ensalamento-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/ensalamento-v2-inicio.webp', caption: 'Semana da sala B-201'),
-        (asset: 'assets/projects/ensalamento-v2-detalhe.webp', caption: 'Detalhes da aula'),
-        (asset: 'assets/projects/ensalamento-v2-mobile.webp', caption: 'Consulta no celular'),
+        (asset: 'assets/projects/ensalamento-v3-inicio.webp', caption: 'Semana da sala B-201'),
+        (asset: 'assets/projects/ensalamento-v3-detalhe.webp', caption: 'Detalhes da aula'),
+        (asset: 'assets/projects/ensalamento-v3-mobile.webp', caption: 'Consulta no celular'),
       ],
       repoUrl: 'https://github.com/JCsvg/ensalamento',
     ),
     ProjectItem(
       id: 'gerenciador-de-tarefas',
+      subtitle: 'Quadro de tarefas com prazo e prioridade',
       title: 'Ritmo - Gerenciador de tarefas',
       status: 'Concluído',
       category: ProjectCategory.fullStack,
-      summary: 'Quadro pessoal com tarefas por etapa, filtros de prazo e prioridade e proteção contra edições simultâneas.',
+      summary: 'Agenda por prazo e quadro de tarefas por etapa, filtros de prazo e prioridade e proteção contra edições simultâneas.',
       techStack: ['Ruby on Rails', 'TypeScript', 'Tailwind CSS', 'PostgreSQL'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/gerenciador-de-tarefas-v2-inicio.webp',
+      imageAsset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp',
       gallery: [
-        (asset: 'assets/projects/gerenciador-de-tarefas-v2-inicio.webp', caption: 'Quadro de tarefas'),
-        (asset: 'assets/projects/gerenciador-de-tarefas-v2-detalhe.webp', caption: 'Edição de tarefa'),
-        (asset: 'assets/projects/gerenciador-de-tarefas-v2-mobile.webp', caption: 'Formulário no celular'),
+        (asset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp', caption: 'Agenda por prazo'),
+        (asset: 'assets/projects/gerenciador-de-tarefas-v3-detalhe.webp', caption: 'Quadro de tarefas'),
+        (asset: 'assets/projects/gerenciador-de-tarefas-v3-mobile.webp', caption: 'Agenda no celular'),
       ],
       repoUrl: 'https://github.com/JCsvg/gerenciador-de-tarefas',
     ),
     ProjectItem(
       id: 'mobicode',
+      subtitle: 'Transporte coletivo de Londrina, feito no PET',
       status: 'Concluído',
       title: 'MOBIcode',
       category: ProjectCategory.mobile,
@@ -303,6 +308,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sdwb',
+      subtitle: 'Desenho colaborativo ponto a ponto',
       discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
       title: 'SDWB · Quadro Branco Distribuído',
@@ -336,6 +342,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'surveys-so',
+      subtitle: 'Três anos de pesquisa num só banco',
       discipline: 'Banco de Dados II',
       status: 'Concluído',
       title: 'Integração de Surveys Stack Overflow',
@@ -354,6 +361,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'alpr',
+      subtitle: 'Lê placas sem usar deep learning',
       discipline: 'Processamento de Imagens',
       status: 'Concluído',
       title: 'Reconhecedor de Placas (ALPR)',
@@ -380,6 +388,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'spark-clima',
+      subtitle: 'Temperaturas e CO₂ com PySpark',
       discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
       title: 'Análise Climática com Apache Spark',
@@ -405,6 +414,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'controle-estoque',
+      subtitle: 'Venda de licenças numa única transação',
       discipline: 'Banco de Dados I',
       status: 'Concluído',
       title: 'Controle de Estoque',
@@ -427,6 +437,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'catalogo-neo4j',
+      subtitle: 'Filmes, elenco e avaliações em grafo',
       discipline: 'Banco de Dados II',
       repoUrl: 'https://github.com/JCsvg/BD2T2',
       title: 'Catálogo de Filmes com Neo4j',
@@ -445,6 +456,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'tormenta20',
+      subtitle: 'Consulta aos dados do sistema de RPG',
       title: 'Tormenta20 API',
       status: 'Em andamento',
       category: ProjectCategory.dataSql,
@@ -454,6 +466,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'mao-amiga',
+      subtitle: 'Aproxima voluntários e ONGs',
       discipline: 'Engenharia de Software e Interação Humano-Computador',
       repoUrl: 'https://github.com/JCsvg/mao-amiga',
       title: 'Mão Amiga',
@@ -476,6 +489,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'sistema-solar',
+      subtitle: 'Planetas, órbitas e câmera livre',
       discipline: 'Computação Gráfica',
       status: 'Concluído',
       title: 'Simulador do Sistema Solar',
@@ -497,6 +511,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'chat-online-tcp-udp',
+      subtitle: 'Conversa entre dois computadores',
       title: 'Chat Online TCP/UDP',
       discipline: 'Redes I',
       status: 'Concluído',
@@ -514,6 +529,7 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'medieval-fighters',
+      subtitle: 'Luta 2D para dois no mesmo teclado',
       status: 'Em revisão',
       title: 'Medieval Fighters',
       category: ProjectCategory.systems,
