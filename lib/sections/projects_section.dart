@@ -20,10 +20,17 @@ class ProjectsSection extends StatefulWidget {
 class _ProjectsSectionState extends State<ProjectsSection> {
   ProjectCategory _selected = ProjectCategory.all;
 
+  final _grid = ScrollController(keepScrollOffset: false);
+
+  void _resetGrid() {
+    if (_grid.hasClients) _grid.jumpTo(0);
+  }
+
   final _search = TextEditingController();
 
   @override
   void dispose() {
+    _grid.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -67,7 +74,10 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             key: Key('filter-${category.name}'),
             label: Text(category.label),
             selected: _selected == category,
-            onSelected: (_) => setState(() => _selected = category),
+            onSelected: (_) {
+              _resetGrid();
+              setState(() => _selected = category);
+            },
             showCheckmark: false,
             labelStyle: AppTypography.mono(
               context,
@@ -102,7 +112,23 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             : constraints.maxWidth >= 500
             ? 2
             : 1;
-        final cardWidth = (constraints.maxWidth - 20 * (columns - 1)) / columns;
+        // Reserve a lateral da barra sem cobrir os cartões da última coluna.
+        final scrollable = projects.length > columns * 3;
+        final gutter = scrollable ? 16.0 : 0.0;
+        final cardWidth =
+            (constraints.maxWidth - gutter - 20 * (columns - 1)) / columns;
+        final cards = Wrap(
+          spacing: 20,
+          runSpacing: 20,
+          children: [
+            for (final item in projects)
+              SizedBox(
+                key: ValueKey(item.id),
+                width: cardWidth,
+                child: ProjectCard(project: item),
+              ),
+          ],
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -119,7 +145,10 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             TextField(
               controller: _search,
               focusNode: widget.searchFocus,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) {
+                _resetGrid();
+                setState(() {});
+              },
               decoration: InputDecoration(
                 labelText: 'Pesquisar projetos',
                 hintText: 'Nome, descrição ou ferramenta',
@@ -134,6 +163,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                         tooltip: 'Limpar pesquisa',
                         icon: const Icon(Icons.close),
                         onPressed: () {
+                          _resetGrid();
                           setState(_search.clear);
                           widget.searchFocus.requestFocus();
                         },
@@ -161,18 +191,29 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                     child: child,
                   ),
                 ),
-                child: Wrap(
-                  spacing: 20,
-                  runSpacing: 20,
-                  children: [
-                    for (final item in projects)
-                      SizedBox(
-                        key: ValueKey(item.id),
-                        width: cardWidth,
-                        child: ProjectCard(project: item),
+                child: !scrollable
+                    ? cards
+                    : SizedBox(
+                        key: const Key('projects-viewport'),
+                        height: 3 * cardWidth + 40,
+                        child: ScrollConfiguration(
+                          behavior: ScrollConfiguration.of(context)
+                              .copyWith(scrollbars: false),
+                          child: Scrollbar(
+                            controller: _grid,
+                            thumbVisibility: true,
+                            trackVisibility: true,
+                            interactive: true,
+                            thickness: 8,
+                            child: SingleChildScrollView(
+                              controller: _grid,
+                              primary: false,
+                              padding: EdgeInsets.only(right: gutter),
+                              child: cards,
+                            ),
+                          ),
+                        ),
                       ),
-                  ],
-                ),
               ),
           ],
         );
