@@ -45,6 +45,20 @@ void main() {
           .map((e) => tester.getRect(find.byWidget(e.widget)))
           .toList();
       expect(firstRow.map((r) => r.top).toSet().length, 1);
+      final viewport = find.byKey(const Key('projects-viewport'));
+      final bounds = tester.getRect(viewport);
+      final cards = find.byType(ProjectCard);
+      expect(tester.getBottomLeft(cards.at(8)).dy, closeTo(bounds.bottom, .01));
+      expect(tester.getTopLeft(cards.at(9)).dy, greaterThan(bounds.bottom));
+      final scrollbar = tester.widget<Scrollbar>(find.descendant(
+        of: viewport, matching: find.byType(Scrollbar),
+      ));
+      expect(scrollbar.thumbVisibility, isTrue);
+      final controller = scrollbar.controller!;
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(cards.last).dy, closeTo(bounds.bottom, .01));
+      expect(find.text('Testes e CI/CD'), findsOneWidget);
       expect(firstRow.first.width, closeTo(firstRow.first.height, .01));
       expect(find.text('Concluído'), findsNWidgets(14));
       expect(find.text('Em revisão'), findsOneWidget);
