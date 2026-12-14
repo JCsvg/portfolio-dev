@@ -37,7 +37,7 @@ void main() {
         lessThan(180),
       );
 
-      expect(find.byType(ProjectCard), findsNWidgets(13));
+      expect(find.byType(ProjectCard), findsNWidgets(16));
       final firstRow = find
           .byType(ProjectCard)
           .evaluate()
@@ -46,7 +46,7 @@ void main() {
           .toList();
       expect(firstRow.map((r) => r.top).toSet().length, 1);
       expect(firstRow.first.width, closeTo(firstRow.first.height, .01));
-      expect(find.text('Concluído'), findsNWidgets(11));
+      expect(find.text('Concluído'), findsNWidgets(14));
       expect(find.text('Em revisão'), findsOneWidget);
       expect(find.text('Em andamento'), findsOneWidget);
       expect(find.text('Catálogo de Filmes com Neo4j'), findsOneWidget);
@@ -129,7 +129,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(allFilter);
       await tester.pumpAndSettle();
-      expect(find.byType(ProjectCard), findsNWidgets(13));
+      expect(find.byType(ProjectCard), findsNWidgets(16));
       final cinetela = find.byKey(const Key('project-cinetela'));
       await tester.ensureVisible(cinetela);
       await tester.pumpAndSettle();
@@ -168,7 +168,7 @@ void main() {
     expect(find.text('CineTela'), findsOneWidget);
     expect(find.text('MOBIcode'), findsOneWidget);
     expect(find.text('Controle de Estoque'), findsNothing);
-    expect(find.byType(ProjectCard), findsNWidgets(3));
+    expect(find.byType(ProjectCard), findsNWidgets(6));
     await tester.tap(find.byKey(const Key('filter-mobile')));
     await tester.pumpAndSettle();
     expect(find.text('MOBIcode'), findsOneWidget);
