@@ -77,6 +77,7 @@ class PortfolioData {
       title: 'Linguagens',
       skills: [
         'PHP',
+        'Java',
         'Dart',
         'Python',
         'TypeScript',
@@ -87,14 +88,15 @@ class PortfolioData {
       ],
     ),
     SkillCategory(
-      title: 'Frameworks',
-      skills: ['Rails', 'FastAPI', 'Flutter', 'React', 'Tailwind CSS'],
+      title: 'Frameworks e bibliotecas',
+      skills: ['Rails', 'Spring Boot', 'FastAPI', 'Flutter', 'React', 'Tailwind CSS', 'Pygame'],
     ),
     SkillCategory(
       title: 'Banco de Dados',
       skills: ['PostgreSQL', 'Neo4j', 'MySQL'],
     ),
     SkillCategory(title: 'Ferramentas', skills: ['Git', 'Linux', 'Docker']),
+    SkillCategory(title: 'Testes e CI/CD', skills: ['GitHub Actions', 'Pytest']),
     SkillCategory(
       title: 'Conceitos',
       skills: [
