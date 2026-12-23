@@ -257,7 +257,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nenhum projeto encontrado.'), findsOneWidget);
     await tap(tester, find.text('Limpar filtros'));
-    expect(matches(), hasLength(16));
+    expect(matches(), hasLength(PortfolioData.projects.length));
+    await tester.enterText(search, 'cubo magico');
+    await tester.pumpAndSettle();
+    expect(matches(), {'cubix'});
     await tester.enterText(search, 'tracos participantes');
     await tester.pumpAndSettle();
     expect(matches(), {'sdwb'});
@@ -299,6 +302,23 @@ void main() {
     );
     expect(tester.getCenter(region).dy, closeTo(tester.getCenter(badge).dy, 1));
     expect(tester.getCenter(region).dx, lessThan(tester.getCenter(badge).dx));
+  });
+  testWidgets('Cubix na lista e no mapa, com demo, código e cubo na mão', (
+    tester,
+  ) async {
+    await load(tester, 390);
+    await tap(tester, find.byKey(const Key('project-cubix')));
+    final card = tester.widget<ProjectPreview>(find.byType(ProjectPreview));
+    expect(card.project.liveUrl, 'https://jcsvg.github.io/cubix/');
+    expect(card.project.repoUrl, 'https://github.com/JCsvg/cubix');
+    expect(find.text('Ver demo'), findsOneWidget);
+    expect(find.text('Ver repositório'), findsOneWidget);
+    await tap(tester, find.text('Explorar mapa'));
+    expect(find.byKey(const Key('hero-cubix')), findsOneWidget);
+    await tap(tester, find.byKey(const Key('project-alpr')));
+    expect(find.byKey(const Key('hero-cubix')), findsNothing);
+    await tap(tester, find.byKey(const Key('project-cubix')));
+    expect(find.byKey(const Key('hero-cubix')), findsOneWidget);
   });
   testWidgets('Mapa opcional no celular e navegação entre paradas', (
     tester,
@@ -413,7 +433,7 @@ void main() {
     expect(towerPassage(towerRoof, at(.93)).inside, greaterThan(0));
     expect(towerPassage(towerRoof, at(.839)), (open: 0.0, inside: 1.0));
   });
-  testWidgets('Ícones dos 16 projetos trocam de quadro e têm os arquivos', (
+  testWidgets('Ícones dos projetos trocam de quadro e têm os arquivos', (
     tester,
   ) async {
     for (final project in PortfolioData.projects) {

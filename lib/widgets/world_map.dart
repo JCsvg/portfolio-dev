@@ -6,6 +6,7 @@ import '../models/world.dart';
 import '../theme/app_theme.dart';
 import 'game_ui.dart';
 import 'map_scene.dart';
+import 'project_card.dart';
 
 class WorldMap extends StatefulWidget {
   const WorldMap({
@@ -177,6 +178,8 @@ class _WorldMapState extends State<WorldMap>
                       builder: (context, child) {
                         final t = _clock.value;
                         final (:position, :heading) = _route.at(t);
+                        final holdingCube =
+                            widget.selected == 'cubix' && t == 1;
                         final inTower = insideTower(position);
                         final atRoof = inTower && towerProgress(position) > .5;
                         final foot = inTower
@@ -193,7 +196,7 @@ class _WorldMapState extends State<WorldMap>
                         // de frente, nos dois andares.
                         final face = inTower
                             ? ((heading.dy < 0) == atRoof ? 'front' : 'back')
-                            : heading.dx != 0
+                            : holdingCube || heading.dx != 0
                             ? 'side'
                             : heading.dy < 0
                             ? 'back'
@@ -222,9 +225,16 @@ class _WorldMapState extends State<WorldMap>
                               hidden: inside >= 1,
                               foot: foot,
                               inside: inside,
-                              flip: heading.dx < 0,
+                              flip: !holdingCube && heading.dx < 0,
                               image: 'jc-$face$frame',
                             ),
+                            if (holdingCube)
+                              Positioned(
+                                key: const Key('hero-cubix'),
+                                left: foot.dx + 7,
+                                top: foot.dy - 36,
+                                child: const ProjectIcon('cubix', 22),
+                              ),
                             ...leaves(front: true),
                           ],
                         );

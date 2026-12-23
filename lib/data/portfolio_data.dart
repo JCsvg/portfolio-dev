@@ -531,6 +531,21 @@ class PortfolioData {
       ],
     ),
     ProjectItem(
+      id: 'cubix',
+      title: 'Cubix',
+      subtitle: 'Cubo mágico 3D passo a passo',
+      status: 'Concluído',
+      category: ProjectCategory.systems,
+      summary:
+          'Escolha a cor do topo e da frente, pinte as faces do cubo mágico 3×3 '
+          'e aperte Espaço para avançar um movimento por vez na solução de Kociemba.',
+      techStack: ['TypeScript', 'React', 'Three.js', 'cubejs', 'Vite'],
+      visualKind: ProjectVisualKind.cube,
+      imageAsset: 'assets/projects/cubix.png',
+      liveUrl: 'https://jcsvg.github.io/cubix/',
+      repoUrl: 'https://github.com/JCsvg/cubix',
+    ),
+    ProjectItem(
       id: 'sistema-solar',
       subtitle: 'Planetas, órbitas e câmera livre',
       discipline: 'Computação Gráfica',

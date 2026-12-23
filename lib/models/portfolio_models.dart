@@ -20,6 +20,7 @@ enum ProjectVisualKind {
   sparkPipeline,
   licensePlate,
   solarSystem,
+  cube,
   fightingGame,
 }
 
