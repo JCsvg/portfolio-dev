@@ -126,8 +126,11 @@ class PortfolioData {
       period: '2026',
       badge: 'Estágio',
       bullets: [
-        'Desenvolvi partes de um ambiente virtual de aprendizagem para a capacitação de servidores públicos municipais, com cursos, turmas, matrículas, submissões e boletim.',
-        'Trabalhei do banco de dados às interfaces web, com regras de negócio no back-end e telas em React.',
+        'O sistema é uma plataforma onde servidores municipais fazem cursos de capacitação: entram em uma turma, estudam os módulos, respondem questionários e recebem certificado.',
+        'Nos questionários, cada tentativa guarda uma cópia das questões e do gabarito. As objetivas são corrigidas na hora, e as abertas e os PDFs vão para o professor.',
+        'O boletim junta as notas em uma média ponderada por turma e por módulo, usa a melhor tentativa e define quem foi aprovado.',
+        'Os cursos podem formar trilhas: o próximo só libera quando o anterior é concluído, e o servidor confere essa regra antes da matrícula.',
+        'O certificado sai em PDF com um código assinado (HMAC-SHA256), que qualquer pessoa confere em uma página pública para saber se é verdadeiro.',
       ],
       tags: ['React', 'TypeScript', 'PostgreSQL', 'PHP', 'Docker'],
     ),
@@ -151,7 +154,8 @@ class PortfolioData {
       badge: 'Bolsista/Colaborador',
       bullets: [
         'Fui membro até 2026 e sigo como colaborador durante o mestrado.',
-        'Participei do desenvolvimento do MOBIcode, aplicativo em Flutter de mobilidade urbana para Londrina.',
+        'Participei do desenvolvimento do MOBIcode, app de mobilidade urbana para Londrina.',
+        'Apresentei o MOBIcode no Pró-Ensino 2025 e 2026.',
         'Ajudei a escrever artigos do grupo e fui autor de alguns.',
         'Colaborei na apostila de Python do grupo.',
       ],
@@ -163,8 +167,11 @@ class PortfolioData {
       period: '2023 a 2025',
       badge: 'Gestão',
       bullets: [
-        'Ajudei na capacitação de novos membros com um curso de Flutter que criei.',
+        'Presidi por dois anos a empresa júnior de tecnologia da UEL.',
         'Liderei a administração e a reestruturação da empresa.',
+        'Cuidei da gestão da equipe e da organização dos processos internos.',
+        'Criei um curso de Flutter e usei na capacitação de novos membros.',
+        'Acompanhei a parte técnica dos projetos para clientes, com foco em Flutter.',
       ],
       tags: ['Gestão', 'Empresa júnior', 'Flutter'],
     ),
@@ -176,15 +183,23 @@ class PortfolioData {
       institution: 'Universidade Estadual de Londrina (UEL) · Londrina, PR',
       period: '2027 a Atual',
       highlights: [
-        'Linha de pesquisa Metodologias e Técnicas de Computação.',
-        'Continuo a pesquisa do TCC sobre diretrizes de IHC para jogos de RPG e trabalho na aplicação delas.',
+        'Estou cursando o mestrado em Ciência da Computação na UEL.',
+        'A linha de pesquisa é Metodologias e Técnicas de Computação.',
+        'Continuo a pesquisa do TCC sobre diretrizes de IHC para jogos de RPG.',
+        'Meu trabalho agora é na aplicação dessas diretrizes.',
       ],
     ),
     EducationItem(
       title: 'Bacharelado em Ciência da Computação',
       institution: 'Universidade Estadual de Londrina (UEL) · Londrina, PR',
       period: '2021 a 2026',
-      highlights: ['TCC: diretrizes de IHC para jogos de RPG.'],
+      highlights: [
+        'Programação e algoritmos: estruturas de dados, orientação a objetos e complexidade.',
+        'Sistemas: arquitetura de computadores, sistemas operacionais, redes e sistemas distribuídos.',
+        'Software e dados: engenharia de software, banco de dados, IHC e governança de TI.',
+        'IA e imagem: aprendizado de máquina, processamento de imagens e computação gráfica.',
+        'Base teórica: cálculo, álgebra linear, estatística, autômatos e computabilidade.',
+      ],
     ),
     EducationItem(
       title: 'Certificações',
@@ -308,7 +323,7 @@ class PortfolioData {
         ),
         (
           asset: 'assets/projects/ensalamento-v3-detalhe.webp',
-          caption: 'Detalhes da aula na versão local',
+          caption: 'Preferências dos docentes',
         ),
         (
           asset: 'assets/projects/ensalamento-v3-mobile.webp',

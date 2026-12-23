@@ -84,8 +84,8 @@ final _quests = () {
       icon: 'languages',
       tint: const Color(0xffd4b2ff),
       where: education[0].institution,
-      period: 'A partir de 2027',
-      status: 'Próxima',
+      period: education[0].period,
+      status: 'Em andamento',
       points: education[0].highlights,
     ),
   ];
