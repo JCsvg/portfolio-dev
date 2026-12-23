@@ -322,7 +322,11 @@ class PortfolioData {
           caption: 'Grade gerada',
         ),
         (
-          asset: 'assets/projects/ensalamento-v3-detalhe.webp',
+          asset: 'assets/projects/ensalamento-v4-detalhe.webp',
+          caption: 'Detalhes da aula na versão local',
+        ),
+        (
+          asset: 'assets/projects/ensalamento-preferencias.webp',
           caption: 'Preferências dos docentes',
         ),
         (
