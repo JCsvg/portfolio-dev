@@ -4,6 +4,7 @@ import '../data/portfolio_data.dart';
 import '../platform/download_resume.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_ui.dart';
+import '../widgets/recruiter.dart';
 
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key, required this.explore});
@@ -18,6 +19,7 @@ class HeroSection extends StatelessWidget {
       children: [
         GameButton('Começar a explorar', explore, primary: true),
         const GameButton('Baixar currículo', downloadResume),
+        GameButton('Modo recrutador', () => openRecruiter(context)),
       ],
     );
     final intro = Column(

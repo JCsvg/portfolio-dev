@@ -4,6 +4,8 @@ Portfólio de desenvolvedor do João Carlos, feito em Flutter Web.
 
 Site: https://jcsvg.github.io/portfolio-dev/
 
+Mapa com 18 projetos, Modo recrutador (lista direta com demos e currículo) e link por projeto, por exemplo https://jcsvg.github.io/portfolio-dev/?projeto=cinetela.
+
 ## Rodar localmente
 
 ```bash

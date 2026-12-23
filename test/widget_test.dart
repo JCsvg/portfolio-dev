@@ -13,6 +13,9 @@ import 'package:portfolio_jc/widgets/world_map.dart';
 import 'package:portfolio_jc/widgets/console_portrait.dart';
 import 'package:portfolio_jc/widgets/pixel_loop.dart';
 import 'package:portfolio_jc/widgets/skill_icon.dart';
+import 'package:portfolio_jc/widgets/hero_act.dart';
+import 'package:portfolio_jc/widgets/orrery.dart';
+import 'package:portfolio_jc/widgets/recruiter.dart';
 
 Future<void> load(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 900);
@@ -279,7 +282,7 @@ void main() {
       expect(find.text('Montagem no celular'), findsOneWidget);
       await tap(tester, find.byKey(const Key('project-ensalamento')));
       expect(find.text('Montagem no celular'), findsNothing);
-      expect(find.text('Semana da sala B-201'), findsOneWidget);
+      expect(find.text('Grade gerada'), findsOneWidget);
       await tap(tester, find.byKey(const Key('project-ensalamento')));
       expect(find.byType(ProjectPreview), findsNothing);
       await tap(tester, find.text('Estágio na Eldorado'));
@@ -542,4 +545,37 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+  testWidgets('Modo recrutador lista projetos, demos e tecnologias', (
+    tester,
+  ) async {
+    await load(tester, 360);
+    await tap(tester, find.text('Modo recrutador'));
+    expect(find.byType(RecruiterView), findsOneWidget);
+    expect(find.text('Currículo (PDF)'), findsOneWidget);
+    expect(find.text('Demo'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets('Personagem interage na parada e a visita conta os lugares', (
+    tester,
+  ) async {
+    await load(tester, 1280);
+    expect(find.byType(Orrery), findsOneWidget);
+    expect(find.text('Lugares visitados: 0 de 18'), findsOneWidget);
+    for (final id in ['rpgpedia', 'sistema-solar', 'alpr']) {
+      await tap(tester, find.byKey(Key('project-$id')));
+      expect(find.byKey(Key('act-$id')), findsOneWidget);
+      expect(find.byType(HeroAct), findsOneWidget);
+    }
+    expect(find.text('Lugares visitados: 3 de 18'), findsOneWidget);
+    expect(find.text('Conquista: topo da torre'), findsOneWidget);
+    expect(find.text('Testar aqui'), findsOneWidget);
+    expect(find.text('Copiar link'), findsOneWidget);
+  });
+  testWidgets('Abre de dia pela manhã e de noite à noite', (tester) async {
+    for (final (hour, label) in [(10, 'Modo noite'), (21, 'Modo dia')]) {
+      await tester.pumpWidget(PortfolioApp(key: ValueKey(hour), hour: hour));
+      expect(find.text(label), findsOneWidget);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }

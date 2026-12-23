@@ -141,7 +141,10 @@ class _PortfolioPageState extends State<PortfolioPage> {
                         key: entry.value,
                         padding: EdgeInsets.only(top: mobile ? 46 : 76),
                         child: switch (entry.key) {
-                          'Mapa' => ProjectsSection(searchFocus: _search),
+                          'Mapa' => ProjectsSection(
+                            searchFocus: _search,
+                            initial: Uri.base.queryParameters['projeto'],
+                          ),
                           'Missões' => const ExperienceSection(),
                           'Ficha' => const AboutSection(),
                           _ => const ContactSection(),

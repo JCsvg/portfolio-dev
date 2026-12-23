@@ -5,8 +5,11 @@ import 'package:flutter/material.dart';
 import '../models/world.dart';
 import '../theme/app_theme.dart';
 import 'game_ui.dart';
+import 'hero_act.dart';
 import 'map_scene.dart';
+import 'orrery.dart';
 import 'project_card.dart';
+import 'villagers.dart';
 
 class WorldMap extends StatefulWidget {
   const WorldMap({
@@ -100,6 +103,7 @@ class _WorldMapState extends State<WorldMap>
                     ],
                   ),
                 ),
+                const Positioned.fill(child: Villagers()),
                 AnimatedBuilder(
                   animation: _clock,
                   builder: (_, _) =>
@@ -123,9 +127,16 @@ class _WorldMapState extends State<WorldMap>
                   ),
                 for (final entry in places.entries)
                   Positioned(
-                    left: entry.value.building.dx - 82,
-                    top: entry.value.building.dy - 38,
-                    width: 164,
+                    // O Sistema Solar flutua acima da torre, com o nome no topo.
+                    left: entry.key == 'sistema-solar'
+                        ? 1036
+                        : entry.value.building.dx - 82,
+                    top: entry.key == 'sistema-solar'
+                        ? 208
+                        : entry.value.building.dy - 38,
+                    width: entry.key == 'sistema-solar'
+                        ? Orrery.size.width
+                        : 164,
                     child: Opacity(
                       opacity: widget.matches.contains(entry.key) ? 1 : .27,
                       child: Semantics(
@@ -141,10 +152,16 @@ class _WorldMapState extends State<WorldMap>
                             shape: const LinearBorder(),
                           ),
                           child: Column(
+                            verticalDirection: entry.key == 'sistema-solar'
+                                ? VerticalDirection.up
+                                : VerticalDirection.down,
                             children: [
-                              sprite(entry.key, 64),
-                              if (entry.key != 'sistema-solar')
+                              if (entry.key == 'sistema-solar')
+                                const Orrery()
+                              else ...[
+                                sprite(entry.key, 64),
                                 const SizedBox(height: 12),
+                              ],
                               Container(
                                 color: widget.selected == entry.key
                                     ? selectedGold
@@ -194,9 +211,11 @@ class _WorldMapState extends State<WorldMap>
                             : 0.0;
                         // Na porta ele anda para o fundo (de costas) ou sai
                         // de frente, nos dois andares.
-                        final face = inTower
+                        // Parado numa porta ou lugar, vira para o que faz.
+                        final arrived = t == 1;
+                        final face = inTower && !arrived
                             ? ((heading.dy < 0) == atRoof ? 'front' : 'back')
-                            : holdingCube || heading.dx != 0
+                            : holdingCube || arrived || heading.dx != 0
                             ? 'side'
                             : heading.dy < 0
                             ? 'back'
@@ -225,9 +244,16 @@ class _WorldMapState extends State<WorldMap>
                               hidden: inside >= 1,
                               foot: foot,
                               inside: inside,
-                              flip: !holdingCube && heading.dx < 0,
+                              flip: !arrived && !holdingCube && heading.dx < 0,
                               image: 'jc-$face$frame',
                             ),
+                            if (t == 1 && widget.selected != 'cubix')
+                              Positioned(
+                                key: Key('act-${widget.selected}'),
+                                left: foot.dx + 16,
+                                top: foot.dy - 60,
+                                child: HeroAct(widget.selected),
+                              ),
                             if (holdingCube)
                               Positioned(
                                 key: const Key('hero-cubix'),

@@ -66,6 +66,7 @@ const places = {
   'pizzaria': Place("Papa’s Pizza", Offset(392, 104)),
   'ensalamento': Place('Campus', Offset(252, 312)),
   'gerenciador-de-tarefas': Place('Ritmo', Offset(448, 224)),
+  'rpgpedia': Place('RPGPedia', Offset(232, 104)),
   'mobicode': Place('MOBIcode', Offset(796, 132), right: true),
   'mao-amiga': Place('Mão Amiga', Offset(944, 244), right: true),
   'surveys-so': Place('Surveys', Offset(288, 496)),
@@ -88,6 +89,7 @@ const places = {
 // Cada trecho liga duas esquinas. O desenho e a caminhada usam a mesma rede.
 const roads = [
   [
+    Offset(232, 104),
     Offset(392, 104),
     Offset(512, 104),
     Offset(512, 224),

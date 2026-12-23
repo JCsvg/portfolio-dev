@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/portfolio_models.dart';
 import '../models/world.dart';
 import '../theme/app_theme.dart';
+import 'demo_dialog.dart';
 import 'game_ui.dart';
 import 'pixel_loop.dart';
 import 'project_gallery.dart';
+
+/// Endereço que abre o portfólio já neste projeto.
+String projectLink(String id) =>
+    'https://jcsvg.github.io/portfolio-dev/?projeto=$id';
 
 class ProjectPreview extends StatelessWidget {
   const ProjectPreview({
@@ -101,11 +107,19 @@ class ProjectPreview extends StatelessWidget {
                 () => launchUrl(Uri.parse(project.liveUrl!)),
                 primary: true,
               ),
+            if (project.liveUrl != null)
+              GameButton('Testar aqui', () => showDemo(context, project)),
             if (project.repoUrl != null)
               GameButton(
                 'Ver repositório',
                 () => launchUrl(Uri.parse(project.repoUrl!)),
               ),
+            GameButton('Copiar link', () {
+              Clipboard.setData(ClipboardData(text: projectLink(project.id)));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Link do projeto copiado.')),
+              );
+            }),
           ],
         ),
         if (!small && options.length > 1)

@@ -208,10 +208,7 @@ class PortfolioData {
       status: 'Concluído',
       title: 'CineTela',
       category: ProjectCategory.fullStack,
-      summary:
-          'Sistema de venda de ingressos de cinema, da escolha do filme e da sessão '
-          'até o assento, a lanchonete e o pagamento. O banco grava cada pedido numa '
-          'transação e não deixa vender o mesmo assento duas vezes.',
+      summary: 'Do filme ao pagamento, com assento e lanchonete. O PostgreSQL impede vender o mesmo assento duas vezes. A demo tem sala em perspectiva, reserva de 90 segundos e pagamento simulado.',
       techStack: [
         'PHP 8.4',
         'React 19',
@@ -221,15 +218,15 @@ class PortfolioData {
         'Docker',
       ],
       visualKind: ProjectVisualKind.cinemaSeats,
-      imageAsset: 'assets/projects/cinetela-home.webp',
+      imageAsset: 'assets/projects/cinetela-demo-inicio.webp',
       gallery: [
         (
-          asset: 'assets/projects/cinetela-home.webp',
+          asset: 'assets/projects/cinetela-demo-inicio.webp',
           caption: 'Filmes em cartaz',
         ),
         (
-          asset: 'assets/projects/cinetela-filme.webp',
-          caption: 'Sessões do filme',
+          asset: 'assets/projects/cinetela-demo-sala.webp',
+          caption: 'Sala em perspectiva e reserva',
         ),
         (
           asset: 'assets/projects/cinetela-assentos.webp',
@@ -244,30 +241,55 @@ class PortfolioData {
       liveUrl: 'https://jcsvg.github.io/cinetela/',
     ),
     ProjectItem(
+      id: 'rpgpedia',
+      title: 'RPGPedia',
+      subtitle: 'Fichas e mesa virtual de Feiticeiros & Maldições',
+      status: 'Em andamento',
+      category: ProjectCategory.fullStack,
+      summary:
+          'Fichas que fazem as contas, mesa com editor de mapas e névoa de guerra, '
+          'campanhas e acervo, tudo no navegador. Ainda sem contas nem partida '
+          'pela internet. Projeto de fã, sem fins lucrativos.',
+      techStack: ['React', 'TypeScript', 'Vite', 'Canvas 2D'],
+      visualKind: ProjectVisualKind.fightingGame,
+      imageAsset: 'assets/projects/rpgpedia-capa.webp',
+      gallery: [
+        (asset: 'assets/projects/rpgpedia-capa.webp', caption: 'Capa'),
+        (
+          asset: 'assets/projects/rpgpedia-mesa.webp',
+          caption: 'Mestre e jogador lado a lado',
+        ),
+        (
+          asset: 'assets/projects/rpgpedia-ficha.webp',
+          caption: 'Ficha de exemplo',
+        ),
+      ],
+      liveUrl: 'https://jcsvg.github.io/rpgpedia/',
+      repoUrl: 'https://github.com/JCsvg/rpgpedia',
+    ),
+    ProjectItem(
       id: 'pizzaria',
-      subtitle: 'Pedidos para retirada com vagas por horário',
+      subtitle: 'Pedidos com montagem da pizza e horário',
       title: "Papa's Pizza",
       status: 'Concluído',
       category: ProjectCategory.fullStack,
-      summary: 'Pizzas com bordas e adicionais, agendamento de retirada e painel da cozinha.',
+      summary: 'Monte a pizza, escolha o horário de retirada e acompanhe o pedido até o balcão. Na demo, cardápio, cozinha e entrega são simulados.',
       techStack: ['Ruby on Rails', 'Flutter Web', 'PostgreSQL', 'Docker'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/pizzaria-v3-inicio.webp',
+      imageAsset: 'assets/projects/pizzaria-demo.webp',
       gallery: [
+        (asset: 'assets/projects/pizzaria-demo.webp', caption: 'Cardápio'),
         (
-          asset: 'assets/projects/pizzaria-v3-inicio.webp',
-          caption: 'Cardápio e horários',
+          asset: 'assets/projects/pizzaria-demo-montagem.webp',
+          caption: 'Montagem da pizza',
         ),
         (
-          asset: 'assets/projects/pizzaria-v3-detalhe.webp',
-          caption: 'Bordas e adicionais',
-        ),
-        (
-          asset: 'assets/projects/pizzaria-v3-mobile.webp',
+          asset: 'assets/projects/pizzaria-demo-mobile.webp',
           caption: 'Montagem no celular',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/pizzaria',
+      liveUrl: 'https://jcsvg.github.io/pizzaria/',
     ),
     ProjectItem(
       id: 'ensalamento',
@@ -275,18 +297,18 @@ class PortfolioData {
       title: 'Campus: Software de Ensalamento',
       status: 'Concluído',
       category: ProjectCategory.fullStack,
-      summary: 'Grade semanal, busca de salas livres e realocação de aulas com controle de conflitos de sala e professor.',
+      summary: 'Gera a grade semanal a partir das preferências dos docentes, compara cenários e troca aulas de sala sem sobrepor horários. A demo usa dados de exemplo.',
       techStack: ['FastAPI', 'React', 'TypeScript', 'PostgreSQL', 'Docker'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/ensalamento-v3-inicio.webp',
+      imageAsset: 'assets/projects/ensalamento-demo.webp',
       gallery: [
         (
-          asset: 'assets/projects/ensalamento-v3-inicio.webp',
-          caption: 'Semana da sala B-201',
+          asset: 'assets/projects/ensalamento-demo.webp',
+          caption: 'Grade gerada',
         ),
         (
           asset: 'assets/projects/ensalamento-v3-detalhe.webp',
-          caption: 'Detalhes da aula',
+          caption: 'Detalhes da aula na versão local',
         ),
         (
           asset: 'assets/projects/ensalamento-v3-mobile.webp',
@@ -294,21 +316,22 @@ class PortfolioData {
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/ensalamento',
+      liveUrl: 'https://jcsvg.github.io/ensalamento/',
     ),
     ProjectItem(
       id: 'gerenciador-de-tarefas',
-      subtitle: 'Quadro de tarefas com prazo e prioridade',
+      subtitle: 'Tarefas, Pomodoro e semana planejada',
       title: 'Ritmo - Gerenciador de tarefas',
       status: 'Concluído',
       category: ProjectCategory.fullStack,
-      summary: 'Agenda por prazo e quadro de tarefas por etapa, filtros de prazo e prioridade e proteção contra edições simultâneas.',
+      summary: 'Tarefas por prazo e etapa, Pomodoro por tarefa, calendário de foco de 52 semanas e semana planejada por prazo e prioridade.',
       techStack: ['Ruby on Rails', 'TypeScript', 'Tailwind CSS', 'PostgreSQL'],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp',
+      imageAsset: 'assets/projects/ritmo-demo.webp',
       gallery: [
         (
-          asset: 'assets/projects/gerenciador-de-tarefas-v3-inicio.webp',
-          caption: 'Agenda por prazo',
+          asset: 'assets/projects/ritmo-demo.webp',
+          caption: 'Agenda, Pomodoro e calendário de foco',
         ),
         (
           asset: 'assets/projects/gerenciador-de-tarefas-v3-detalhe.webp',
@@ -320,6 +343,7 @@ class PortfolioData {
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/gerenciador-de-tarefas',
+      liveUrl: 'https://jcsvg.github.io/gerenciador-de-tarefas/',
     ),
     ProjectItem(
       id: 'mobicode',
@@ -350,38 +374,38 @@ class PortfolioData {
       status: 'Concluído',
       title: 'SDWB · Quadro Branco Distribuído',
       category: ProjectCategory.systems,
-      summary:
-          'Quadro branco em que os participantes de uma sala desenham juntos, com os '
-          'traços indo direto de um computador para os outros. Foi feito para a '
-          'disciplina de Sistemas Distribuídos, usa relógios de Lamport e troca o '
-          'coordenador quando ele sai.',
+      summary: 'Os participantes desenham em grupo. No app Flutter os traços vão direto entre os computadores, com relógios de Lamport e troca de coordenador. A versão web tem quadro entre abas, laboratório de rede e cinco jogos de desenho.',
       techStack: [
         'Flutter',
         'Dart',
         'signals',
         'Python',
         'Sockets TCP',
+        'JavaScript',
         'Docker',
       ],
       visualKind: ProjectVisualKind.p2pWhiteboard,
-      imageAsset: 'assets/projects/sdwb-dupla.webp',
+      imageAsset: 'assets/projects/quadro-demo.webp',
       gallery: [
-        (asset: 'assets/projects/sdwb-inicio.webp', caption: 'Tela inicial'),
-        (asset: 'assets/projects/sdwb-sala.webp', caption: 'Criação da sala'),
         (
-          asset: 'assets/projects/sdwb-quadro.webp',
-          caption: 'Quadro branco compartilhado',
+          asset: 'assets/projects/quadro-demo.webp',
+          caption: 'Quadro na versão web',
+        ),
+        (
+          asset: 'assets/projects/quadro-demo-lab.webp',
+          caption: 'Laboratório de rede',
+        ),
+        (
+          asset: 'assets/projects/sdwb-sala.webp',
+          caption: 'Criação da sala no app',
         ),
         (
           asset: 'assets/projects/sdwb-dupla.webp',
-          caption: 'Desenho sincronizado entre dois participantes',
-        ),
-        (
-          asset: 'assets/projects/sdwb-notificacoes.webp',
-          caption: 'Entrada de um participante na sala',
+          caption: 'Desenho sincronizado no app',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/quadro-branco',
+      liveUrl: 'https://jcsvg.github.io/quadro-branco/',
     ),
     ProjectItem(
       id: 'surveys-so',
@@ -390,17 +414,18 @@ class PortfolioData {
       status: 'Concluído',
       title: 'Integração de Surveys Stack Overflow',
       category: ProjectCategory.dataSql,
-      summary: 'Integrei as pesquisas de 2023 a 2025 no PostgreSQL. O painel permite comparar linguagens e modalidades de trabalho por ano e área de atuação.',
+      summary: '203.812 respostas das pesquisas de 2023 a 2025 integradas em PostgreSQL. O painel compara áreas, evolução, mapa, combinações e salários, e mostra o SQL de cada análise.',
       techStack: ['PostgreSQL 18', 'PL/pgSQL', 'SQL', 'Docker', 'TypeScript'],
       visualKind: ProjectVisualKind.databaseSchema,
-      imageAsset: 'assets/projects/surveys.webp',
+      imageAsset: 'assets/projects/surveys-demo.webp',
       gallery: [
         (
-          asset: 'assets/projects/surveys-painel.webp',
-          caption: 'Linguagens e modalidades por ano e área',
+          asset: 'assets/projects/surveys-demo.webp',
+          caption: 'Painel com linguagens mais usadas',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/stackoverflow-survey-dashboard',
+      liveUrl: 'https://jcsvg.github.io/stackoverflow-survey-dashboard/',
     ),
     ProjectItem(
       id: 'alpr',
@@ -409,15 +434,22 @@ class PortfolioData {
       status: 'Concluído',
       title: 'Reconhecedor de Placas (ALPR)',
       category: ProjectCategory.systems,
-      summary:
-          'Sistema que localiza a placa na foto de um veículo, identifica se ela é '
-          'Antiga ou Mercosul e lê os caracteres. É o trabalho final de Processamento '
-          'de Imagens, com a detecção feita só por técnicas clássicas, sem deep '
-          'learning.',
-      techStack: ['Python', 'OpenCV', 'NumPy', 'Tesseract', 'pytest'],
+      summary: 'Trabalho final de Processamento de Imagens: acha a placa na foto e lê os caracteres com técnicas clássicas e Tesseract. A demo web usa placas sintéticas e tem uma cancela de estacionamento.',
+      techStack: [
+        'Python',
+        'OpenCV',
+        'NumPy',
+        'Tesseract',
+        'JavaScript',
+        'pytest',
+      ],
       visualKind: ProjectVisualKind.licensePlate,
-      imageAsset: 'assets/projects/alpr-placa.webp',
+      imageAsset: 'assets/projects/alpr-demo.webp',
       gallery: [
+        (
+          asset: 'assets/projects/alpr-demo.webp',
+          caption: 'Laboratório no navegador',
+        ),
         (
           asset: 'assets/projects/alpr-placa.webp',
           caption: 'Placa localizada na foto',
@@ -428,6 +460,7 @@ class PortfolioData {
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/crUEL_PDI_Reconhedor_de_Placas',
+      liveUrl: 'https://jcsvg.github.io/crUEL_PDI_Reconhedor_de_Placas/',
     ),
     ProjectItem(
       id: 'spark-clima',
@@ -457,26 +490,27 @@ class PortfolioData {
     ),
     ProjectItem(
       id: 'controle-estoque',
-      subtitle: 'Venda de licenças numa única transação',
+      subtitle: 'Loja de roupas com duas filiais',
       discipline: 'Banco de Dados I',
       status: 'Concluído',
-      title: 'Controle de Estoque',
+      title: 'Avesso · Controle de Estoque',
       category: ProjectCategory.dataSql,
-      summary: 'Painel de licenças de software com busca e registro de vendas. A API em FastAPI grava a compra, o pagamento e a baixa de estoque em uma única transação no MySQL.',
-      techStack: ['FastAPI', 'MySQL', 'TypeScript', 'pytest'],
+      summary: 'Venda, troca, devolução, transferência e curva ABC numa loja de roupas, simuladas no navegador. Nasceu em Banco de Dados I, com uma API em FastAPI que grava a venda numa única transação no MySQL.',
+      techStack: ['FastAPI', 'MySQL', 'TypeScript', 'JavaScript', 'pytest'],
       visualKind: ProjectVisualKind.databaseSchema,
-      imageAsset: 'assets/projects/estoque-capa.webp',
+      imageAsset: 'assets/projects/avesso-demo.webp',
       gallery: [
         (
-          asset: 'assets/projects/estoque-menu.webp',
-          caption: 'Estoque de licenças',
+          asset: 'assets/projects/avesso-demo.webp',
+          caption: 'Grade por cor e tamanho',
         ),
         (
           asset: 'assets/projects/estoque-vendas.webp',
-          caption: 'Vendas com cliente, vendedor e produto',
+          caption: 'Vendas na API original de licenças',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/software-store-api',
+      liveUrl: 'https://jcsvg.github.io/software-store-api/',
     ),
     ProjectItem(
       id: 'catalogo-neo4j',
@@ -486,16 +520,21 @@ class PortfolioData {
       title: 'Catálogo de Filmes com Neo4j',
       status: 'Concluído',
       category: ProjectCategory.dataSql,
-      summary: 'Catálogo de filmes com filtros por título, gênero e ano. A API consulta no Neo4j as relações entre filmes, elenco e avaliações.',
-      techStack: ['Neo4j', 'Cypher', 'FastAPI', 'TypeScript'],
+      summary: 'Ligue dois atores pelo menor número de filmes num desafio diário com 650 filmes. O catálogo original filtra 9.125 filmes e consulta elenco e avaliações no Neo4j.',
+      techStack: ['Neo4j', 'Cypher', 'FastAPI', 'TypeScript', 'JavaScript'],
       visualKind: ProjectVisualKind.databaseSchema,
-      imageAsset: 'assets/projects/filmes.webp',
+      imageAsset: 'assets/projects/neo4j-demo.webp',
       gallery: [
+        (
+          asset: 'assets/projects/neo4j-demo.webp',
+          caption: 'Conexão entre atores',
+        ),
         (
           asset: 'assets/projects/filmes-painel.webp',
           caption: 'Catálogo de 9.125 filmes',
         ),
       ],
+      liveUrl: 'https://jcsvg.github.io/BD2T2/',
     ),
     ProjectItem(
       id: 'tormenta20',
@@ -536,14 +575,18 @@ class PortfolioData {
       subtitle: 'Cubo mágico 3D passo a passo',
       status: 'Concluído',
       category: ProjectCategory.systems,
-      summary:
-          'Escolha a cor do topo e da frente, pinte as faces do cubo mágico 3×3 '
-          'e aperte Espaço para avançar um movimento por vez na solução de Kociemba.',
+      summary: 'Pinte as faces do cubo 3×3 e avance um giro por vez na solução de Kociemba. Dá para compartilhar o cubo por link, separar as peças e comparar com a busca até quatro giros.',
       techStack: ['TypeScript', 'React', 'Three.js', 'cubejs', 'Vite'],
       visualKind: ProjectVisualKind.cube,
-      imageAsset: 'assets/projects/cubix.png',
+      imageAsset: 'assets/projects/cubix-demo.webp',
       liveUrl: 'https://jcsvg.github.io/cubix/',
       repoUrl: 'https://github.com/JCsvg/cubix',
+      gallery: [
+        (
+          asset: 'assets/projects/cubix-demo.webp',
+          caption: 'Cubo 3D e solução',
+        ),
+      ],
     ),
     ProjectItem(
       id: 'sistema-solar',

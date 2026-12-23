@@ -23,7 +23,10 @@ bool _uses(ProjectItem project, String tool) =>
     project.techStack.any((tech) => tech == tool || tech.startsWith('$tool '));
 
 class ProjectsSection extends StatefulWidget {
-  const ProjectsSection({super.key, required this.searchFocus});
+  const ProjectsSection({super.key, required this.searchFocus, this.initial});
+
+  /// Projeto pedido no endereço (`?projeto=id`).
+  final String? initial;
   final FocusNode searchFocus;
   @override
   State<ProjectsSection> createState() => _ProjectsSectionState();
@@ -34,7 +37,10 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   final _map = GlobalKey();
   final _preview = GlobalKey();
   String? _tool;
-  String _selected = 'cinetela';
+  late String _selected = places.containsKey(widget.initial)
+      ? widget.initial!
+      : 'cinetela';
+  late final _visited = <String>{if (_selected == widget.initial) _selected};
   ProjectCategory _category = ProjectCategory.all;
   bool _expanded = true;
   bool _mobileMap = false;
@@ -42,6 +48,18 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     for (final id in places.keys)
       PortfolioData.projects.firstWhere((p) => p.id == id),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (_selected != widget.initial) return;
+    _mobileMap = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _map.currentContext != null) {
+        reveal(_map.currentContext!, alignment: .1);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -97,6 +115,7 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     setState(() {
       _expanded = !inList || !again || !_expanded;
       _selected = id;
+      _visited.add(id);
     });
     if (!_expanded) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -274,7 +293,9 @@ class _ProjectsSectionState extends State<ProjectsSection> {
             ),
           ] else
             map,
-          const SizedBox(height: 24),
+          const SizedBox(height: 12),
+          _Explored(_visited),
+          const SizedBox(height: 12),
           preview,
         ] else ...[
           for (final region in regions.entries)
@@ -367,6 +388,38 @@ class _ProjectsSectionState extends State<ProjectsSection> {
                 ),
               ),
         ],
+      ],
+    );
+  }
+}
+
+/// Conquistas opcionais da visita: lugares abertos e regiões completas.
+class _Explored extends StatelessWidget {
+  const _Explored(this.visited);
+  final Set<String> visited;
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final complete = [
+      for (final region in regions.entries)
+        if (PortfolioData.projects
+            .where((e) => e.category == region.key)
+            .every((e) => visited.contains(e.id)))
+          region.value,
+    ];
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      spacing: 16,
+      runSpacing: 4,
+      children: [
+        Text(
+          'Lugares visitados: ${visited.length} de ${places.length}',
+          style: body(20, p.textSecondary),
+        ),
+        for (final region in complete)
+          Text('Conquista: $region completa', style: body(20, p.textPrimary)),
+        if (visited.contains('sistema-solar'))
+          Text('Conquista: topo da torre', style: body(20, p.textPrimary)),
       ],
     );
   }
