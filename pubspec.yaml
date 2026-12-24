@@ -26,10 +26,14 @@ flutter:
     - assets/rpg/
     - assets/fonts/PixelifySans-OFL.txt
     - assets/fonts/VT323-OFL.txt
+    - assets/fonts/DMSans-OFL.txt
   fonts:
     - family: Pixelify
       fonts:
         - asset: assets/fonts/PixelifySans.ttf
+    - family: DMSans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
     - family: VT323
       fonts:
         - asset: assets/fonts/VT323.ttf

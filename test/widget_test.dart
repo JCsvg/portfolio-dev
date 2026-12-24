@@ -6,16 +6,12 @@ import 'package:portfolio_jc/app.dart';
 import 'package:portfolio_jc/data/portfolio_data.dart';
 import 'package:portfolio_jc/models/world.dart';
 import 'package:portfolio_jc/widgets/project_card.dart';
-import 'package:portfolio_jc/widgets/map_scene.dart';
 import 'package:portfolio_jc/widgets/game_ui.dart';
 import 'package:portfolio_jc/widgets/project_gallery.dart';
 import 'package:portfolio_jc/widgets/world_map.dart';
 import 'package:portfolio_jc/widgets/console_portrait.dart';
 import 'package:portfolio_jc/widgets/pixel_loop.dart';
 import 'package:portfolio_jc/widgets/skill_icon.dart';
-import 'package:portfolio_jc/widgets/hero_act.dart';
-import 'package:portfolio_jc/widgets/orrery.dart';
-import 'package:portfolio_jc/widgets/recruiter.dart';
 
 Future<void> load(WidgetTester tester, double width) async {
   tester.view.physicalSize = Size(width, 900);
@@ -41,6 +37,7 @@ void main() {
     for (final (family, file) in [
       ('Pixelify', 'PixelifySans'),
       ('VT323', 'VT323'),
+      ('DMSans', 'DMSans'),
     ]) {
       await (FontLoader(
         family,
@@ -48,132 +45,100 @@ void main() {
     }
   });
 
-  test(
-    'Cada projeto tem uma parada. Todas as rotas ficam sobre as estradas',
-    () {
-      expect(
-        places.keys.toSet(),
-        PortfolioData.projects.map((p) => p.id).toSet(),
-      );
-      for (final a in places.values) {
-        for (final b in places.values) {
-          final route = Walk.between(a.stop, b.stop);
-          expect(route.at(0).position, a.stop);
-          expect(route.at(1).position, b.stop);
-          for (int i = 1; i < route.points.length; i++) {
-            expect(
-              roads.any((road) {
-                for (int j = 1; j < road.length; j++) {
-                  if (onSegment(route.points[i - 1], road[j - 1], road[j]) &&
-                      onSegment(route.points[i], road[j - 1], road[j])) {
-                    return true;
-                  }
-                }
-                return false;
-              }),
-              isTrue,
-            );
-          }
-        }
-      }
-    },
-  );
-  test('Mudar o destino na ponte mantém os pés na trilha', () {
-    final path = Walk.between(places['mobicode']!.stop, places['sdwb']!.stop);
-    const bridge = Offset(720, 295);
+  test('Cada projeto tem uma cidade e todas se ligam por estrada', () {
+    expect(places, hasLength(16));
     expect(
-      path.points,
-      containsAllInOrder([const Offset(720, 244), const Offset(720, 360)]),
+      places.keys.toSet(),
+      PortfolioData.projects.map((p) => p.id).toSet(),
     );
-    final next = Walk.between(bridge, places['cinetela']!.stop);
-    expect(next.at(0).position, bridge);
-    expect(next.points[1], const Offset(720, 360));
-    expect(next.at(.01).position.dx, 720);
-  });
-  test('A torre tem uma entrada e quatro andares, inclusive na volta', () {
-    final up = Walk.between(towerDoor, towerRoof);
-    final down = Walk.between(towerRoof, towerDoor);
-    List<int> sequence(Walk w) {
-      final floors = <int>[];
-      for (int i = 0; i <= 100; i++) {
-        final floor = towerFloor(w.at(i / 100).position);
-        if (floors.isEmpty || floors.last != floor) floors.add(floor);
-      }
-      return floors;
-    }
-
-    expect(sequence(up), [-1, 0, 1, 2, 3, -1]);
-    expect(sequence(down), [-1, 3, 2, 1, 0, -1]);
-    for (final place in places.values.where((p) => p.stop != towerRoof)) {
-      expect(
-        Walk.between(place.stop, towerRoof).points,
-        containsAllInOrder([towerDoor, towerRoof]),
-      );
-      final halfway = up.at(.5).position;
-      final back = Walk.between(halfway, place.stop);
-      expect(back.points.first, halfway);
-      expect(back.points[1], towerDoor);
-    }
-  });
-  testWidgets(
-    'Personagem entra na torre, acende cada andar e chega ao planeta',
-    (tester) async {
-      Future<void> show(String id) => tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: WorldMap(
-              selected: id,
-              matches: places.keys.toSet(),
-              onSelect: (_) {},
-            ),
-          ),
-        ),
-      );
-      await show('alpr');
-      await show('sistema-solar');
-      final hero = find.byKey(const Key('map-hero'));
-      expect(hero, findsOneWidget);
-      final lit = <int>{};
-      var doorOpened = false, wentIn = false;
-      final heroImage = find.descendant(of: hero, matching: find.byType(Image));
-      final state = tester.state(heroImage);
-      for (int i = 0; i < 80; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-        final position = tester
-            .widget<Observatory>(find.byType(Observatory))
-            .position;
-        final ground = towerPassage(towerDoor, position);
-        doorOpened |= ground.open == 1;
-        // O mesmo elemento do começo ao fim da porta, sem piscar.
-        if (towerFloor(position) < 0 && hero.evaluate().isNotEmpty) {
-          if (!insideTower(position) || towerProgress(position) < .16) {
-            expect(tester.state(heroImage), same(state));
-          }
-        }
-        // Entrando: ele sobe o degrau para dentro, nunca afunda no chão.
-        if (insideTower(position) && ground.inside > 0 && ground.inside < 1) {
-          wentIn = true;
-          final feet = tester.getRect(hero).bottom;
-          final threshold = tester.getTopLeft(find.byType(WorldMap)).dy;
-          final scale = tester.getSize(find.byType(WorldMap)).width / 1216;
-          expect(feet, lessThanOrEqualTo(threshold + 560 * scale + 1));
-        }
-        if (insideTower(position) && towerFloor(position) >= 0) {
-          lit.add(towerFloor(position));
-          expect(hero, findsNothing);
+    for (final a in places.values) {
+      expect(terrain[a.cell.y][a.cell.x], Terrain.brazil, reason: a.city);
+      for (final b in places.values) {
+        final path = pathBetween(a.cell, b.cell);
+        expect(path.first, a.cell);
+        expect(path.last, b.cell);
+        for (var i = 1; i < path.length; i++) {
+          expect(roads, contains(path[i]));
+          expect(
+            (path[i].x - path[i - 1].x).abs() +
+                (path[i].y - path[i - 1].y).abs(),
+            1,
+          );
         }
       }
-      expect(doorOpened, isTrue);
-      expect(wentIn, isTrue);
-      expect(lit.toList(), [0, 1, 2, 3]);
-      expect(hero, findsOneWidget);
-      expect(
-        tester.widget<Observatory>(find.byType(Observatory)).position,
-        towerRoof,
-      );
-      await tester.pumpWidget(const SizedBox());
-    },
-  );
+    }
+  });
+  test('As setas levam à cidade vizinha na direção pedida', () {
+    final all = places.keys.toSet();
+    // Curitiba e Fortaleza são só curvas: a estrada passa direto.
+    expect(neighbors('pizzaria'), {'cinetela', 'mobicode', 'ensalamento'});
+    expect(cityToward('cinetela', -1, 0, all), 'pizzaria');
+    expect(cityToward('spark-clima', 0, -1, all), isNull);
+    for (final id in all) {
+      final reached = {id}, pending = [id];
+      while (pending.isNotEmpty) {
+        final here = pending.removeLast();
+        for (final (dx, dy) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
+          final next = cityToward(here, dx, dy, all);
+          if (next != null && reached.add(next)) pending.add(next);
+        }
+      }
+      expect(reached.length, greaterThan(1), reason: id);
+    }
+    // Com filtro, a seta escolhe só entre o que sobrou.
+    expect(
+      cityToward('cinetela', -1, 0, {'cinetela', 'ensalamento'}),
+      'ensalamento',
+    );
+  });
+  testWidgets('Personagem anda pela estrada, por toque e pelas setas', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const PortfolioApp());
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.ensureVisible(find.byType(WorldMap));
+    await tester.pump();
+    final map = tester.state<WorldMapState>(find.byType(WorldMap));
+    String selected() =>
+        tester.widget<WorldMap>(find.byType(WorldMap)).selected;
+    final origin = tester.getTopLeft(find.byKey(const Key('map-canvas')));
+    expect(map.position, places['cinetela']!.cell);
+    await tester.tapAt(origin + map.labelOf('spark-clima').center);
+    await tester.pump();
+    expect(selected(), 'spark-clima');
+    expect(map.walking, isTrue);
+    expect(find.text('A caminho de Clima e carbono...'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(roads, contains(map.position));
+    expect(map.position, isNot(places['cinetela']!.cell));
+    // Fim da rolagem até o mapa: durante ela a página ignora toques.
+    await tester.pump(const Duration(milliseconds: 450));
+    // Trocar o destino no meio do caminho segue de onde ele está.
+    final halfway = map.position;
+    // A página rola até o mapa depois da escolha.
+    await tester.tapAt(
+      tester.getTopLeft(find.byKey(const Key('map-canvas'))) +
+          map.screenOf('cubix'),
+    );
+    await tester.pump();
+    expect(map.position, halfway);
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(map.walking, isFalse);
+    expect(map.position, places['cubix']!.cell);
+    await tester.ensureVisible(find.byType(WorldMap));
+    await tester.pump(const Duration(milliseconds: 500));
+    final next = cityToward('cubix', 0, -1, places.keys.toSet())!;
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pump();
+    expect(selected(), next);
+    await tester.pumpWidget(const SizedBox());
+  });
   testWidgets('Diário, formação e categorias da ficha', (tester) async {
     await load(tester, 1280);
     expect(find.text('Estágio no Dep de CC - UEL'), findsOneWidget);
@@ -207,7 +172,7 @@ void main() {
     expect(find.text('Modo noite'), findsOneWidget);
     await tap(tester, find.text('Começar a explorar'));
     expect(find.byType(WorldMap), findsOneWidget);
-    expect(find.text('Mapa do mundo').hitTestable(), findsOneWidget);
+    expect(find.text('Mapa do Brasil').hitTestable(), findsOneWidget);
     for (final id in places.keys) {
       await tap(tester, find.byKey(Key('project-$id')));
       final preview = find.byType(ProjectPreview);
@@ -218,22 +183,11 @@ void main() {
         matching: find.byType(StatusBadge),
       );
       expect(tester.widget<StatusBadge>(badge).status, project.status);
-      if (id == 'sdwb') {
-        expect(
-          find.descendant(
-            of: preview,
-            matching: find.text('Torre dos Sistemas'),
-          ),
-          findsOneWidget,
-        );
-        expect(places[id]!.stop.dy, greaterThan(360));
-      }
+      expect(
+        find.descendant(of: preview, matching: find.text(places[id]!.city)),
+        findsOneWidget,
+      );
     }
-    await tap(tester, find.byKey(const Key('tower-entrance')));
-    expect(
-      tester.widget<WorldMap>(find.byType(WorldMap)).selected,
-      'sistema-solar',
-    );
     await tap(tester, find.byKey(const Key('project-cinetela')));
     await tap(tester, find.byTooltip('Imagem 3 de 4'));
     expect(find.text('Escolha de assentos'), findsOneWidget);
@@ -276,37 +230,36 @@ void main() {
       await tap(tester, find.byKey(const Key('mobile-menu-button')));
       await tester.tap(find.text('Mapa').last);
       await tester.pumpAndSettle();
-      expect(find.text('Mapa do mundo').hitTestable(), findsOneWidget);
+      expect(find.text('Mapa do Brasil').hitTestable(), findsOneWidget);
       await tap(tester, find.byKey(const Key('project-pizzaria')));
       await tap(tester, find.byTooltip('Imagem 3 de 3'));
       expect(find.text('Montagem no celular'), findsOneWidget);
       await tap(tester, find.byKey(const Key('project-ensalamento')));
       expect(find.text('Montagem no celular'), findsNothing);
       expect(find.text('Grade gerada'), findsOneWidget);
-      await tap(tester, find.byKey(const Key('project-ensalamento')));
-      expect(find.byType(ProjectPreview), findsNothing);
       await tap(tester, find.text('Estágio na Eldorado'));
       expect(find.textContaining('SMR'), findsOneWidget);
     });
   }
-  testWidgets('SDWB fica em Sistemas com status ao lado da região no celular', (
+  testWidgets('Quadro Branco SDWB com cidade ao lado do status no celular', (
     tester,
   ) async {
     await load(tester, 390);
     await tap(tester, find.byKey(const Key('project-sdwb')));
     final preview = find.byType(ProjectPreview);
-    final region = find.descendant(
-      of: preview,
-      matching: find.text('Torre dos Sistemas'),
+    expect(
+      tester.widget<ProjectPreview>(preview).project.title,
+      'Quadro Branco SDWB',
     );
+    final city = find.descendant(of: preview, matching: find.text('Belém'));
     final badge = find.descendant(
       of: preview,
       matching: find.text('Concluído'),
     );
-    expect(tester.getCenter(region).dy, closeTo(tester.getCenter(badge).dy, 1));
-    expect(tester.getCenter(region).dx, lessThan(tester.getCenter(badge).dx));
+    expect(tester.getCenter(city).dy, closeTo(tester.getCenter(badge).dy, 1));
+    expect(tester.getCenter(city).dx, lessThan(tester.getCenter(badge).dx));
   });
-  testWidgets('Cubix na lista e no mapa, com demo, código e cubo na mão', (
+  testWidgets('Cubix com demo e código, e o direcional no celular', (
     tester,
   ) async {
     await load(tester, 390);
@@ -316,27 +269,12 @@ void main() {
     expect(card.project.repoUrl, 'https://github.com/JCsvg/cubix');
     expect(find.text('Ver demo'), findsOneWidget);
     expect(find.text('Ver repositório'), findsOneWidget);
-    await tap(tester, find.text('Explorar mapa'));
-    expect(find.byKey(const Key('hero-cubix')), findsOneWidget);
-    await tap(tester, find.byKey(const Key('project-alpr')));
-    expect(find.byKey(const Key('hero-cubix')), findsNothing);
-    await tap(tester, find.byKey(const Key('project-cubix')));
-    expect(find.byKey(const Key('hero-cubix')), findsOneWidget);
-  });
-  testWidgets('Mapa opcional no celular e navegação entre paradas', (
-    tester,
-  ) async {
-    await load(tester, 390);
-    await tap(tester, find.text('Explorar mapa'));
-    expect(find.byType(WorldMap), findsOneWidget);
-    await tap(tester, find.byTooltip('Próximo projeto'));
-    expect(tester.widget<WorldMap>(find.byType(WorldMap)).selected, 'pizzaria');
-    await tap(tester, find.text('Ver lista'));
-    expect(find.byType(WorldMap), findsNothing);
+    await tap(tester, find.byKey(const Key('pad-Norte')));
     expect(
-      tester.widget<ProjectPreview>(find.byType(ProjectPreview)).project.id,
-      'pizzaria',
+      tester.widget<WorldMap>(find.byType(WorldMap)).selected,
+      cityToward('cubix', 0, -1, places.keys.toSet()),
     );
+    expect(find.text('Modo recrutador'), findsNothing);
   });
   testWidgets('Os cinco contatos copiam o valor certo e têm ícone', (
     tester,
@@ -417,24 +355,6 @@ void main() {
           .stepMs,
       80,
     );
-  });
-  test('As portas da torre abrem, recebem o personagem e fecham', () {
-    Offset at(double progress) =>
-        Offset(towerDoor.dx, towerDoor.dy - progress * 164);
-    // Na calçada a porta de baixo abre conforme ele chega.
-    expect(towerPassage(towerDoor, towerDoor - const Offset(60, 0)).open, 0);
-    expect(towerPassage(towerDoor, towerDoor - const Offset(14, 0)).open, .75);
-    expect(towerPassage(towerDoor, towerDoor), (open: 1.0, inside: 0.0));
-    // Lá dentro da passagem ele some atrás das folhas, que terminam fechadas.
-    expect(towerPassage(towerDoor, at(.048)).open, 1);
-    expect(towerPassage(towerDoor, at(.048)).inside, closeTo(.5, .01));
-    expect(towerPassage(towerDoor, at(.161)), (open: 0.0, inside: 1.0));
-    // No telhado a porta começa fechada e só depois ele passa do batente.
-    expect(towerPassage(towerRoof, towerRoof), (open: 0.0, inside: 0.0));
-    expect(towerPassage(towerRoof, at(.985)).inside, 0);
-    expect(towerPassage(towerRoof, at(.93)).open, 1);
-    expect(towerPassage(towerRoof, at(.93)).inside, greaterThan(0));
-    expect(towerPassage(towerRoof, at(.839)), (open: 0.0, inside: 1.0));
   });
   testWidgets('Ícones dos projetos trocam de quadro e têm os arquivos', (
     tester,
@@ -545,37 +465,22 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
-  testWidgets('Modo recrutador lista projetos, demos e tecnologias', (
-    tester,
-  ) async {
-    await load(tester, 360);
-    await tap(tester, find.text('Modo recrutador'));
-    expect(find.byType(RecruiterView), findsOneWidget);
-    expect(find.text('Currículo (PDF)'), findsOneWidget);
-    expect(find.text('Demo'), findsWidgets);
-    expect(tester.takeException(), isNull);
-  });
-  testWidgets('Personagem interage na parada e a visita conta os lugares', (
+  testWidgets('A visita conta os lugares e oferece demo e link', (
     tester,
   ) async {
     await load(tester, 1280);
-    expect(find.byType(Orrery), findsOneWidget);
-    expect(find.text('Lugares visitados: 0 de 18'), findsOneWidget);
-    for (final id in ['rpgpedia', 'sistema-solar', 'alpr']) {
+    expect(find.text('Lugares visitados: 0 de 16'), findsOneWidget);
+    for (final id in ['cubix', 'sistema-solar', 'alpr']) {
       await tap(tester, find.byKey(Key('project-$id')));
-      expect(find.byKey(Key('act-$id')), findsOneWidget);
-      expect(find.byType(HeroAct), findsOneWidget);
     }
-    expect(find.text('Lugares visitados: 3 de 18'), findsOneWidget);
-    expect(find.text('Conquista: topo da torre'), findsOneWidget);
+    expect(find.text('Lugares visitados: 3 de 16'), findsOneWidget);
     expect(find.text('Testar aqui'), findsOneWidget);
     expect(find.text('Copiar link'), findsOneWidget);
   });
-  testWidgets('Abre de dia pela manhã e de noite à noite', (tester) async {
-    for (final (hour, label) in [(10, 'Modo noite'), (21, 'Modo dia')]) {
-      await tester.pumpWidget(PortfolioApp(key: ValueKey(hour), hour: hour));
-      expect(find.text(label), findsOneWidget);
-    }
+  testWidgets('Abre no modo escuro', (tester) async {
+    await load(tester, 1280);
+    expect(find.text('Modo dia'), findsOneWidget);
+    expect(find.byIcon(Icons.wb_sunny_rounded), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 }

@@ -24,6 +24,13 @@ class _PortfolioPageState extends State<PortfolioPage> {
       label: GlobalKey(),
   };
   final _search = FocusNode();
+  final _projects = GlobalKey<ProjectsSectionState>();
+  static final _arrows = {
+    LogicalKeyboardKey.arrowUp: (0, -1),
+    LogicalKeyboardKey.arrowDown: (0, 1),
+    LogicalKeyboardKey.arrowLeft: (-1, 0),
+    LogicalKeyboardKey.arrowRight: (1, 0),
+  };
   @override
   void dispose() {
     _search.dispose();
@@ -49,6 +56,17 @@ class _PortfolioPageState extends State<PortfolioPage> {
                 !keyboard.isAltPressed) {
               _search.requestFocus();
               reveal(_search.context!, alignment: .18);
+              return KeyEventResult.handled;
+            }
+            // As setas andam no mapa quando ele está na tela.
+            final arrow = _arrows[event.logicalKey];
+            if (arrow != null &&
+                event is KeyDownEvent &&
+                !_search.hasFocus &&
+                !keyboard.isMetaPressed &&
+                !keyboard.isControlPressed &&
+                !keyboard.isAltPressed &&
+                (_projects.currentState?.move(arrow.$1, arrow.$2) ?? false)) {
               return KeyEventResult.handled;
             }
             return KeyEventResult.ignored;
@@ -142,6 +160,7 @@ class _PortfolioPageState extends State<PortfolioPage> {
                         padding: EdgeInsets.only(top: mobile ? 46 : 76),
                         child: switch (entry.key) {
                           'Mapa' => ProjectsSection(
+                            key: _projects,
                             searchFocus: _search,
                             initial: Uri.base.queryParameters['projeto'],
                           ),

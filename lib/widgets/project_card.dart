@@ -57,7 +57,7 @@ class ProjectPreview extends StatelessWidget {
       runSpacing: 5,
       children: [
         Text(
-          regions[project.category]!,
+          places[project.id]!.city,
           style: body(small ? 18 : 20, p.textSecondary),
         ),
         if (project.status case final status?) StatusBadge(status),

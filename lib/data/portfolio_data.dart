@@ -256,33 +256,6 @@ class PortfolioData {
       liveUrl: 'https://jcsvg.github.io/cinetela/',
     ),
     ProjectItem(
-      id: 'rpgpedia',
-      title: 'RPGPedia',
-      subtitle: 'Fichas e mesa virtual de Feiticeiros & Maldições',
-      status: 'Em andamento',
-      category: ProjectCategory.fullStack,
-      summary:
-          'Fichas que fazem as contas, mesa com editor de mapas e névoa de guerra, '
-          'campanhas e acervo, tudo no navegador. Ainda sem contas nem partida '
-          'pela internet. Projeto de fã, sem fins lucrativos.',
-      techStack: ['React', 'TypeScript', 'Vite', 'Canvas 2D'],
-      visualKind: ProjectVisualKind.fightingGame,
-      imageAsset: 'assets/projects/rpgpedia-capa.webp',
-      gallery: [
-        (asset: 'assets/projects/rpgpedia-capa.webp', caption: 'Capa'),
-        (
-          asset: 'assets/projects/rpgpedia-mesa.webp',
-          caption: 'Mestre e jogador lado a lado',
-        ),
-        (
-          asset: 'assets/projects/rpgpedia-ficha.webp',
-          caption: 'Ficha de exemplo',
-        ),
-      ],
-      liveUrl: 'https://jcsvg.github.io/rpgpedia/',
-      repoUrl: 'https://github.com/JCsvg/rpgpedia',
-    ),
-    ProjectItem(
       id: 'pizzaria',
       subtitle: 'Pedidos com montagem da pizza e horário',
       title: "Papa's Pizza",
@@ -391,7 +364,7 @@ class PortfolioData {
       subtitle: 'Desenho colaborativo ponto a ponto',
       discipline: 'Sistemas Distribuídos',
       status: 'Concluído',
-      title: 'SDWB · Quadro Branco Distribuído',
+      title: 'Quadro Branco SDWB',
       category: ProjectCategory.systems,
       summary: 'Os participantes desenham em grupo. No app Flutter os traços vão direto entre os computadores, com relógios de Lamport e troca de coordenador. A versão web tem quadro entre abas, laboratório de rede e cinco jogos de desenho.',
       techStack: [
@@ -554,16 +527,6 @@ class PortfolioData {
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/BD2T2/',
-    ),
-    ProjectItem(
-      id: 'tormenta20',
-      subtitle: 'Consulta aos dados do sistema de RPG',
-      title: 'Tormenta20 API',
-      status: 'Em andamento',
-      category: ProjectCategory.dataSql,
-      summary: 'Estou organizando os dados do livro para desenvolver uma API de consulta de Tormenta20.',
-      techStack: ['Python', 'FastAPI', 'SQL'],
-      visualKind: ProjectVisualKind.databaseSchema,
     ),
     ProjectItem(
       id: 'mao-amiga',

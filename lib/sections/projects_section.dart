@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../data/portfolio_data.dart';
@@ -29,21 +31,20 @@ class ProjectsSection extends StatefulWidget {
   final String? initial;
   final FocusNode searchFocus;
   @override
-  State<ProjectsSection> createState() => _ProjectsSectionState();
+  State<ProjectsSection> createState() => ProjectsSectionState();
 }
 
-class _ProjectsSectionState extends State<ProjectsSection> {
+class ProjectsSectionState extends State<ProjectsSection> {
   final _search = TextEditingController();
   final _map = GlobalKey();
   final _preview = GlobalKey();
+  final _world = GlobalKey<WorldMapState>();
   String? _tool;
   late String _selected = places.containsKey(widget.initial)
       ? widget.initial!
       : 'cinetela';
   late final _visited = <String>{if (_selected == widget.initial) _selected};
   ProjectCategory _category = ProjectCategory.all;
-  bool _expanded = true;
-  bool _mobileMap = false;
   final _ordered = [
     for (final id in places.keys)
       PortfolioData.projects.firstWhere((p) => p.id == id),
@@ -53,7 +54,6 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   void initState() {
     super.initState();
     if (_selected != widget.initial) return;
-    _mobileMap = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _map.currentContext != null) {
         reveal(_map.currentContext!, alignment: .1);
@@ -65,6 +65,19 @@ class _ProjectsSectionState extends State<ProjectsSection> {
   void dispose() {
     _search.dispose();
     super.dispose();
+  }
+
+  /// Seta do teclado. Só vale com boa parte do mapa na tela.
+  bool move(int dx, int dy) {
+    final map = _world.currentContext;
+    final box = map?.findRenderObject() as RenderBox?;
+    if (box == null || !box.attached) return false;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final height = MediaQuery.sizeOf(context).height;
+    final visible = math.min(top + box.size.height, height) - math.max(top, 0);
+    if (visible < math.min(box.size.height, height) / 2) return false;
+    _world.currentState!.move(dx, dy);
+    return true;
   }
 
   String _normalize(String value) => value
@@ -105,24 +118,20 @@ class _ProjectsSectionState extends State<ProjectsSection> {
       if (matches.isNotEmpty && !matches.any((p) => p.id == _selected)) {
         _selected = matches.first.id;
       }
-      _expanded = true;
     });
   }
 
   void _select(String id, {bool details = false}) {
-    final inList = MediaQuery.sizeOf(context).width < 960 && !_mobileMap;
     final again = id == _selected;
     setState(() {
-      _expanded = !inList || !again || !_expanded;
       _selected = id;
       _visited.add(id);
     });
-    if (!_expanded) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final target = (details || inList || again) ? _preview : _map;
+      final target = (details || again) ? _preview : _map;
       if (target.currentContext != null) {
-        reveal(target.currentContext!, alignment: target == _map ? 0.25 : 0.1);
+        reveal(target.currentContext!, alignment: .1);
       }
     });
   }
@@ -133,11 +142,14 @@ class _ProjectsSectionState extends State<ProjectsSection> {
     final mobile = MediaQuery.sizeOf(context).width < 960;
     final matches = _matches;
     final selected = _ordered.firstWhere((item) => item.id == _selected);
-    final map = WorldMap(
+    final map = KeyedSubtree(
       key: _map,
-      selected: _selected,
-      matches: matches.map((p) => p.id).toSet(),
-      onSelect: _select,
+      child: WorldMap(
+        key: _world,
+        selected: _selected,
+        matches: matches.map((p) => p.id).toSet(),
+        onSelect: _select,
+      ),
     );
     final preview = ProjectPreview(
       key: _preview,
@@ -190,10 +202,10 @@ class _ProjectsSectionState extends State<ProjectsSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TitleBlock(
-          'Mapa do mundo',
+          'Mapa do Brasil',
           mobile
-              ? 'Toque num lugar para entrar. Escolha um item para ver onde foi usado.'
-              : 'Cada construção é um projeto. Clique e o personagem vai até lá. Escolha um item para ver onde ele foi usado.',
+              ? 'Cada cidade é um projeto. Toque num ponto e o personagem vai até lá.'
+              : 'Cada cidade é um projeto. Clique num ponto ou use as setas do teclado.',
         ),
         LayoutBuilder(
           builder: (context, box) {
@@ -232,15 +244,6 @@ class _ProjectsSectionState extends State<ProjectsSection> {
           ],
         ),
         const SizedBox(height: 16),
-        if (mobile && matches.isNotEmpty) ...[
-          GameButton(_mobileMap ? 'Ver lista' : 'Explorar mapa', () {
-            setState(() {
-              _mobileMap = !_mobileMap;
-              _expanded = true;
-            });
-          }, compact: true),
-          const SizedBox(height: 16),
-        ],
         if (matches.isEmpty)
           Panel(
             padding: const EdgeInsets.all(20),
@@ -261,165 +264,54 @@ class _ProjectsSectionState extends State<ProjectsSection> {
               ],
             ),
           )
-        else if (!mobile || _mobileMap) ...[
-          if (mobile) ...[
-            InteractiveViewer(maxScale: 4, child: map),
-            Row(
-              children: [
-                for (final step in [-1, 1]) ...[
-                  if (step == 1)
-                    Expanded(
-                      child: Text(
-                        selected.title,
-                        style: pixel(17),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  IconButton(
-                    tooltip: step < 0 ? 'Projeto anterior' : 'Próximo projeto',
-                    onPressed: matches.length < 2
-                        ? null
-                        : () => _select(
-                            matches[(matches.indexOf(selected) + step) %
-                                    matches.length]
-                                .id,
-                          ),
-                    icon: Icon(
-                      step < 0 ? Icons.chevron_left : Icons.chevron_right,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ] else
-            map,
+        else ...[
+          map,
           const SizedBox(height: 12),
-          _Explored(_visited),
+          Text(
+            'Lugares visitados: ${_visited.length} de ${places.length}',
+            style: body(20, p.textSecondary),
+          ),
           const SizedBox(height: 12),
           preview,
-        ] else ...[
-          for (final region in regions.entries)
-            if (matches.any((item) => item.category == region.key))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: Panel(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        height: 88,
-                        alignment: Alignment.bottomLeft,
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: AssetImage(
-                              'assets/rpg/world-${night(context) ? "night" : "day"}.png',
-                            ),
-                            filterQuality: FilterQuality.none,
-                            fit: BoxFit.none,
-                            scale: .25,
-                            alignment: switch (region.key) {
-                              ProjectCategory.fullStack => const Alignment(
-                                -.8,
-                                -.82,
-                              ),
-                              ProjectCategory.mobile => const Alignment(
-                                .8,
-                                -.44,
-                              ),
-                              ProjectCategory.dataSql => const Alignment(
-                                -.95,
-                                .96,
-                              ),
-                              _ => const Alignment(.98, .25),
-                            },
-                          ),
-                        ),
-                        child: Container(
-                          color: Colors.white,
-                          padding: const EdgeInsets.all(5),
-                          child: Text(region.value, style: pixel(18, ink)),
-                        ),
+          const SizedBox(height: 20),
+          Semantics(
+            header: true,
+            child: Text('Todos os projetos', style: pixel(22)),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in matches)
+                Semantics(
+                  selected: item.id == _selected,
+                  child: OutlinedButton(
+                    key: Key('project-${item.id}'),
+                    onPressed: () => _select(item.id),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: item.id == _selected
+                          ? selectedGold
+                          : p.surface,
+                      foregroundColor: item.id == _selected
+                          ? ink
+                          : p.textPrimary,
+                      side: BorderSide(color: p.border, width: 2),
+                      shape: const RoundedRectangleBorder(),
+                    ),
+                    child: Text(
+                      places[item.id]!.name,
+                      style: pixel(
+                        16,
+                        item.id == _selected ? ink : p.textPrimary,
+                        600,
                       ),
-                      for (final item in matches.where(
-                        (p) => p.category == region.key,
-                      )) ...[
-                        Material(
-                          color: _selected == item.id && _expanded
-                              ? selectedGold
-                              : Colors.transparent,
-                          child: InkWell(
-                            key: Key('project-${item.id}'),
-                            onTap: () => _select(item.id),
-                            child: Padding(
-                              padding: const EdgeInsets.all(10),
-                              child: Row(
-                                spacing: 12,
-                                children: [
-                                  sprite(item.id, 46),
-                                  Expanded(
-                                    child: Text(
-                                      item.title,
-                                      style: pixel(
-                                        17,
-                                        _selected == item.id && _expanded
-                                            ? ink
-                                            : p.textPrimary,
-                                      ),
-                                    ),
-                                  ),
-                                  Icon(
-                                    _selected == item.id && _expanded
-                                        ? Icons.expand_less
-                                        : Icons.expand_more,
-                                    color: _selected == item.id && _expanded
-                                        ? ink
-                                        : p.textSecondary,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (_selected == item.id && _expanded) preview,
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
+            ],
+          ),
         ],
-      ],
-    );
-  }
-}
-
-/// Conquistas opcionais da visita: lugares abertos e regiões completas.
-class _Explored extends StatelessWidget {
-  const _Explored(this.visited);
-  final Set<String> visited;
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    final complete = [
-      for (final region in regions.entries)
-        if (PortfolioData.projects
-            .where((e) => e.category == region.key)
-            .every((e) => visited.contains(e.id)))
-          region.value,
-    ];
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      spacing: 16,
-      runSpacing: 4,
-      children: [
-        Text(
-          'Lugares visitados: ${visited.length} de ${places.length}',
-          style: body(20, p.textSecondary),
-        ),
-        for (final region in complete)
-          Text('Conquista: $region completa', style: body(20, p.textPrimary)),
-        if (visited.contains('sistema-solar'))
-          Text('Conquista: topo da torre', style: body(20, p.textPrimary)),
       ],
     );
   }
