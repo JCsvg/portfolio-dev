@@ -497,8 +497,8 @@ class PortfolioData {
           caption: 'Grade por cor e tamanho',
         ),
         (
-          asset: 'assets/projects/estoque-vendas.webp',
-          caption: 'Vendas na API original de licenças',
+          asset: 'assets/projects/avesso-demo-vendas.webp',
+          caption: 'Histórico de vendas da loja',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/software-store-api',
@@ -522,8 +522,8 @@ class PortfolioData {
           caption: 'Conexão entre atores',
         ),
         (
-          asset: 'assets/projects/filmes-painel.webp',
-          caption: 'Catálogo de 9.125 filmes',
+          asset: 'assets/projects/neo4j-demo-palpites.webp',
+          caption: 'Filme do dia: palpites em cores',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/BD2T2/',
