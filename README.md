@@ -4,7 +4,7 @@ Portfólio de desenvolvedor do João Carlos, feito em Flutter Web.
 
 Site: https://jcsvg.github.io/portfolio-dev/
 
-Mapa do Brasil com 16 projetos (cada cidade é um projeto) e link por projeto, por exemplo https://jcsvg.github.io/portfolio-dev/?projeto=cinetela.
+Porto Ipê é uma cidade fictícia em pixel art com 17 projetos, um por prédio. O personagem anda pelas ruas até o projeto escolhido (toque, teclado ou direcional) e a descrição aparece abaixo do mapa. Cada projeto tem link próprio, por exemplo https://jcsvg.github.io/portfolio-dev/?projeto=cinetela.
 
 ## Rodar localmente
 
@@ -12,6 +12,15 @@ Mapa do Brasil com 16 projetos (cada cidade é um projeto) e link por projeto, p
 flutter pub get
 flutter run -d chrome
 ```
+
+## Testar
+
+```bash
+flutter analyze
+flutter test
+```
+
+`test/city_test.dart` confere que nenhum caminho do personagem passa por cima de um prédio.
 
 ## Gerar o build
 
@@ -23,7 +32,7 @@ O resultado fica em `build/web/`.
 
 ## Conteúdo
 
-Textos, projetos, stack e contatos ficam em `lib/data/portfolio_data.dart`.
+Textos, projetos, stack e contatos ficam em `lib/data/portfolio_data.dart`. O mapa, os prédios, o personagem e as ações ficam em `lib/city/`, desenhados por código.
 
 ## Licenças de terceiros
 

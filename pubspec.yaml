@@ -12,7 +12,6 @@ dependencies:
     sdk: flutter
   web: ^1.1.1
   url_launcher: ^6.3.2
-  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -23,7 +22,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/projects/
-    - assets/rpg/
     - assets/fonts/PixelifySans-OFL.txt
     - assets/fonts/VT323-OFL.txt
     - assets/fonts/DMSans-OFL.txt

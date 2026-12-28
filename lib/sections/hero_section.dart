@@ -1,205 +1,134 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/portfolio_data.dart';
+import '../models/portfolio_models.dart';
 import '../platform/download_resume.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_ui.dart';
 
+/// Apresentação e os três projetos em destaque.
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key, required this.explore});
   final VoidCallback explore;
+
   @override
   Widget build(BuildContext context) {
     const profile = PortfolioData.profile;
-    final small = MediaQuery.sizeOf(context).width < 760;
-    final actions = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
-      children: [
-        GameButton('Começar a explorar', explore, primary: true),
-        const GameButton('Baixar currículo', downloadResume),
-      ],
-    );
-    final intro = Column(
+    final compact = MediaQuery.sizeOf(context).width < 860;
+    final p = AppPalette.of(context);
+    final cards = [
+      for (final highlight in PortfolioData.highlights)
+        _Highlight(highlight, compact: compact),
+    ];
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 10,
       children: [
-        Text(
-          'Olá! Sou mestrando em Ciência da Computação na UEL. Construo aplicações web e mobile, do banco de dados à tela que o usuário vê.',
-          style: body(small ? 21 : 23),
-        ),
-        Text(profile.availabilityLabel, style: body(small ? 21 : 23)),
-      ],
-    );
-    final title = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        FittedBox(
+        SizedBox(height: compact ? 20 : 40),
+        Semantics(
+          header: true,
           child: Text(
             profile.name,
             key: const Key('hero-name'),
-            style: pixel(small ? 46 : 104, Colors.white).copyWith(
-              height: 1.05,
-              shadows: small
-                  ? null
-                  : [
-                      for (final offset in const [
-                        Offset(-4, 0),
-                        Offset(4, 0),
-                        Offset(0, -4),
-                        Offset(0, 4),
-                        Offset(8, 8),
-                      ])
-                        Shadow(color: ink, offset: offset),
-                    ],
-            ),
+            style: pixel(compact ? 36 : 60),
           ),
         ),
-        const SizedBox(height: 6),
-        Container(
-          color: ink,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Text(
-            profile.roleHeadline,
-            style: pixel(small ? 21 : 26, Colors.white, 400),
-          ),
-        ),
-      ],
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: ink,
-            border: Border.all(color: AppPalette.of(context).border, width: 4),
-          ),
+        const SizedBox(height: 2),
+        Text(profile.roleHeadline, style: pixel(22, p.accent)),
+        const SizedBox(height: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 700),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                height: small ? 160 : null,
-                width: double.infinity,
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  clipBehavior: Clip.hardEdge,
-                  child: SizedBox(
-                    width: 1216,
-                    height: 320,
-                    child: Stack(
-                      children: [
-                        const _City(),
-                        if (!small)
-                          Positioned(top: 22, left: 0, right: 0, child: title),
-                      ],
-                    ),
-                  ),
-                ),
+              Text(profile.heroSummary, style: body(compact ? 15 : 18)),
+              Text(
+                profile.availabilityLabel,
+                style: body(compact ? 15 : 16, p.textSecondary),
               ),
-              if (small)
-                Padding(padding: const EdgeInsets.all(12), child: title),
             ],
           ),
         ),
-        const SizedBox(height: 24),
-        Panel(
-          padding: EdgeInsets.symmetric(
-            horizontal: small ? 16 : 28,
-            vertical: 22,
-          ),
-          child: small
-              ? Column(spacing: 20, children: [intro, actions])
-              : Row(
-                  spacing: 30,
-                  children: [
-                    Expanded(child: intro),
-                    SizedBox(width: 250, child: actions),
-                    const Icon(Icons.arrow_drop_down, size: 34),
-                  ],
-                ),
+        const SizedBox(height: 18),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            GameButton('Explorar o mapa', explore),
+            const GameButton('Baixar currículo', downloadResume, light: true),
+          ],
         ),
+        SizedBox(height: compact ? 24 : 44),
+        if (compact)
+          Column(spacing: 18, children: cards)
+        else
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 28,
+              children: [for (final card in cards) Expanded(child: card)],
+            ),
+          ),
       ],
     );
   }
 }
 
-class _City extends StatefulWidget {
-  const _City();
-  @override
-  State<_City> createState() => _CityState();
-}
+class _Highlight extends StatelessWidget {
+  const _Highlight(this.data, {required this.compact});
+  final Highlight data;
+  final bool compact;
 
-class _CityState extends State<_City> with SingleTickerProviderStateMixin {
-  late final _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 60),
-  );
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _clock.stop();
-    } else if (!_clock.isAnimating) {
-      _clock.repeat();
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final project = PortfolioData.projects.firstWhere((e) => e.id == data.id);
+    final image = Image.asset(
+      data.image,
+      fit: BoxFit.cover,
+      alignment: compact ? Alignment.centerLeft : Alignment.topCenter,
+      semanticLabel: 'Captura de ${data.name}',
+    );
+    final title = Text(data.name, style: pixel(compact ? 17 : 20));
+    final phrase = Text(
+      data.phrase,
+      style: body(compact ? 14 : 15, p.textSecondary),
+    );
+    final demo = GameButton(
+      'Abrir demo',
+      () => launchUrl(Uri.parse(project.liveUrl!)),
+      key: Key('highlight-${data.id}'),
+      small: true,
+    );
+    if (compact) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          SizedBox.square(dimension: 96, child: image),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: [title, phrase, demo],
+            ),
+          ),
+        ],
+      );
     }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Altura fixa: o IntrinsicHeight da linha não mede a imagem.
+        SizedBox(height: 180, width: double.infinity, child: image),
+        const SizedBox(height: 12),
+        title,
+        const SizedBox(height: 8),
+        phrase,
+        const Spacer(),
+        const SizedBox(height: 10),
+        demo,
+      ],
+    );
   }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: _clock,
-      child: sprite(night(context) ? 'night' : 'day', 1216, 320),
-      builder: (context, bg) {
-        final t = (_clock.value * 600).floor() / 10;
-        return Stack(
-          children: [
-            bg!,
-            for (final (x, y) in [(48.0, 24.0), (920.0, 72.0), (320.0, 46.0)])
-              Positioned(
-                left: ((x + 160 - t * 24) % 1440).floorToDouble() - 160,
-                top: y,
-                child: sprite(
-                  y == 24 ? 'cloud' : 'cloud2',
-                  y == 24 ? 160 : 112,
-                  y == 24 ? 32 : 24,
-                ),
-              ),
-            for (final (x, y) in [
-              (145.0, 94.0),
-              (174.0, 110.0),
-              (900.0, 100.0),
-            ])
-              Positioned(
-                left: (x + t * 64) % 1280 - 32,
-                top: y,
-                child: sprite(
-                  (t * 5).floor().isEven ? 'bird' : 'wings',
-                  20,
-                  12,
-                ),
-              ),
-            Positioned(
-              left: (414 + t * 44) % 1320 - 60,
-              top: 200,
-              child: sprite(
-                'jc-side${[0, 1, 0, 2][(t * 8).floor() % 4]}',
-                54,
-                66,
-              ),
-            ),
-            Positioned(
-              left: 1260 - (440 + t * 144) % 1440,
-              top: 250,
-              child: sprite((t * 7).floor().isEven ? 'bus' : 'wheels', 136, 60),
-            ),
-          ],
-        );
-      },
-    ),
-  );
 }

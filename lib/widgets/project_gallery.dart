@@ -118,105 +118,64 @@ class _ProjectGalleryState extends State<ProjectGallery> {
       },
       child: Column(
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.zero,
-            child: ColoredBox(
-              color: palette.background,
-              child: AspectRatio(
-                aspectRatio: 1.6,
-                child: PageView.builder(
-                  controller: _pages,
-                  itemCount: photos.length,
-                  onPageChanged: (i) {
-                    setState(() => _current = i);
-                    _schedule();
-                  },
-                  itemBuilder: (context, i) => Tooltip(
-                    message: 'Ampliar imagem',
-                    child: InkWell(
-                      onTap: () => _openPhoto(photos[i]),
-                      child: Image.asset(
-                        photos[i].asset,
-                        fit: BoxFit.contain,
-                        semanticLabel: photos[i].caption,
-                      ),
-                    ),
+          SizedBox(
+            height: 250,
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: photos.length,
+              onPageChanged: (i) {
+                setState(() => _current = i);
+                _schedule();
+              },
+              itemBuilder: (context, i) => Tooltip(
+                message: 'Ampliar imagem',
+                child: InkWell(
+                  onTap: () => _openPhoto(photos[i]),
+                  child: Image.asset(
+                    photos[i].asset,
+                    fit: BoxFit.contain,
+                    semanticLabel: photos[i].caption,
                   ),
                 ),
               ),
             ),
           ),
-          if (photos.length > 1)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    tooltip: 'Imagem anterior',
-                    onPressed: () => _go(_current - 1),
-                    icon: const Icon(Icons.chevron_left),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    photos[_current].caption,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: body(13, palette.textSecondary),
                   ),
-                  Expanded(
-                    child: Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        for (var i = 0; i < photos.length; i++)
-                          Semantics(
-                            selected: i == _current,
-                            child: Tooltip(
-                              message: 'Imagem ${i + 1} de ${photos.length}',
-                              child: InkWell(
-                                onTap: () => _go(i),
-                                child: Container(
-                                  width: MediaQuery.sizeOf(context).width < 460
-                                      ? 44
-                                      : 58,
-                                  height: 42,
-                                  clipBehavior: Clip.antiAlias,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.zero,
-                                    border: Border.all(
-                                      color: i == _current
-                                          ? selectedGold
-                                          : palette.border,
-                                      width: 2,
-                                    ),
-                                  ),
-                                  padding: const EdgeInsets.all(2),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.zero,
-                                    child: Image.asset(
-                                      photos[i].asset,
-                                      fit: BoxFit.cover,
-                                      alignment: Alignment.topCenter,
-                                      semanticLabel: photos[i].caption,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                ),
+                if (photos.length > 1)
+                  for (var i = 0; i < photos.length; i++)
+                    Semantics(
+                      selected: i == _current,
+                      button: true,
+                      child: Tooltip(
+                        message: 'Imagem ${i + 1} de ${photos.length}',
+                        child: InkWell(
+                          onTap: () => _go(i),
+                          child: Padding(
+                            padding: const EdgeInsets.all(7),
+                            child: ColoredBox(
+                              color: i == _current
+                                  ? palette.accent
+                                  : palette.border,
+                              child: const SizedBox.square(dimension: 10),
                             ),
                           ),
-                      ],
+                        ),
+                      ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Próxima imagem',
-                    onPressed: () => _go(_current + 1),
-                    icon: const Icon(Icons.chevron_right),
-                  ),
-                ],
-              ),
+              ],
             ),
-          if (photos.length > 1) ...[
-            const SizedBox(height: 4),
-            Text(
-              photos[_current].caption,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: palette.textSecondary),
-            ),
-          ],
+          ),
         ],
       ),
     );

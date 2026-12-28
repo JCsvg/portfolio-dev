@@ -11,19 +11,6 @@ enum ProjectCategory {
   final String label;
 }
 
-/// Tipo de ilustração vetorial exibida quando o projeto ainda não tem imagem.
-enum ProjectVisualKind {
-  mobileScreens,
-  cinemaSeats,
-  p2pWhiteboard,
-  databaseSchema,
-  sparkPipeline,
-  licensePlate,
-  solarSystem,
-  cube,
-  fightingGame,
-}
-
 /// Dados principais de apresentação do perfil.
 class ProfileData {
   const ProfileData({
@@ -122,38 +109,46 @@ class EducationItem {
   final List<String> highlights;
 }
 
-/// Projeto exibido na lista: título, descrição, stack, foto e link.
+/// Projeto do mapa: frase de abertura, destaques técnicos, o que a demo faz e
+/// os links.
 class ProjectItem {
   const ProjectItem({
     required this.id,
     required this.title,
     required this.category,
-    required this.subtitle,
-    required this.summary,
+    required this.impact,
+    required this.points,
+    required this.demoNote,
     required this.techStack,
-    required this.visualKind,
-    this.status,
+    required this.gallery,
+    this.status = 'Concluído',
     this.discipline,
-    this.gallery = const [],
-    this.imageAsset,
     this.repoUrl,
+    this.repoLabel = 'Ver código',
+    this.extraRepo,
     this.liveUrl,
   });
 
   final String id;
   final String title;
   final ProjectCategory category;
-  final String subtitle;
-  final String summary;
+  final String impact;
+  final List<String> points;
+  final String demoNote;
   final List<String> techStack;
-  final ProjectVisualKind visualKind;
-  final String? status;
+  final String status;
   final String? discipline;
   final List<({String asset, String caption})> gallery;
-  final String? imageAsset;
   final String? repoUrl;
+  final String repoLabel;
+
+  /// Segundo repositório, para o projeto que é dividido em dois.
+  final ({String label, String url})? extraRepo;
   final String? liveUrl;
 }
+
+/// Projeto em destaque no topo.
+typedef Highlight = ({String id, String name, String phrase, String image});
 
 /// Canal de contato exibido na seção final.
 class ContactItem {

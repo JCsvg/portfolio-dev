@@ -6,7 +6,6 @@ import '../models/portfolio_models.dart';
 import '../platform/contact_action.dart';
 import '../theme/app_theme.dart';
 import '../widgets/game_ui.dart';
-import '../widgets/skill_icon.dart';
 
 class ContactSection extends StatelessWidget {
   const ContactSection({super.key});
@@ -28,91 +27,74 @@ class ContactSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mobile = MediaQuery.sizeOf(context).width < 840;
     final p = AppPalette.of(context);
-    final heading = Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
       children: [
-        Text('Ponto de salvamento', style: pixel(mobile ? 26 : 40)),
-        Text(
+        const TitleBlock(
+          'Ponto de salvamento',
           'Quer salvar meu contato antes de sair?',
-          style: body(mobile ? 21 : 25),
         ),
-      ],
-    );
-    final links = Column(
-      children: [
-        for (final item in PortfolioData.contacts)
-          Row(
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
             children: [
-              Expanded(
-                child: TextButton(
-                  key: Key('open-${item.label}'),
-                  onPressed: () => openContact(item),
-                  style: TextButton.styleFrom(
-                    alignment: Alignment.centerLeft,
-                    foregroundColor: p.textPrimary,
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                  ),
+              for (final item in PortfolioData.contacts) ...[
+                Divider(height: 1, thickness: 1, color: p.border),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
-                    spacing: 10,
+                    spacing: 12,
                     children: [
-                      SkillIcon(
-                        item.label,
-                        color: p.accent,
-                        size: mobile ? 21 : 25,
-                      ),
                       Expanded(
-                        child: Text(
-                          item.label == 'E-mail' ||
-                                  item.url == PortfolioData.resumeFile
-                              ? item.value
-                              : item.label,
-                          style: item.label == 'E-mail' && mobile
-                              ? body(18)
-                              : pixel(mobile ? 16 : 21, null, 600),
+                        child: InkWell(
+                          key: Key('open-${item.label}'),
+                          onTap: () => openContact(item),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Text(
+                              item.label == 'E-mail' ||
+                                      item.url == PortfolioData.resumeFile
+                                  ? item.value
+                                  : item.label,
+                              style: item.label == 'E-mail'
+                                  // O "@" da Pixelify não se lê.
+                                  ? body(16)
+                                  : pixel(16),
+                            ),
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        button: true,
+                        label: switch (item.label) {
+                          'E-mail' => 'Copiar e-mail',
+                          'Currículo Lattes' => 'Copiar código Lattes',
+                          'Currículo' => 'Copiar link da pasta no Drive',
+                          _ => 'Copiar link do ${item.label}',
+                        },
+                        excludeSemantics: true,
+                        onTap: () => _copy(context, item),
+                        child: InkWell(
+                          key: Key('copy-${item.label}'),
+                          onTap: () => _copy(context, item),
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Text(
+                              'Copiar',
+                              style: pixel(15, p.textSecondary),
+                            ),
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ),
-              IconButton(
-                key: Key('copy-${item.label}'),
-                tooltip: switch (item.label) {
-                  'E-mail' => 'Copiar e-mail',
-                  'Currículo Lattes' => 'Copiar código Lattes',
-                  'Currículo' => 'Copiar link da pasta no Drive',
-                  _ => 'Copiar link do ${item.label}',
-                },
-                onPressed: () => _copy(context, item),
-                icon: Icon(
-                  Icons.copy_rounded,
-                  size: 19,
-                  color: p.textSecondary,
-                ),
-              ),
+              ],
             ],
           ),
+        ),
       ],
-    );
-    return Panel(
-      padding: EdgeInsets.all(mobile ? 14 : 32),
-      child: mobile
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 16,
-              children: [heading, links],
-            )
-          : Row(
-              spacing: 24,
-              children: [
-                Expanded(child: heading),
-                Expanded(child: links),
-              ],
-            ),
     );
   }
 }
