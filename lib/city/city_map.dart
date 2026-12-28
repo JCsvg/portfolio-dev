@@ -1,206 +1,362 @@
-/// Porto Ipê: cidade fictícia de 17 x 10 blocos de 64 pontos. Cada projeto é
-/// um prédio e o personagem anda só pelas ruas. Aqui não há desenho, só a
-/// grade, os lugares e os caminhos.
+/// Porto Ipê: seis bairros, um prédio por projeto, e ruas. Há duas plantas, a
+/// de três colunas (computador) e a de uma (celular). Aqui não há desenho, só
+/// lugares e caminhos.
 library;
 
 import 'dart:ui' show Offset, Rect;
 
-const tileSize = 64;
-const columns = 17, rows = 10;
-const mapWidth = columns * tileSize, mapHeight = rows * tileSize;
-
-/// # rua, = ponte, W rio e mar, D píer, b barco, f farol, H morro, I ipê,
-/// T árvore, A araucária, L poste, K banco, F canteiro, P praça, o chafariz,
-/// R pedra, n moinho, q quiosque, c coreto, h horta, e estátua, s balanço,
-/// m amarelinha, j jardim, z bicicletas.
-const cityGrid = [
-  'HHHHH..I.nW..A.IT',
-  'H.H.HL.I.qWA.L.cT',
-  '##########=######',
-  'A.PPP#.K.hWW.#.IA',
-  'T.PoP#.e.LIW.#.sm',
-  '###########=#####',
-  '..T.j#L.AIWW.#.z.',
-  'K.L.I#T.RAWL.#.F.',
-  '##########=######',
-  'WDDWbWDDDWWWDDbfW',
-];
-
-typedef Tile = ({int c, int l});
-
 enum District {
-  center('Centro'),
-  hill('Morro da Luneta'),
-  data('Bairro dos Dados'),
-  village('Vila do Ponto'),
-  docks('Cais'),
-  games('Parque dos Jogos');
+  center('Centro', 'Sistemas web', 0xffff8a4c),
+  hill('Morro da Luneta', 'Imagem e 3D', 0xffb694ff),
+  village('Vila do Ponto', 'Apps de celular', 0xff6fd08c),
+  data('Bairro dos Dados', 'Banco de dados', 0xff4fd6e8),
+  docks('Cais', 'Redes e sistemas', 0xff6aa6ff),
+  games('Parque dos Jogos', 'Jogos', 0xffff6fae);
 
-  const District(this.label);
-  final String label;
+  const District(this.label, this.theme, this.color);
+  final String label, theme;
+  final int color;
 }
 
 class Place {
-  const Place(this.name, this.c, this.l, this.district);
+  const Place(this.name, this.what, this.district);
 
   /// Nome curto, usado no rótulo do mapa e nos botões.
   final String name;
 
-  /// Bloco do prédio.
-  final int c, l;
+  /// Linha sob o nome: o que é.
+  final String what;
   final District district;
-  Tile get building => (c: c, l: l);
-
-  /// Bloco de rua em frente à porta.
-  Tile get stop => (c: c, l: l + 1);
 }
 
 /// A ordem é a dos botões de anterior e próximo.
 const places = <String, Place>{
-  'cinetela': Place('CineTela', 8, 1, District.center),
-  'pizzaria': Place("Papa's Pizza", 6, 4, District.center),
-  'ensalamento': Place('Campus', 6, 1, District.center),
-  'gerenciador-de-tarefas': Place('Ritmo', 8, 4, District.center),
-  'controle-estoque': Place('Avesso', 7, 7, District.center),
-  'sistema-solar': Place('Sistema Solar', 1, 1, District.hill),
-  'alpr': Place('Placas', 3, 1, District.hill),
-  'surveys-so': Place('Surveys', 1, 7, District.data),
-  'spark-clima': Place('Spark', 3, 7, District.data),
-  'catalogo-neo4j': Place('Cinedle', 1, 4, District.data),
-  'mobicode': Place('MOBIcode', 12, 1, District.village),
-  'mao-amiga': Place('Mão Amiga', 14, 1, District.village),
-  'sdwb': Place('Quadro SDWB', 12, 7, District.docks),
-  'omarchy': Place('Omarchy', 14, 7, District.docks),
-  'chat-online-tcp-udp': Place('Chat TCP/UDP', 16, 7, District.docks),
-  'medieval-fighters': Place('Medieval Fighters', 12, 4, District.games),
-  'cubix': Place('Cubix', 14, 4, District.games),
+  'sistema-solar': Place('Sistema Solar', 'Órbitas em 3D', District.hill),
+  'alpr': Place('Placas', 'Leitor de placas', District.hill),
+  'cinetela': Place('CineTela', 'Ingressos', District.center),
+  'pizzaria': Place("Papa's Pizza", 'Pizzaria', District.center),
+  'ensalamento': Place('Campus', 'Ensalamento', District.center),
+  'gerenciador-de-tarefas': Place('Ritmo', 'Tarefas', District.center),
+  'controle-estoque': Place('Avesso', 'Estoque', District.center),
+  'mobicode': Place('MOBIcode', 'Ônibus', District.village),
+  'mao-amiga': Place('Mão Amiga', 'Voluntariado', District.village),
+  'surveys-so': Place('Surveys', 'Pesquisa de devs', District.data),
+  'spark-clima': Place('Spark', 'Dados do clima', District.data),
+  'catalogo-neo4j': Place('Cinedle', 'Jogo de filmes', District.data),
+  'sdwb': Place('Quadro SDWB', 'Quadro branco', District.docks),
+  'omarchy': Place('Omarchy', 'Apps de Linux', District.docks),
+  'chat-online-tcp-udp': Place('Chat TCP/UDP', 'Chat em rede', District.docks),
+  'cubix': Place('Cubix', 'Cubo mágico', District.games),
+  'medieval-fighters': Place('Medieval Fighters', 'Luta 2D', District.games),
 };
 
-/// Caractere do bloco. Fora da grade é grama.
-String tileAt(int c, int l) =>
-    (c < 0 || l < 0 || c >= columns || l >= rows) ? '.' : cityGrid[l][c];
+/// Uma fileira de prédios: a linha do alto e os projetos.
+typedef BuildingRow = (int, List<String>);
 
-bool isStreet(int c, int l) {
-  if (c < 0 || l < 0 || c >= columns || l >= rows) return false;
-  final k = cityGrid[l][c];
-  return k == '#' || k == '=';
+class Block {
+  const Block(this.district, this.area, this.sign, this.rows);
+  final District district;
+  final Rect area;
+
+  /// Meio do alto da placa do bairro.
+  final Offset sign;
+  final List<BuildingRow> rows;
 }
 
-bool isWater(int c, int l) => 'Wbf'.contains(tileAt(c, l)) || l >= rows;
+/// Lugar de um prédio na planta. O prédio ocupa 64 x 64.
+class Spot {
+  const Spot(this.center, this.top, this.slot, this.door);
 
-final Map<Tile, String> buildings = {
-  for (final e in places.entries) e.value.building: e.key,
-};
+  /// Meio e alto do prédio.
+  final double center, top;
 
-final Map<Tile, String> stops = {
-  for (final e in places.entries) e.value.stop: e.key,
-};
+  /// Largura que sobra para o rótulo.
+  final double slot;
 
-/// Onde ficam os pés do personagem dentro de um bloco.
-Offset footOf(Tile t) => Offset(t.c * tileSize + 32.0, t.l * tileSize + 50.0);
+  /// Onde o personagem para, na rua de baixo.
+  final Offset door;
 
-Tile tileOf(Offset p) =>
-    (c: (p.dx / tileSize).floor(), l: (p.dy / tileSize).floor());
-
-/// Caixa do desenho do personagem com os pés em [foot].
-Rect heroBox(Offset foot) => Rect.fromLTWH(foot.dx - 16, foot.dy - 43, 32, 44);
-
-/// Projeto com a porta mais perto do bloco.
-String nearestPlace(Tile t) {
-  var best = places.keys.first, distance = 1 << 30;
-  for (final e in places.entries) {
-    final s = e.value.stop;
-    final d = (s.c - t.c).abs() + (s.l - t.l).abs();
-    if (d < distance) {
-      distance = d;
-      best = e.key;
-    }
-  }
-  return best;
+  Rect get building => Rect.fromLTWH(center - 32, top, 64, 64);
 }
 
-/// Caminho em largura que só passa por bloco de rua, com origem e destino.
-List<Tile>? pathBetween(Tile from, Tile to) {
-  final previous = <Tile, Tile?>{from: null};
-  final queue = [from];
-  for (var i = 0; i < queue.length; i++) {
-    final here = queue[i];
-    if (here == to) break;
-    for (final (dc, dl) in const [(1, 0), (-1, 0), (0, 1), (0, -1)]) {
-      final next = (c: here.c + dc, l: here.l + dl);
-      if (isStreet(next.c, next.l) && !previous.containsKey(next)) {
-        previous[next] = here;
-        queue.add(next);
+class CityPlan {
+  CityPlan._(
+    this.narrow,
+    this.width,
+    this.height,
+    this.streets,
+    this.lanes,
+    this.water,
+    this.blocks,
+  ) {
+    for (final block in blocks) {
+      final area = block.area;
+      for (final (top, ids) in block.rows) {
+        final slot = area.width / ids.length;
+        for (final (i, id) in ids.indexed) {
+          final center = (area.left + slot * (i + .5) + .5).floorToDouble();
+          final street = streets.firstWhere((s) => s >= top + 64);
+          spots[id] = Spot(
+            center,
+            top + 0.0,
+            slot,
+            Offset(center, street + 24.0),
+          );
+        }
       }
     }
   }
-  if (!previous.containsKey(to)) return null;
-  final path = <Tile>[];
-  for (Tile? t = to; t != null; t = previous[t]) {
-    path.add(t);
+
+  /// Uma coluna (celular) em vez de três.
+  final bool narrow;
+  final int width, height;
+
+  /// Alto de cada rua deitada e meio de cada via em pé. As ruas têm 32.
+  final List<int> streets, lanes;
+
+  /// Onde começa a água.
+  final int water;
+  final List<Block> blocks;
+  final spots = <String, Spot>{};
+
+  Block blockOf(District d) => blocks.firstWhere((b) => b.district == d);
+
+  /// Onde o personagem começa.
+  Offset get start => Offset(narrow ? 118 : 392, streets.first + 24.0);
+
+  /// Rua clicada em um ponto, já no lugar dos pés.
+  Offset? streetAt(Offset p) {
+    for (final s in streets) {
+      if (p.dy >= s - 4 && p.dy <= s + 36) {
+        return Offset(
+          p.dx.roundToDouble().clamp(14, width - 14).toDouble(),
+          s + 24.0,
+        );
+      }
+    }
+    return null;
   }
-  return path.reversed.toList();
+
+  /// Pontos de [from] até [to], só por rua e via, sem contar a partida.
+  List<Offset> route(Offset from, Offset to) {
+    if ((from.dy - to.dy).abs() < 1) return [to];
+    for (final x in lanes) {
+      // Já numa via: desce ou sobe por ela, centrado.
+      if ((x - from.dx).abs() < 1) {
+        return [Offset(x.toDouble(), from.dy), Offset(x.toDouble(), to.dy), to];
+      }
+    }
+    final feet = [for (final s in streets) s + 24.0];
+    if (!feet.any((y) => (y - from.dy).abs() < 1)) {
+      final y = feet.reduce(
+        (a, b) => (a - from.dy).abs() <= (b - from.dy).abs() ? a : b,
+      );
+      final step = Offset(from.dx, y);
+      return [step, ...route(step, to)];
+    }
+    double cost(int x) => (from.dx - x).abs() + (to.dx - x).abs();
+    final x = lanes.reduce((a, b) => cost(a) <= cost(b) ? a : b).toDouble();
+    return [Offset(x, from.dy), Offset(x, to.dy), to];
+  }
+
+  /// Prédio mais perto na direção pedida. Parte do prédio [base] ou, sem ele,
+  /// da altura da cabeça do personagem em [feet].
+  String? neighbor(String? base, Offset feet, int dx, int dy) {
+    final spot = base == null ? null : spots[base]!;
+    final from = spot == null
+        ? feet - const Offset(0, 50)
+        : Offset(spot.center, spot.top + 32);
+    String? best;
+    var score = double.infinity;
+    for (final id in places.keys) {
+      if (id == base) continue;
+      final s = spots[id]!;
+      final x = s.center - from.dx, y = s.top + 32 - from.dy;
+      final ahead = x * dx + y * dy;
+      final aside = (x * dy).abs() + (y * dx).abs();
+      if (ahead < 20 || aside > ahead * 2.5) continue;
+      if (ahead + aside * 2 < score) {
+        score = ahead + aside * 2;
+        best = id;
+      }
+    }
+    return best;
+  }
+}
+
+Block _block(
+  District d,
+  double x,
+  double y,
+  double w,
+  double h,
+  Offset sign,
+  List<BuildingRow> rows,
+) => Block(d, Rect.fromLTWH(x, y, w, h), sign, rows);
+
+/// Três colunas em 960 x 648.
+final CityPlan widePlan = CityPlan._(
+  false,
+  960,
+  648,
+  const [136, 270, 438, 572],
+  const [288, 672],
+  604,
+  [
+    _block(District.hill, 0, 0, 268, 320, const Offset(134, 3), const [
+      (70, ['sistema-solar', 'alpr']),
+    ]),
+    _block(District.center, 308, 0, 344, 320, const Offset(480, 3), const [
+      (70, ['cinetela', 'pizzaria', 'ensalamento']),
+      (204, ['gerenciador-de-tarefas', 'controle-estoque']),
+    ]),
+    _block(District.village, 692, 0, 268, 320, const Offset(826, 3), const [
+      (70, ['mobicode', 'mao-amiga']),
+    ]),
+    _block(District.data, 0, 320, 268, 284, const Offset(134, 307), const [
+      (372, ['surveys-so', 'spark-clima']),
+      (506, ['catalogo-neo4j']),
+    ]),
+    _block(District.docks, 308, 320, 344, 284, const Offset(480, 307), const [
+      (506, ['sdwb', 'omarchy', 'chat-online-tcp-udp']),
+    ]),
+    _block(District.games, 692, 320, 268, 284, const Offset(826, 307), const [
+      (372, ['cubix']),
+      (506, ['medieval-fighters']),
+    ]),
+  ],
+);
+
+/// Uma coluna de 376 de largura, um bairro depois do outro.
+final CityPlan narrowPlan = () {
+  const order = <(District, List<List<String>>)>[
+    (
+      District.center,
+      [
+        ['cinetela', 'pizzaria', 'ensalamento'],
+        ['gerenciador-de-tarefas', 'controle-estoque'],
+      ],
+    ),
+    (
+      District.hill,
+      [
+        ['sistema-solar', 'alpr'],
+      ],
+    ),
+    (
+      District.village,
+      [
+        ['mobicode', 'mao-amiga'],
+      ],
+    ),
+    (
+      District.data,
+      [
+        ['surveys-so', 'spark-clima', 'catalogo-neo4j'],
+      ],
+    ),
+    (
+      District.docks,
+      [
+        ['sdwb', 'omarchy', 'chat-online-tcp-udp'],
+      ],
+    ),
+    (
+      District.games,
+      [
+        ['medieval-fighters', 'cubix'],
+      ],
+    ),
+  ];
+  final blocks = <Block>[];
+  final streets = <int>[];
+  var y = 0;
+  for (final (district, rows) in order) {
+    final placed = <BuildingRow>[];
+    var at = y + 34;
+    for (final ids in rows) {
+      placed.add((at + 34, ids));
+      streets.add(at + 100);
+      at += 132;
+    }
+    blocks.add(
+      _block(
+        district,
+        38,
+        y + 0.0,
+        336,
+        at - y + 0.0,
+        Offset(206, y + 4.0),
+        placed,
+      ),
+    );
+    y = at;
+  }
+  return CityPlan._(true, 376, y + 44, streets, const [19], y, blocks);
+}();
+
+/// Aumento da planta que cabe em [width] x [height], em degraus que mantêm os
+/// pontos inteiros.
+double fitScale(CityPlan plan, double width, double height) {
+  if (plan.narrow) {
+    final s = width / plan.width;
+    return s > 1.5 ? 1.5 : s;
+  }
+  final a = width / plan.width, b = height / plan.height;
+  final s = a < b ? a : b;
+  if (s >= 2) return 2;
+  if (s >= 1.5) return 1.5;
+  if (s >= .995) return 1;
+  return s;
 }
 
 enum Facing { front, back, side }
 
 /// Posição e caminhada do personagem.
 class Walker {
-  Walker(Tile start) : position = footOf(start);
+  Walker(this.position);
   Offset position;
-  Facing facing = Facing.back;
+  Facing facing = Facing.front;
 
   /// 1 olha para a direita, -1 para a esquerda (só no perfil).
   int side = 1;
   List<Offset> _route = const [];
   int _next = 0;
-  double _speed = 0;
+  double _speed = 0, _total = 0, _done = 0;
 
-  Tile get tile => tileOf(position);
   bool get walking => _route.isNotEmpty;
+
+  /// Fração do caminho já andada.
+  double get progress =>
+      _total == 0 ? 1 : (_done / _total).clamp(0, 1).toDouble();
 
   /// Pontos que ainda faltam, contando a posição atual.
   List<Offset> get remaining => [position, ..._route.skip(_next)];
 
-  void turn(int dc, int dl) {
-    if (dc != 0) {
-      facing = Facing.side;
-      side = dc > 0 ? 1 : -1;
-    } else {
-      facing = dl < 0 ? Facing.back : Facing.front;
-    }
-  }
-
-  /// Anda pelos blocos pedidos. Devolve `false` quando já está lá.
-  bool follow(List<Tile> tiles) {
-    final points = [position, ...tiles.map(footOf)];
-    // No meio de um trecho, não volta ao centro do bloco antes de seguir.
-    if (points.length > 2) {
-      final a = points[0], b = points[1], c = points[2];
-      if ((a.dx == b.dx && b.dx == c.dx) || (a.dy == b.dy && b.dy == c.dy)) {
-        points.removeAt(1);
-      }
-    }
+  /// Anda pelos pontos. Devolve `false` quando já está lá.
+  bool follow(List<Offset> points) {
     var total = 0.0;
-    for (var i = 1; i < points.length; i++) {
-      total +=
-          (points[i].dx - points[i - 1].dx).abs() +
-          (points[i].dy - points[i - 1].dy).abs();
+    var from = position;
+    for (final p in points) {
+      total += (p.dx - from.dx).abs() + (p.dy - from.dy).abs();
+      from = p;
     }
-    if (total == 0) {
+    _done = 0;
+    _total = total;
+    if (total < 1) {
       _route = const [];
       return false;
     }
     _route = points;
-    _next = 1;
-    // Nenhuma viagem passa de 2,6 segundos.
-    _speed = total / 2.6 > 230 ? total / 2.6 : 230;
+    _next = 0;
+    // Nenhuma viagem passa de 2,2 segundos.
+    _speed = total / 2.2 > 260 ? total / 2.2 : 260;
     return true;
   }
 
-  void jump(Tile t) {
+  void jump(Offset p) {
     _route = const [];
-    position = footOf(t);
+    position = p;
   }
 
   /// Avança [seconds]. Devolve `true` no quadro em que chega.
@@ -211,16 +367,25 @@ class Walker {
       final target = _route[_next];
       final dx = target.dx - position.dx, dy = target.dy - position.dy;
       final d = dx.abs() + dy.abs();
-      if (d > 0) turn(dx.sign.toInt(), dy.sign.toInt());
+      if (d > 0) {
+        if (dx.abs() > dy.abs()) {
+          facing = Facing.side;
+          side = dx > 0 ? 1 : -1;
+        } else {
+          facing = dy < 0 ? Facing.back : Facing.front;
+        }
+      }
       if (d <= left) {
         position = target;
         left -= d;
+        _done += d;
         if (++_next >= _route.length) {
           _route = const [];
           return true;
         }
       } else {
         position += Offset(dx.sign * left, dy.sign * left);
+        _done += left;
         left = 0;
       }
     }

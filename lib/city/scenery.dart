@@ -1,4 +1,4 @@
-/// Chão, enfeites e o movimento de fundo da cidade.
+/// Chão, ruas, água, enfeites e o movimento de fundo da cidade.
 library;
 
 import 'dart:math' as math;
@@ -8,7 +8,7 @@ import 'brush.dart';
 import 'buildings.dart';
 import 'city_map.dart';
 
-const _t = tileSize;
+const _t = 64;
 
 void _grass(Brush b, int x, int y, int c, int l) {
   b.rect(x, y, _t, _t, 0xff67a84e);
@@ -71,219 +71,6 @@ void _cobbles(Brush b, int x, int y, int c, int l) {
       b.rect(x + a, y + j + 7, w, 1, 0xff877b76);
     }
   }
-}
-
-void _street(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  _cobbles(b, x, y, c, l);
-  final north = isStreet(c, l - 1), south = isStreet(c, l + 1);
-  final west = c == 0 || isStreet(c - 1, l);
-  final east = c == columns - 1 || isStreet(c + 1, l);
-  void curb(int a, int d, int w, int h) {
-    b.rect(a, d, w, h, 0xffddd2bb);
-    if (w > h) {
-      for (var i = 0; i < w; i += 16) {
-        b.rect(a + i, d, 1, h, 0xffb2a285);
-      }
-    } else {
-      for (var i = 0; i < h; i += 16) {
-        b.rect(a, d + i, w, 1, 0xffb2a285);
-      }
-    }
-  }
-
-  if (!north) {
-    curb(x, y, _t, 8);
-    b.rect(x, y + 8, _t, 2, 0xff6f6468);
-  }
-  if (!south) {
-    curb(x, y + _t - 8, _t, 8);
-    b.rect(x, y + _t - 10, _t, 2, 0xff6f6468);
-  }
-  if (!west) {
-    curb(x, y, 8, _t);
-    b.rect(x + 8, y, 2, _t, 0xff6f6468);
-  }
-  if (!east) {
-    curb(x + _t - 8, y, 8, _t);
-    b.rect(x + _t - 10, y, 2, _t, 0xff6f6468);
-  }
-  final exits = [north, south, west, east].where((v) => v).length;
-  if (exits > 2) {
-    if (north) {
-      for (var i = 12; i < 52; i += 10) {
-        b.rect(x + i, y + 1, 6, 8, 0xfff3eee0);
-      }
-    }
-    if (south) {
-      for (var i = 12; i < 52; i += 10) {
-        b.rect(x + i, y + 55, 6, 8, 0xfff3eee0);
-      }
-    }
-  } else if (noise(c, l, 31) < .22 && west && east && !north && !south) {
-    b.ball(x + 32, y + 32, 5, 0xff8d817c, 0xff6f6468);
-    b.rect(x + 29, y + 31, 7, 1, 0xff6f6468);
-    b.rect(x + 29, y + 34, 7, 1, 0xff6f6468);
-  }
-}
-
-void _water(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  b.rect(x, y, _t, _t, 0xff3f86c9);
-  for (var i = 0; i < 9; i++) {
-    final a = x + (noise(c, l, i) * 48).floor();
-    final d = y + (noise(l, c, i + 9) * 60).floor();
-    b.rect(a, d, 10 + (i % 3) * 3, 1, 0xff326fae);
-    b.rect(a + 3, d + 2, 6, 1, 0xff5ba0dc);
-  }
-  if (l < rows - 1 && noise(c, l, 21) < .6) {
-    final a = x + 16 + (noise(c, l, 22) * 26).floor();
-    final d = y + 16 + (noise(l, c, 23) * 26).floor();
-    b.disc(a, d, 6, 0xff2f7a45);
-    b.disc(a - 1, d - 1, 4, 0xff4aa45a);
-    b.rect(a, d - 1, 6, 2, 0xff3f86c9);
-    if (noise(c, l, 24) < .5) {
-      b.rect(a - 4, d - 4, 4, 3, 0xffff9ccb);
-      b.rect(a - 3, d - 5, 2, 1, 0xffffd0e6);
-    }
-  }
-  bool land(int a, int d) =>
-      a >= 0 &&
-      a < columns &&
-      d >= 0 &&
-      d < rows &&
-      !isWater(a, d) &&
-      !'=D'.contains(tileAt(a, d));
-  void wall(int a, int d, int w, int h) {
-    b.rect(a, d, w, h, 0xff9a93a8);
-    for (var i = 0; i < _t; i += 11) {
-      if (w > h) {
-        b.rect(a + i, d, 1, h, 0xff6b6480);
-      } else {
-        b.rect(a, d + i, w, 1, 0xff6b6480);
-      }
-    }
-  }
-
-  if (land(c, l - 1) || tileAt(c, l - 1) == '#') {
-    wall(x, y, _t, 7);
-    b.rect(x, y + 7, _t, 3, 0xff245784);
-  }
-  if (land(c - 1, l)) {
-    wall(x, y, 6, _t);
-    b.rect(x + 6, y, 2, _t, 0xff245784);
-  }
-  if (land(c + 1, l)) {
-    wall(x + _t - 6, y, 6, _t);
-    b.rect(x + _t - 8, y, 2, _t, 0xff245784);
-  }
-}
-
-void _bridge(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  _water(b, c, l);
-  b.rect(x, y + 52, _t, 8, 0xff245784);
-  b.box(x, y + 8, _t, 46, 0xffb9824f);
-  for (var i = 0; i < _t; i += 8) {
-    b.rect(x + i, y + 8, 1, 46, 0xff7c5233);
-    b.rect(x + i + 2, y + 12, 4, 1, 0xffcf9a63);
-  }
-  for (final d in [y + 4, y + 52]) {
-    b.box(x, d, _t, 5, 0xffd8b07a);
-    for (var i = 4; i < _t; i += 18) {
-      b.box(x + i, d - 5, 5, 11, 0xff8a5c3a);
-      b.rect(x + i, d - 5, 5, 2, 0xffe6c794);
-    }
-  }
-}
-
-void _pier(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  _water(b, c, l);
-  final west = tileAt(c - 1, l) == 'D', east = tileAt(c + 1, l) == 'D';
-  final a = x + (west ? 0 : 10);
-  final w = _t - (west ? 0 : 10) - (east ? 0 : 10);
-  for (final p in const [14, 44]) {
-    b.rect(x + p, y + 44, 6, 12, 0xff4d3322);
-    b.rect(x + p - 2, y + 55, 10, 2, 0xff245784);
-  }
-  b.rect(
-    a - (west ? 0 : 1),
-    y,
-    w + (west ? 0 : 1) + (east ? 0 : 1),
-    48,
-    outline,
-  );
-  b.rect(a, y, w, 46, 0xffb9824f);
-  for (var j = 4; j < 46; j += 7) {
-    b.rect(a, y + j, w, 1, 0xff7c5233);
-    b.rect(x + (j % 14 != 0 ? 20 : 38), y + j - 6, 1, 6, 0xff7c5233);
-    b.rect(x + 8, y + j + 2, 6, 1, 0xffcf9a63);
-  }
-  for (final p in const [12, 46]) {
-    b.ball(x + p + 3, y + 42, 4, 0xff8a5c3a);
-    b.rect(x + p + 1, y + 39, 4, 2, 0xffd8b07a);
-  }
-  if (c == 2 || c == 12) {
-    b.box(x + 20, y + 12, 14, 14, 0xff8a5c3a);
-    b.line(x + 20, y + 12, x + 33, y + 25, 0xff6e472c);
-    b.line(x + 33, y + 12, x + 20, y + 25, 0xff6e472c);
-  }
-  if (c == 7 || c == 13) {
-    b.ball(x + 34, y + 22, 8, 0xffa9391f);
-    b.rect(x + 26, y + 19, 17, 2, 0xff3a3558);
-    b.rect(x + 26, y + 25, 17, 2, 0xff3a3558);
-  }
-}
-
-void _boat(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  _water(b, c, l);
-  b.rect(x + 10, y + 46, 46, 3, 0xff245784);
-  for (var j = 0; j < 9; j++) {
-    b.rect(
-      x + 10 + j,
-      y + 36 + j,
-      44 - j * 2,
-      1,
-      j < 3 ? 0xffe2592b : 0xffa9391f,
-    );
-  }
-  b.rect(x + 9, y + 34, 46, 2, 0xfff4efd8);
-  b.rect(x + 31, y + 6, 2, 28, 0xff5a3b27);
-  for (var j = 0; j < 22; j++) {
-    b.rect(
-      x + 34,
-      y + 8 + j,
-      round(j * .8) + 1,
-      1,
-      j % 7 < 4 ? 0xfff4efd8 : 0xffd9d2bd,
-    );
-  }
-  b.rect(x + 24, y + 6, 7, 4, 0xffff6fae);
-}
-
-void _lighthouse(Brush b, int c, int l) {
-  final x = c * _t, y = l * _t;
-  _water(b, c, l);
-  for (final (a, d, r) in const [(22, 50, 11), (40, 52, 11), (50, 48, 7)]) {
-    b.ball(x + a, y + d, r, 0xff85809a);
-  }
-  for (var j = 0; j < 36; j++) {
-    final w = 16 + j ~/ 6;
-    b.rect(x + 32 - (w >> 1) - 1, y + 10 + j, w + 2, 1, outline);
-    b.rect(
-      x + 32 - (w >> 1),
-      y + 10 + j,
-      w,
-      1,
-      (j ~/ 9).isOdd ? 0xffe2592b : 0xfff4efd8,
-    );
-  }
-  b.box(x + 23, y + 9, 18, 2, 0xff3c3660);
-  b.box(x + 26, y + 3, 12, 5, 0xff8fd0ee);
-  if (b.night) b.lit(x + 27, y + 4, 10, 3, 0xffffe27a);
-  b.roof(x + 29, y, 6, 3, 4, 0xffe2592b, 0xffa9391f);
 }
 
 void _ipe(Brush b, int x, int y) {
@@ -465,37 +252,6 @@ void _hill(Brush b) {
   }
 }
 
-void _windmill(Brush b, int x, int y) {
-  b.shadow(x + 18, y + 55, 28);
-  for (var j = 0; j < 36; j++) {
-    final w = 12 + j ~/ 4;
-    b.rect(x + 32 - (w >> 1) - 1, y + 22 + j, w + 2, 1, outline);
-    b.rect(
-      x + 32 - (w >> 1),
-      y + 22 + j,
-      w,
-      1,
-      j % 6 == 5 ? 0xffb9aa8c : 0xffe4d8bc,
-    );
-  }
-  b.door(x + 28, y + 46, 8, 12);
-  b.roof(x + 27, y + 13, 10, 9, 4, 0xff3d5aa8, 0xff2f477f);
-  for (final (i, j) in const [(-1, -1), (1, -1), (-1, 1), (1, 1)]) {
-    b.line(x + 32, y + 27, x + 32 + i * 19, y + 27 + j * 19, outline, 2);
-    for (var k = 7; k < 19; k += 3) {
-      b.line(
-        x + 32 + i * k,
-        y + 27 + j * k,
-        x + 32 + i * (k - 4),
-        y + 27 + j * (k + 2),
-        0xfff4efd8,
-        2,
-      );
-    }
-  }
-  b.ball(x + 32, y + 27, 3, 0xffe2592b);
-}
-
 void _kiosk(Brush b, int x, int y) {
   b.shadow(x + 10, y + 55, 44);
   b.wall(x + 16, y + 36, 32, 21, 0xfff2d7a8, 0xffddbd8c);
@@ -558,22 +314,6 @@ void _garden(Brush b, int x, int y) {
   for (var i = 7; i < 58; i += 8) {
     b.rect(x + i, y + 46, 3, 11, outline);
     b.rect(x + i, y + 47, 2, 9, 0xffd8b07a);
-  }
-}
-
-void _statue(Brush b, int x, int y) {
-  b.shadow(x + 14, y + 55, 36);
-  b.box(x + 18, y + 46, 28, 11, 0xffaaa4bd);
-  b.box(x + 23, y + 36, 18, 10, 0xffc3bdd2);
-  b.rect(x + 26, y + 39, 12, 3, 0xff8a5c3a);
-  b.box(x + 22, y + 14, 20, 20, 0xff8d879c);
-  b.box(x + 26, y + 18, 12, 12, 0xffc9c4da);
-  b.rect(x + 29, y + 21, 6, 6, 0xff4fc474);
-  for (var i = 24; i < 42; i += 5) {
-    b.rect(x + i, y + 10, 2, 4, 0xffc9c4da);
-    b.rect(x + i, y + 34, 2, 3, 0xffc9c4da);
-    b.rect(x + 18, y + i - 8, 4, 2, 0xffc9c4da);
-    b.rect(x + 42, y + i - 8, 4, 2, 0xffc9c4da);
   }
 }
 
@@ -660,88 +400,293 @@ void _fountain(Brush b, int x, int y) {
   b.box(x + 30, y + 8, 4, 10, 0xffc3bdd2);
 }
 
-const Map<String, void Function(Brush, int, int)> _props = {
-  'I': _ipe,
-  'T': _tree,
-  'A': _araucaria,
-  'L': _lamp,
-  'K': _bench,
-  'F': _flowerBed,
-  'R': _rock,
-  'o': _fountain,
-  'n': _windmill,
-  'q': _kiosk,
-  'c': _bandstand,
-  'h': _garden,
-  'e': _statue,
-  's': _swing,
-  'm': _hopscotch,
-  'j': _roundGarden,
-  'z': _bikes,
-};
+void paintIpe(Brush b, int x, int y) => _ipe(b, x, y);
+void paintTree(Brush b, int x, int y) => _tree(b, x, y);
+void paintAraucaria(Brush b, int x, int y) => _araucaria(b, x, y);
+void paintLamp(Brush b, int x, int y) => _lamp(b, x, y);
+void paintBench(Brush b, int x, int y) => _bench(b, x, y);
 
-/// A cena parada, refeita ao trocar o tema.
-void paintScene(Brush b) {
-  for (var l = 0; l < rows; l++) {
-    for (var c = 0; c < columns; c++) {
-      final x = c * _t, y = l * _t;
-      switch (tileAt(c, l)) {
-        case '#':
-          _street(b, c, l);
-        case '=':
-          _bridge(b, c, l);
-        case 'W':
-          _water(b, c, l);
-        case 'D':
-          _pier(b, c, l);
-        case 'b':
-          _boat(b, c, l);
-        case 'f':
-          _lighthouse(b, c, l);
-        case 'P' || 'o':
-          _sidewalk(b, x, y);
-        default:
-          _grass(b, x, y, c, l);
-      }
+void _clipped(Brush b, num x, num y, num w, num h, void Function() draw) {
+  b.canvas.save();
+  b.canvas.clipRect(
+    Rect.fromLTWH(x + 0.0, y + 0.0, w + 0.0, h + 0.0),
+    doAntiAlias: false,
+  );
+  draw();
+  b.canvas.restore();
+}
+
+/// Cobre a área com blocos de 64, na grade, cortando o que sobra.
+void _tiles(
+  Brush b,
+  num x,
+  num y,
+  num w,
+  num h,
+  void Function(int x, int y, int c, int l) tile,
+) => _clipped(b, x, y, w, h, () {
+  for (var l = y ~/ _t; l * _t < y + h; l++) {
+    for (var c = x ~/ _t; c * _t < x + w; c++) {
+      tile(c * _t, l * _t, c, l);
     }
+  }
+});
+
+void _dataFloor(Brush b, int x, int y, int c, int l) {
+  b.rect(x, y, _t, _t, 0xff7f93a8);
+  for (var i = 0; i < _t; i += 16) {
+    b.rect(x + i, y, 1, _t, 0xff6c7f96);
+    b.rect(x, y + i, _t, 1, 0xff6c7f96);
+  }
+  for (var i = 0; i < 5; i++) {
+    final u = x + (noise(x, y, i) * 4).floor() * 16 + 6;
+    final v = y + (noise(y, x, i) * 4).floor() * 16 + 6;
+    b.rect(u, v, 4, 4, i.isOdd ? 0xff4fd6e8 : 0xffa9bdd0);
+  }
+}
+
+void _planks(Brush b, int x, int y, int c, int l) {
+  b.rect(x, y, _t, _t, 0xffd8c394);
+  for (var j = 0; j < _t; j += 8) {
+    b.rect(x, y + j + 7, _t, 1, 0xffc0a872);
+    b.rect(x + (j * 3) % 40, y + j + 3, 7, 1, 0xffead9ac);
+  }
+}
+
+void _ground(Brush b, Block block) {
+  final r = block.area;
+  final x = r.left.toInt(), y = r.top.toInt();
+  final w = r.width.toInt(), h = r.height.toInt();
+  switch (block.district) {
+    case District.center:
+      _tiles(b, x, y, w, h, (a, d, c, l) => _sidewalk(b, a, d));
+    case District.data:
+      _tiles(b, x, y, w, h, (a, d, c, l) => _dataFloor(b, a, d, c, l));
+    case District.docks:
+      _tiles(b, x, y, w, h, (a, d, c, l) => _planks(b, a, d, c, l));
+    case District.hill || District.village || District.games:
+      _tiles(b, x, y, w, h, (a, d, c, l) => _grass(b, a, d, c, l));
+      if (block.district != District.games) break;
+      _tiles(b, x, y, w, h, (a, d, c, l) {
+        for (var j = 0; j < _t; j += 16) {
+          for (var i = 0; i < _t; i += 16) {
+            if ((i + j) % 32 == 0 && noise(a + i, d + j, 3) < .3) {
+              b.rect(
+                a + i + 5,
+                d + j + 5,
+                6,
+                6,
+                const [0xffff6fae, 0xffffd23f, 0xff7cc0ea][(i + j) % 3],
+              );
+            }
+          }
+        }
+      });
+  }
+}
+
+/// Rua deitada de 32, com meio-fio.
+void _street(Brush b, CityPlan plan, int y) {
+  final w = plan.width;
+  _tiles(b, 0, y, w, 32, (a, d, c, l) => _cobbles(b, a, d, c, l));
+  b.rect(0, y, w, 4, 0xffddd2bb);
+  b.rect(0, y + 4, w, 1, 0xff6f6468);
+  b.rect(0, y + 28, w, 4, 0xffddd2bb);
+  b.rect(0, y + 27, w, 1, 0xff6f6468);
+  for (var i = 0; i < w; i += 20) {
+    b.rect(i, y, 1, 4, 0xffb2a285);
+    b.rect(i, y + 28, 1, 4, 0xffb2a285);
+  }
+}
+
+/// Via em pé, com faixa de pedestre em cada cruzamento.
+void _lane(Brush b, CityPlan plan, int cx) {
+  final top = plan.streets.first, bottom = plan.streets.last + 32;
+  final m = plan.narrow ? 15 : 20;
+  _tiles(
+    b,
+    cx - m,
+    top,
+    m * 2,
+    bottom - top,
+    (a, d, c, l) => _cobbles(b, a, d, c, l),
+  );
+  for (final s in const [-1, 1]) {
+    b.rect(s < 0 ? cx - m : cx + m - 4, top, 4, bottom - top, 0xffddd2bb);
+    b.rect(s < 0 ? cx - m + 4 : cx + m - 5, top, 1, bottom - top, 0xff6f6468);
+  }
+  for (final y in plan.streets) {
+    _tiles(
+      b,
+      cx - m,
+      y + 4,
+      m * 2,
+      24,
+      (a, d, c, l) => _cobbles(b, a, d, c, l),
+    );
+    for (var i = cx - m + 3; i < cx + m - 4; i += 8) {
+      if (y > top) b.rect(i, y - 9, 5, 8, 0xfff3eee0);
+      if (y < bottom - 32) b.rect(i, y + 33, 5, 8, 0xfff3eee0);
+    }
+  }
+}
+
+void _water(Brush b, CityPlan plan) {
+  final y = plan.water, w = plan.width, h = plan.height - y;
+  b.rect(0, y, w, h, 0xff3f86c9);
+  b.rect(0, y, w, 6, 0xff9a93a8);
+  b.rect(0, y + 6, w, 3, 0xff245784);
+  for (var i = 0; i < w; i += 11) {
+    b.rect(i, y, 1, 6, 0xff6b6480);
+  }
+  for (var i = 0; i < w / 6; i++) {
+    final a = (noise(i, 7, 1) * w).floor();
+    final d = y + 12 + (noise(i, 3, 2) * (h - 18)).floor();
+    b.rect(a, d, 10 + i % 3 * 3, 1, 0xff326fae);
+    b.rect(a + 3, d + 2, 6, 1, 0xff5ba0dc);
+  }
+}
+
+void _pier(Brush b, int x, int y, int w, int h) {
+  b.rect(x - 1, y, w + 2, h + 1, outline);
+  b.rect(x, y, w, h, 0xffb9824f);
+  for (var j = 4; j < h; j += 7) {
+    b.rect(x, y + j, w, 1, 0xff7c5233);
+    b.rect(x + 8, y + j + 2, 6, 1, 0xffcf9a63);
+  }
+  for (final a in [x + 2, x + w - 8]) {
+    b.disc(a + 3, y + h - 4, 4, 0xff8a5c3a);
+    b.rect(a + 1, y + h - 7, 4, 2, 0xffd8b07a);
+    b.rect(a, y + h, 6, 6, 0xff4d3322);
+  }
+}
+
+void _boat(Brush b, int x, int y) {
+  b.rect(x + 4, y + 30, 46, 3, 0xff245784);
+  for (var j = 0; j < 9; j++) {
+    b.rect(
+      x + 4 + j,
+      y + 21 + j,
+      44 - j * 2,
+      1,
+      j < 3 ? 0xffe2592b : 0xffa9391f,
+    );
+  }
+  b.rect(x + 3, y + 19, 46, 2, 0xfff4efd8);
+  b.rect(x + 25, y - 6, 2, 26, 0xff5a3b27);
+  for (var j = 0; j < 20; j++) {
+    b.rect(
+      x + 28,
+      y - 4 + j,
+      round(j * .8) + 1,
+      1,
+      j % 7 < 4 ? 0xfff4efd8 : 0xffd9d2bd,
+    );
+  }
+  b.rect(x + 18, y - 6, 7, 4, 0xffff6fae);
+}
+
+void _lighthouse(Brush b, int x, int y) {
+  for (final (a, d, r) in const [(22, 46, 11), (40, 48, 11), (50, 44, 7)]) {
+    b.ball(x + a, y + d, r, 0xff85809a);
+  }
+  for (var j = 0; j < 34; j++) {
+    final w = 16 + j ~/ 6;
+    b.rect(x + 32 - (w >> 1) - 1, y + 10 + j, w + 2, 1, outline);
+    b.rect(
+      x + 32 - (w >> 1),
+      y + 10 + j,
+      w,
+      1,
+      (j ~/ 9).isOdd ? 0xffe2592b : 0xfff4efd8,
+    );
+  }
+  b.box(x + 23, y + 9, 18, 2, 0xff3c3660);
+  b.box(x + 26, y + 3, 12, 5, 0xff8fd0ee);
+  if (b.night) b.lit(x + 27, y + 4, 10, 3, 0xffffe27a);
+  b.roof(x + 29, y, 6, 3, 4, 0xffe2592b, 0xffa9391f);
+}
+
+void _props(Brush b, CityPlan plan) {
+  if (plan.narrow) {
+    final y = plan.water;
+    _pier(b, 30, y, 96, 20);
+    _boat(b, 150, y + 2);
+    _lighthouse(b, 290, y - 12);
+    return;
   }
   _hill(b);
-  for (var l = 0; l < rows; l++) {
-    for (var c = 0; c < columns; c++) {
-      final x = c * _t, y = l * _t;
-      final id = buildings[(c: c, l: l)];
-      if (id == null) {
-        _props[tileAt(c, l)]?.call(b, x, y);
-      } else {
-        b.shadow(x + 6, y + 60, 52, 4);
-        b.canvas.save();
-        b.canvas.translate(x.toDouble(), y.toDouble());
-        buildingArt[id]!(b);
-        b.canvas.restore();
-      }
-    }
+  _araucaria(b, 4, 176);
+  _rock(b, 62, 190);
+  _araucaria(b, 126, 182);
+  _bench(b, 190, 192);
+  _tree(b, 4, 70);
+  _bandstand(b, 704, 186);
+  _garden(b, 786, 190);
+  _ipe(b, 872, 180);
+  _tree(b, 890, 62);
+  _fountain(b, 448, 196);
+  _lamp(b, 306, 62);
+  _lamp(b, 590, 62);
+  _bench(b, 8, 510);
+  _flowerBed(b, 186, 508);
+  _ipe(b, 326, 342);
+  _bench(b, 398, 368);
+  _kiosk(b, 450, 348);
+  _bench(b, 514, 368);
+  _ipe(b, 586, 342);
+  _lamp(b, 312, 500);
+  _swing(b, 696, 366);
+  _hopscotch(b, 884, 364);
+  _bikes(b, 696, 504);
+  _roundGarden(b, 884, 500);
+  _pier(b, 20, 604, 88, 26);
+  _pier(b, 150, 604, 70, 22);
+  _boat(b, 236, 606);
+  _pier(b, 346, 604, 270, 20);
+  _boat(b, 700, 608);
+  _pier(b, 790, 604, 80, 24);
+  _lighthouse(b, 890, 592);
+}
+
+/// A cena parada, refeita ao trocar o tema ou a planta.
+void paintScene(Brush b, CityPlan plan) {
+  _tiles(
+    b,
+    0,
+    0,
+    plan.width,
+    plan.height,
+    (x, y, c, l) => _grass(b, x, y, c, l),
+  );
+  for (final block in plan.blocks) {
+    _ground(b, block);
   }
-  // Ipês e bancos da praça.
-  _ipe(b, 2 * _t, 3 * _t);
-  _ipe(b, 4 * _t, 3 * _t);
-  _bench(b, 2 * _t, 4 * _t);
-  _bench(b, 4 * _t, 4 * _t);
+  _water(b, plan);
+  // O morro fica atrás dos prédios e as ruas passam por cima.
+  _props(b, plan);
+  for (final y in plan.streets) {
+    _street(b, plan, y);
+  }
+  for (final x in plan.lanes) {
+    _lane(b, plan, x);
+  }
+  for (final MapEntry(key: id, value: spot) in plan.spots.entries) {
+    final r = spot.building;
+    b.shadow(r.left + 6, r.top + 60, 52, 4);
+    b.canvas.save();
+    b.canvas.translate(r.left, r.top);
+    buildingArt[id]!(b);
+    b.canvas.restore();
+  }
   if (!b.night) return;
-  // Luz dos postes, em degraus.
+  // Luz na porta de cada prédio, em degraus.
   b.blend = BlendMode.plus;
-  for (var l = 0; l < rows; l++) {
-    for (var c = 0; c < columns; c++) {
-      if (tileAt(c, l) != 'L') continue;
-      for (final r in const [26, 17, 11]) {
-        b.disc(c * _t + 32, l * _t + 18, r, 0x4c46340c, b.lit);
-      }
-    }
-  }
-  for (final place in places.values) {
-    final base = (place.l + 1) * _t + 4;
+  for (final spot in plan.spots.values) {
+    final base = spot.top + 70;
     for (final r in const [26, 17]) {
-      b.disc(place.c * _t + 32, base, r, 0x383c280a, (x, y, w, h, color) {
-        b.lit(x, base + round((y - base) * .45), w, 1, color);
+      b.disc(spot.center, base, r, 0x333c280a, (x, y, w, h, color) {
+        b.lit(x, base + round((y - base) * .4), w, 1, color);
       });
     }
   }
@@ -749,27 +694,24 @@ void paintScene(Brush b) {
 }
 
 /// Movimento de fundo: água, fumaça, lâmpadas, ponteiros e antenas.
-void paintAlive(Brush b, double t) {
-  for (var l = 0; l < rows; l++) {
-    for (var c = 0; c < columns; c++) {
-      if (!'Wbf'.contains(tileAt(c, l))) continue;
-      for (var i = 0; i < 3; i++) {
-        final f = (t * .4 + noise(c, l, i)) % 1;
-        if (f >= .45) continue;
-        b.lit(
-          c * _t + 10 + (noise(l, c, i) * 40).floor() + round(f * 8),
-          l * _t + 12 + (noise(c, l, i + 3) * 42).floor(),
-          round(8 - f * 10) + 2,
-          1,
-          b.night ? 0x80a0beff : 0xb3ffffff,
-        );
-      }
-    }
+void paintAlive(Brush b, CityPlan plan, double t) {
+  for (var i = 0; i < plan.width / 12; i++) {
+    final f = (t * .4 + noise(i, 2, 4)) % 1;
+    if (f >= .45) continue;
+    b.lit(
+      (noise(i, 9, 1) * plan.width).floor() + round(f * 8),
+      plan.water +
+          12 +
+          (noise(i, 4, 7) * (plan.height - plan.water - 16)).floor(),
+      round(8 - f * 10) + 2,
+      1,
+      b.night ? 0x80a0beff : 0xb3ffffff,
+    );
   }
   void at(String id, void Function() draw) {
-    final p = places[id]!;
+    final r = plan.spots[id]!.building;
     b.canvas.save();
-    b.canvas.translate(p.c * _t + 0.0, p.l * _t + 0.0);
+    b.canvas.translate(r.left, r.top);
     draw();
     b.canvas.restore();
   }
@@ -863,25 +805,13 @@ void paintAlive(Brush b, double t) {
       b.lit,
     );
   });
-  if (b.night) {
-    // Facho do farol.
-    final a = math.sin(t * 1.4);
-    const x = 15 * _t + 32.0, y = 9 * _t + 5.0;
-    b.canvas.drawPath(
-      Path()
-        ..moveTo(x, y)
-        ..lineTo(x + a * 96, y - 14)
-        ..lineTo(x + a * 96, y + 16)
-        ..close(),
-      Paint()..color = const Color(0x1afff6cc),
-    );
-  }
+  if (plan.narrow) return;
   // Água do chafariz.
   final f = (t * 1.5) % 1;
   for (final s in const [-1, 1]) {
     b.lit(
-      3 * _t + 32 + s * round(f * 12),
-      4 * _t + 8 + round(f * f * 22),
+      480 + s * round(f * 12),
+      204 + round(f * f * 22),
       2,
       4,
       0xffbfe4ff,

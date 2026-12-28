@@ -8,30 +8,42 @@ class AppPalette {
   const AppPalette({
     required this.background,
     required this.surface,
+    required this.surfaceAlt,
     required this.border,
+    required this.frameEdge,
+    required this.frameRing,
     required this.textPrimary,
     required this.textSecondary,
     required this.accent,
     required this.onAccent,
   });
-  final Color background, surface, border;
+  final Color background, surface, surfaceAlt, border;
+
+  /// Moldura de janela de jogo: contorno e anel.
+  final Color frameEdge, frameRing;
   final Color textPrimary, textSecondary, accent, onAccent;
   static const darkPalette = AppPalette(
     background: Color(0xff161a33),
     surface: Color(0xff1e2344),
+    surfaceAlt: Color(0xff272e59),
     border: Color(0xff323a6b),
+    frameEdge: Color(0xff090b1a),
+    frameRing: Color(0xff4b569f),
     textPrimary: Color(0xfff2f4ff),
     textSecondary: Color(0xffb7bee6),
     accent: Color(0xffffb03a),
     onAccent: ink,
   );
   static const lightPalette = AppPalette(
-    background: Color(0xfff2f8fd),
+    background: Color(0xffe8f2fa),
     surface: Colors.white,
+    surfaceAlt: Color(0xffeef5fc),
     border: Color(0xffcfdfec),
+    frameEdge: ink,
+    frameRing: Color(0xff9dbbd8),
     textPrimary: ink,
-    textSecondary: Color(0xff55546f),
-    accent: Color(0xffb8380c),
+    textSecondary: Color(0xff50506b),
+    accent: Color(0xffa8320a),
     onAccent: Colors.white,
   );
   static AppPalette of(BuildContext context) =>
@@ -59,6 +71,12 @@ ThemeData gameTheme(Brightness brightness) {
       bodySmall: body(14, p.textSecondary),
     ),
     iconTheme: IconThemeData(color: p.textPrimary),
+    popupMenuTheme: PopupMenuThemeData(
+      color: p.surface,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: p.border, width: 2),
+      ),
+    ),
     dialogTheme: DialogThemeData(
       backgroundColor: p.surface,
       shape: RoundedRectangleBorder(
@@ -66,8 +84,8 @@ ThemeData gameTheme(Brightness brightness) {
       ),
     ),
     snackBarTheme: SnackBarThemeData(
-      backgroundColor: p.accent,
-      contentTextStyle: body(16, p.onAccent),
+      backgroundColor: selectedGold,
+      contentTextStyle: pixel(15, ink),
     ),
     splashFactory: NoSplash.splashFactory,
     hoverColor: p.accent.withValues(alpha: .12),
@@ -97,4 +115,4 @@ TextStyle body(double size, [Color? color]) =>
 
 /// Legendas curtas, com cara de terminal.
 TextStyle mono(double size, [Color? color]) =>
-    TextStyle(fontFamily: 'VT323', fontSize: size, height: 1.3, color: color);
+    TextStyle(fontFamily: 'VT323', fontSize: size, height: 1.15, color: color);

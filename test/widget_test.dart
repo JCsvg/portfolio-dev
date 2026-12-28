@@ -1,26 +1,30 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:portfolio_jc/app.dart';
 import 'package:portfolio_jc/city/city_map.dart';
 import 'package:portfolio_jc/data/portfolio_data.dart';
-import 'package:portfolio_jc/models/portfolio_models.dart';
+import 'package:portfolio_jc/pages/portfolio_page.dart';
+import 'package:portfolio_jc/platform/storage_fallback.dart';
 import 'package:portfolio_jc/sections/projects_section.dart';
 import 'package:portfolio_jc/theme/app_theme.dart';
 import 'package:portfolio_jc/widgets/city_view.dart';
-import 'package:portfolio_jc/widgets/project_gallery.dart';
+import 'package:portfolio_jc/widgets/hero_sprite.dart';
 
-void screen(WidgetTester tester, double width) {
-  tester.view.physicalSize = Size(width, 900);
+void screen(WidgetTester tester, double width, [double height = 900]) {
+  tester.view.physicalSize = Size(width, height);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
 /// Abre o site com movimento reduzido: o personagem salta até o destino.
-Future<void> load(WidgetTester tester, double width) async {
-  screen(tester, width);
+Future<void> load(
+  WidgetTester tester,
+  double width, [
+  double height = 900,
+]) async {
+  screen(tester, width, height);
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -35,14 +39,41 @@ Future<void> tap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
-ProjectItem shown(WidgetTester tester) =>
-    tester.widget<ProjectDetails>(find.byType(ProjectDetails)).project;
+/// Sobe o mapa para o alto da tela, pelo menu.
+Future<void> showMap(WidgetTester tester) async {
+  if (find.byKey(const Key('mobile-menu-button')).evaluate().isEmpty) {
+    await tap(tester, find.widgetWithText(TextButton, 'Mapa'));
+    return;
+  }
+  await tap(tester, find.byKey(const Key('mobile-menu-button')));
+  await tester.tap(find.text('Mapa').last);
+  await tester.pumpAndSettle();
+}
 
-CityViewState city(WidgetTester tester) =>
-    tester.state<CityViewState>(find.byType(CityView));
+/// Abre a lista dos 17 e escolhe um nome (no celular, pela gaveta).
+Future<void> pick(WidgetTester tester, String id) async {
+  final drawer = find.byKey(const Key('drawer-toggle'));
+  if (drawer.evaluate().isNotEmpty) {
+    if (find.byKey(const Key('tab-list')).evaluate().isEmpty) {
+      await tester.tap(drawer);
+      await tester.pumpAndSettle();
+    }
+  }
+  await tester.tap(find.byKey(const Key('tab-list')));
+  await tester.pumpAndSettle();
+  await tap(tester, find.byKey(Key('project-$id')));
+}
 
-Finder details(String text) =>
-    find.descendant(of: find.byType(ProjectDetails), matching: find.text(text));
+CityBoardState board(WidgetTester tester) =>
+    tester.state<CityBoardState>(find.byType(CityBoard));
+
+CityBoard boardWidget(WidgetTester tester) =>
+    tester.widget<CityBoard>(find.byType(CityBoard));
+
+String? shown(WidgetTester tester) => boardWidget(tester).controller.current;
+
+Finder panel(String text) =>
+    find.descendant(of: find.byType(ProjectPanel), matching: find.text(text));
 
 void main() {
   setUpAll(() async {
@@ -56,181 +87,274 @@ void main() {
       )..addFont(rootBundle.load('assets/fonts/$file.ttf'))).load();
     }
   });
+  setUp(memory.clear);
 
-  testWidgets('Toque num prédio faz o personagem andar e mostra o projeto', (
+  testWidgets('Toque num prédio faz o personagem andar e abre o projeto', (
     tester,
   ) async {
-    screen(tester, 1280);
+    screen(tester, 1366, 744);
     await tester.pumpWidget(const PortfolioApp());
     await tester.pump(const Duration(milliseconds: 100));
-    await tester.ensureVisible(find.byType(CityView));
+    await tester.ensureVisible(find.byType(CityBoard));
     await tester.pump(const Duration(milliseconds: 100));
-    expect(shown(tester).id, 'cinetela');
-    final view = city(tester);
-    Offset at(String id) {
-      final p = places[id]!;
-      return tester.getTopLeft(find.byKey(const Key('map-canvas'))) +
-          view.screenOf(Offset(p.c * tileSize + 32, p.l * tileSize + 32));
-    }
-
-    // Campus fica na tela ao lado do CineTela.
-    await tester.tapAt(at('ensalamento'));
+    final city = boardWidget(tester).controller;
+    expect(city.current, isNull);
+    expect(panel('Onde você quer ir?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('building-medieval-fighters')));
     await tester.pump(const Duration(milliseconds: 20));
-    expect(view.walking, isTrue);
-    for (var i = 0; i < 200 && view.walking; i++) {
+    expect(city.walking, isTrue);
+    expect(panel('Andando até a porta'), findsOneWidget);
+    expect(panel('Medieval Fighters'), findsOneWidget);
+    for (var i = 0; i < 200 && city.walking; i++) {
       await tester.pump(const Duration(milliseconds: 20));
     }
     await tester.pump(const Duration(milliseconds: 500));
-    expect(view.walking, isFalse);
-    expect(view.place, 'ensalamento');
-    expect(view.walker.position, footOf(places['ensalamento']!.stop));
-    expect(shown(tester).id, 'ensalamento');
+    expect(city.walking, isFalse);
+    expect(city.place, 'medieval-fighters');
+    expect(
+      city.walker.position,
+      widePlan.spots['medieval-fighters']!.door,
+    );
+    expect(panel('Andando até a porta'), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Setas e WASD andam bloco a bloco pelas ruas', (tester) async {
-    await load(tester, 1280);
-    await tester.ensureVisible(find.byType(CityView));
+  testWidgets('Clicar na rua anda sem trocar o projeto aberto', (tester) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    await tap(tester, find.byKey(const Key('building-cubix')));
+    final city = boardWidget(tester).controller;
+    final origin = tester.getTopLeft(find.byType(CityBoard));
+    await tester.tapAt(origin + const Offset(150, 150));
     await tester.pumpAndSettle();
-    final view = city(tester);
-    final start = view.walker.tile;
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-    await tester.pumpAndSettle();
-    expect(view.walker.tile, (c: start.c - 1, l: start.l));
+    expect(city.walker.position, const Offset(150, 160));
+    expect(city.current, 'cubix');
+    expect(city.place, isNull);
+  });
+
+  testWidgets('Setas pulam de prédio em prédio', (tester) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    await tap(tester, find.byKey(const Key('building-pizzaria')));
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
     await tester.pumpAndSettle();
-    expect(view.place, 'cinetela');
-    // Para cima na porta entra no prédio, sem sair da rua.
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    expect(shown(tester), 'ensalamento');
+    expect(board(tester).focused, 'ensalamento');
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
     await tester.pumpAndSettle();
-    expect(view.walker.tile, start);
-    expect(view.place, 'cinetela');
-    // Com o foco no mapa, WASD também anda.
-    await tester.tapAt(
-      tester.getTopLeft(find.byKey(const Key('map-canvas'))) +
-          view.screenOf(footOf(start) - const Offset(0, 10)),
-    );
-    await tester.pumpAndSettle();
+    expect(shown(tester), 'pizzaria');
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.pumpAndSettle();
-    expect(view.walker.tile, (c: start.c - 1, l: start.l));
+    expect(shown(tester), 'cinetela');
   });
 
-  testWidgets('Direcional no celular e cidade inteira', (tester) async {
-    await load(tester, 390);
-    await tester.ensureVisible(find.byType(CityView));
-    await tester.pumpAndSettle();
-    final view = city(tester);
-    final start = view.walker.tile;
-    await tap(tester, find.byKey(const Key('pad-Andar para a direita')));
-    expect(view.walker.tile, (c: start.c + 1, l: start.l));
-    expect(find.byKey(const Key('mini-map')), findsOneWidget);
-    await tap(tester, find.byKey(const Key('whole-city')));
-    expect(find.byKey(const Key('mini-map')), findsNothing);
-    await tap(tester, find.text('Voltar para perto do personagem'));
-    expect(find.byKey(const Key('mini-map')), findsOneWidget);
-    await tap(tester, find.byKey(const Key('mini-map')));
-    expect(view.place, isNotNull);
+  testWidgets('No 1366x744 a cidade inteira e o painel cabem na tela', (
+    tester,
+  ) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    const window = Rect.fromLTWH(0, 0, 1366, 744);
+    final city = tester.getRect(find.byType(CityBoard));
+    expect(city.size, const Size(960, 648));
+    final side = tester.getRect(find.byKey(const Key('panel-side')));
+    expect(side.width, 374);
+    for (final rect in [city, side]) {
+      expect(window.contains(rect.topLeft), isTrue);
+      expect(rect.right, lessThanOrEqualTo(1366));
+      expect(rect.bottom, lessThanOrEqualTo(744));
+    }
+    final labels = {
+      for (final id in places.keys)
+        id: tester.getRect(find.byKey(Key('label-$id'))),
+    };
+    final signs = {
+      for (final d in District.values)
+        d: tester.getRect(find.byKey(Key('sign-${d.name}'))),
+    };
+    for (final MapEntry(:key, :value) in labels.entries) {
+      expect(city.contains(value.topLeft), isTrue, reason: key);
+      expect(city.contains(value.bottomRight), isTrue, reason: key);
+      for (final other in labels.entries) {
+        if (other.key != key) {
+          expect(value.overlaps(other.value), isFalse, reason: key);
+        }
+      }
+      for (final sign in signs.entries) {
+        expect(value.overlaps(sign.value), isFalse, reason: '$key ${sign.key}');
+      }
+    }
+    for (final MapEntry(:key, :value) in places.entries) {
+      expect(find.text(value.name), findsWidgets, reason: key);
+      expect(find.text(value.what), findsWidgets, reason: key);
+    }
+    for (final d in District.values) {
+      expect(find.text(d.theme), findsWidgets);
+    }
   });
 
-  for (final width in [1280.0, 390.0]) {
+  for (final width in [1366.0, 390.0]) {
     testWidgets('Os 17 lugares a $width px, com descrição e botões', (
       tester,
     ) async {
-      await load(tester, width);
-      expect(find.text('Lugares visitados: 0 de 17'), findsOneWidget);
-      await tap(tester, find.byKey(const Key('project-index')));
+      await load(tester, width, width > 800 ? 744 : 844);
+      await showMap(tester);
       for (final project in PortfolioData.projects) {
-        await tap(tester, find.byKey(Key('project-${project.id}')));
+        await pick(tester, project.id);
         expect(tester.takeException(), isNull, reason: project.id);
-        expect(shown(tester).id, project.id);
-        expect(city(tester).place, project.id);
-        // A legenda da foto pode repetir o título.
-        expect(details(project.title), findsWidgets);
-        expect(details(project.impact), findsOneWidget);
-        for (final point in project.points) {
-          expect(details(point), findsOneWidget, reason: project.id);
+        expect(shown(tester), project.id);
+        expect(boardWidget(tester).controller.place, project.id);
+        if (width < 800) {
+          // A gaveta fica resumida até abrir.
+          expect(panel(project.impact), findsNothing);
+          await tap(tester, find.byKey(const Key('drawer-toggle')));
         }
-        expect(details('Na demo: ${project.demoNote}'), findsOneWidget);
+        // A legenda da foto pode repetir o título.
+        expect(panel(project.title), findsWidgets, reason: project.id);
+        expect(panel(project.impact), findsOneWidget);
+        for (final point in project.points) {
+          expect(panel(point), findsOneWidget, reason: project.id);
+        }
+        expect(panel('Na demo: ${project.demoNote}'), findsOneWidget);
         final demo = project.liveUrl == null ? findsNothing : findsOneWidget;
-        expect(details('Abrir demo'), demo);
-        expect(details('Testar aqui'), demo);
-        expect(details(project.repoLabel), findsOneWidget);
-        expect(details('Copiar link'), findsOneWidget);
+        expect(panel('Abrir demo'), demo);
+        expect(panel('Testar aqui'), demo);
+        expect(panel(project.repoLabel), findsOneWidget);
+        expect(panel('1 de ${project.gallery.length}'), findsOneWidget);
+        if (width < 800) {
+          await tap(tester, find.byKey(const Key('drawer-toggle')));
+        }
       }
-      expect(find.text('Lugares visitados: 17 de 17'), findsOneWidget);
     });
   }
 
-  testWidgets('A descrição cabe junto do mapa em 1280x900', (tester) async {
-    await load(tester, 1280);
-    await tap(tester, find.byKey(const Key('project-index')));
-    final over = <String, double>{};
-    for (final project in PortfolioData.projects) {
-      await tap(tester, find.byKey(Key('project-${project.id}')));
-      // Da borda de cima do mapa até o fim dos botões e das fotos.
-      final height =
-          tester.getRect(find.byType(ProjectDetails)).bottom -
-          tester.getRect(find.byKey(const Key('city-map'))).top;
-      if (height > 892) over[project.id] = height;
-    }
-    expect(over, isEmpty);
+  testWidgets('Saíram pesquisa, filtros, copiar link e o contador', (
+    tester,
+  ) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    await pick(tester, 'cinetela');
+    expect(find.byType(TextField), findsNothing);
+    expect(find.text('Copiar link'), findsNothing);
+    expect(find.textContaining('Lugares visitados'), findsNothing);
+    expect(find.text('Limpar filtros'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.slash);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('Anterior e próximo percorrem a cidade', (tester) async {
-    await load(tester, 1280);
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    await pick(tester, 'cinetela');
     await tap(tester, find.byKey(const Key('next-project')));
-    expect(shown(tester).id, 'pizzaria');
+    expect(shown(tester), 'pizzaria');
+    await pick(tester, 'sistema-solar');
     await tap(tester, find.byKey(const Key('previous-project')));
-    await tap(tester, find.byKey(const Key('previous-project')));
-    expect(shown(tester).id, 'cubix');
+    expect(shown(tester), 'medieval-fighters');
   });
 
   testWidgets('Começa no projeto do endereço', (tester) async {
-    screen(tester, 1280);
+    screen(tester, 1366, 744);
     await tester.pumpWidget(
       MaterialApp(
         theme: gameTheme(Brightness.dark),
-        home: const Scaffold(
-          body: SingleChildScrollView(child: ProjectsSection(initial: 'cubix')),
-        ),
+        home: PortfolioPage(onToggleTheme: () {}, initial: 'cubix'),
       ),
     );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(shown(tester).id, 'cubix');
-    expect(city(tester).place, 'cubix');
-    expect(find.text('Lugares visitados: 1 de 17'), findsOneWidget);
-    expect(projectLink('cubix'), endsWith('/portfolio-dev/?projeto=cubix'));
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 1));
+    expect(shown(tester), 'cubix');
+    expect(boardWidget(tester).controller.place, 'cubix');
+    expect(panel('Cubix'), findsWidgets);
+    expect(tester.getRect(find.byType(CityBoard)).bottom, lessThan(745));
+    expect(find.byKey(const Key('hint')), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('Pesquisa com /, filtros e limpeza', (tester) async {
-    await load(tester, 1280);
-    await tester.sendKeyEvent(LogicalKeyboardKey.slash);
-    await tester.pumpAndSettle();
-    final search = find.byType(TextField);
-    expect(tester.widget<TextField>(search).focusNode!.hasFocus, isTrue);
-    expect(search.hitTestable(), findsOneWidget);
-    int listed() => PortfolioData.projects
-        .where((p) => find.byKey(Key('project-${p.id}')).evaluate().isNotEmpty)
-        .length;
-    expect(listed(), 17);
-    await tester.enterText(search, '  PARIDADE orientacao ');
-    await tester.pumpAndSettle();
-    expect(listed(), 1);
-    await tester.enterText(search, 'opencv');
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(const Key('tool-React')));
-    expect(find.text('Nenhum projeto encontrado.'), findsOneWidget);
-    await tap(tester, find.text('Limpar filtros'));
-    expect(listed(), 17);
-    await tap(tester, find.byKey(const Key('category-mobile')));
-    expect(
-      listed(),
-      PortfolioData.projects
-          .where((p) => p.category == ProjectCategory.mobile)
-          .length,
+  testWidgets('No celular o endereço já mostra o prédio e a gaveta', (
+    tester,
+  ) async {
+    screen(tester, 390, 844);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: gameTheme(Brightness.dark),
+        home: PortfolioPage(onToggleTheme: () {}, initial: 'cubix'),
+      ),
     );
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(seconds: 1));
+    final city = tester.getRect(find.byType(CityBoard));
+    final feet =
+        city.top +
+        narrowPlan.spots['cubix']!.door.dy * city.width / narrowPlan.width;
+    expect(feet, inInclusiveRange(200, 600));
+    expect(find.byKey(const Key('drawer-toggle')), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('A instrução aparece só na primeira visita', (tester) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    expect(
+      find.textContaining('a descrição abre ao lado.'),
+      findsOneWidget,
+    );
+    await tap(tester, find.byKey(const Key('hint-ok')));
+    expect(find.byKey(const Key('hint')), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(const PortfolioApp());
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hint')), findsNothing);
+  });
+
+  testWidgets('Celular: gaveta só com o mapa na tela, e botões dos bairros', (
+    tester,
+  ) async {
+    await load(tester, 390, 844);
+    expect(find.byKey(const Key('drawer-toggle')), findsNothing);
+    await showMap(tester);
+    expect(find.text('Ver os 17 projetos ▲'), findsOneWidget);
+    expect(
+      find.textContaining('a descrição abre aqui embaixo'),
+      findsOneWidget,
+    );
+    await tap(tester, find.byKey(const Key('chip-games')));
+    expect(
+      tester.getRect(find.byKey(const Key('sign-games'))).top,
+      inInclusiveRange(0, 160),
+    );
+    // Com os botões de cima fora da tela, a cópia fica presa no alto.
+    await tap(tester, find.byKey(const Key('pinned-center')));
+    expect(
+      tester.getRect(find.byKey(const Key('sign-center'))).top,
+      inInclusiveRange(0, 160),
+    );
+    await tester.tap(find.byKey(const Key('building-gerenciador-de-tarefas')));
+    await tester.pumpAndSettle();
+    expect(find.text('Ver mais ▲'), findsOneWidget);
+    expect(panel('Abrir demo'), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('drawer-toggle')));
+    expect(find.text('Fechar ▼'), findsOneWidget);
+    expect(find.byKey(const Key('tab-list')), findsOneWidget);
+  });
+
+  testWidgets('Capturas trocam pelas setas e ampliam', (tester) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    await pick(tester, 'cinetela');
+    expect(panel('Filmes em cartaz'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('next-photo')));
+    expect(panel('2 de 4'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('previous-photo')));
+    await tap(tester, find.byKey(const Key('previous-photo')));
+    expect(panel('4 de 4'), findsOneWidget);
+    await tap(tester, find.byKey(const Key('project-photo')));
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    await tester.tap(find.byTooltip('Fechar imagem'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsNothing);
   });
 
   testWidgets('Textos que dependem de autoria', (tester) async {
@@ -258,35 +382,98 @@ void main() {
       expect(byId[highlight.id]!.liveUrl, isNotNull);
       await rootBundle.load(highlight.image);
     }
+    expect(
+      [for (final p in places.values) p.what],
+      [
+        'Órbitas em 3D',
+        'Leitor de placas',
+        'Ingressos',
+        'Pizzaria',
+        'Ensalamento',
+        'Tarefas',
+        'Estoque',
+        'Ônibus',
+        'Voluntariado',
+        'Pesquisa de devs',
+        'Dados do clima',
+        'Jogo de filmes',
+        'Quadro branco',
+        'Apps de Linux',
+        'Chat em rede',
+        'Cubo mágico',
+        'Luta 2D',
+      ],
+    );
+    expect(
+      [for (final d in District.values) d.theme],
+      [
+        'Sistemas web',
+        'Imagem e 3D',
+        'Apps de celular',
+        'Banco de dados',
+        'Redes e sistemas',
+        'Jogos',
+      ],
+    );
   });
 
-  testWidgets('Diário com o texto de sempre, fechado até escolher', (
+  testWidgets('Diário: em andamento, concluídas e o registro escolhido', (
     tester,
   ) async {
-    await load(tester, 1280);
+    await load(tester, 1366, 744);
+    expect(find.text('Em andamento'), findsNWidgets(2));
+    expect(find.text('Concluídas'), findsOneWidget);
     expect(find.text('Estágio no Dep de CC - UEL'), findsOneWidget);
+    // A missão atual já vem aberta.
+    for (final point in PortfolioData.educationItems[0].highlights) {
+      expect(find.text(point), findsOneWidget);
+    }
     expect(find.textContaining('SMR'), findsNothing);
-    await tap(tester, find.text('Estágio na Eldorado'));
+    await tap(tester, find.byKey(const Key('mission-5')));
     for (final point in PortfolioData.experiences[1].bullets) {
       expect(find.text(point), findsOneWidget);
     }
-    expect(find.text('Concluída'), findsNWidgets(4));
-    expect(find.text('Em andamento'), findsNWidgets(2));
-    await tap(tester, find.text('Estágio na Eldorado'));
-    expect(find.textContaining('SMR'), findsNothing);
+    expect(find.text('Concluída'), findsOneWidget);
   });
 
-  testWidgets('Ficha e disponibilidade', (tester) async {
-    await load(tester, 1280);
+  testWidgets('Diário no celular abre o registro embaixo da missão', (
+    tester,
+  ) async {
+    await load(tester, 390, 844);
+    await tap(tester, find.byKey(const Key('mission-2')));
+    final entry = tester.getRect(find.byKey(const Key('quest-entry')));
+    expect(
+      entry.top,
+      greaterThan(tester.getRect(find.byKey(const Key('mission-2'))).bottom),
+    );
+    expect(
+      entry.bottom,
+      lessThan(tester.getRect(find.byKey(const Key('mission-3'))).top),
+    );
+  });
+
+  testWidgets('Ficha, personagem que vira e disponibilidade', (tester) async {
+    await load(tester, 1366, 744);
     for (final category in PortfolioData.skillCategories) {
       expect(find.text(category.title), findsOneWidget);
+      for (final skill in category.skills) {
+        expect(find.text(skill), findsWidgets);
+      }
     }
-    expect(find.textContaining('MySQL (Udemy)'), findsOneWidget);
+    for (final name in ['Flutter', 'Docker', 'MySQL']) {
+      expect(find.text('$name (Udemy)'), findsOneWidget);
+    }
     expect(find.text(PortfolioData.profile.availabilityLabel), findsOneWidget);
+    HeroSprite hero() =>
+        tester.widget<HeroSprite>(find.byKey(const Key('card-hero')));
+    await tap(tester, find.byKey(const Key('view-back')));
+    expect(hero().facing, Facing.back);
+    await tap(tester, find.byKey(const Key('view-side')));
+    expect(hero().facing, Facing.side);
   });
 
   testWidgets('Abre no modo escuro e troca para o claro', (tester) async {
-    await load(tester, 1280);
+    await load(tester, 1366, 744);
     expect(find.text('Modo dia'), findsOneWidget);
     await tap(tester, find.byKey(const Key('theme-toggle-button')));
     expect(find.text('Modo noite'), findsOneWidget);
@@ -329,13 +516,15 @@ void main() {
     expect(PortfolioData.contacts[3].url, PortfolioData.resumeFile);
   });
 
-  for (final width in [320, 360, 390, 760, 859, 860, 1024, 1440]) {
+  for (final width in [320, 360, 390, 700, 859, 860, 1024, 1180, 1280, 1920]) {
     testWidgets('Sem estouro a $width px', (tester) async {
-      await load(tester, width.toDouble());
+      await load(tester, width.toDouble(), width > 1500 ? 1080 : 800);
       expect(tester.takeException(), isNull);
-      await tap(tester, find.byKey(const Key('project-index')));
-      await tap(tester, find.byKey(const Key('project-mao-amiga')));
-      await tap(tester, find.byKey(const Key('project-omarchy')));
+      await showMap(tester);
+      await pick(tester, 'mao-amiga');
+      await pick(tester, 'omarchy');
+      expect(tester.takeException(), isNull);
+      await tap(tester, find.byKey(const Key('copy-LinkedIn')));
       expect(tester.takeException(), isNull);
       if (width >= 860) return;
       await tap(tester, find.byKey(const Key('mobile-menu-button')));
@@ -344,52 +533,4 @@ void main() {
       expect(find.text('Ficha do personagem').hitTestable(), findsOneWidget);
     });
   }
-
-  testWidgets('Galeria avança, pausa no hover e amplia a foto', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: 400,
-              child: ProjectGallery(
-                photos: [
-                  (
-                    asset: 'assets/projects/cinetela-demo-inicio.webp',
-                    caption: 'Cartaz',
-                  ),
-                  (
-                    asset: 'assets/projects/cinetela-assentos.webp',
-                    caption: 'Assentos',
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    expect(find.text('Assentos'), findsOneWidget);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: tester.getCenter(find.byType(PageView)));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 6));
-    await tester.pumpAndSettle();
-    expect(find.text('Assentos'), findsOneWidget);
-    await tester.tapAt(tester.getCenter(find.byType(PageView)));
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Fechar imagem'), findsOneWidget);
-    expect(find.byType(InteractiveViewer), findsOneWidget);
-    await tester.tap(find.byTooltip('Fechar imagem'));
-    await tester.pumpAndSettle();
-    await mouse.moveTo(Offset.zero);
-    await tester.pump();
-    await tester.tap(find.byTooltip('Imagem 1 de 2'));
-    await tester.pumpAndSettle();
-    expect(find.text('Cartaz'), findsOneWidget);
-    await mouse.removePointer();
-    await tester.pumpWidget(const SizedBox());
-  });
 }

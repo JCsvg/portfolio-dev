@@ -4,112 +4,104 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
-import 'package:flutter/services.dart';
 
 import '../city/actions.dart';
 import '../city/brush.dart';
+import '../city/city_controller.dart';
 import '../city/city_map.dart';
 import '../city/hero.dart';
 import '../city/scenery.dart';
+import '../data/portfolio_data.dart';
 import '../theme/app_theme.dart';
 import 'game_ui.dart';
 
-/// Teclas que andam pelo mapa, em blocos (coluna, linha).
-final arrowKeys = {
-  LogicalKeyboardKey.arrowUp: (0, -1),
-  LogicalKeyboardKey.arrowDown: (0, 1),
-  LogicalKeyboardKey.arrowLeft: (-1, 0),
-  LogicalKeyboardKey.arrowRight: (1, 0),
-};
-final _letterKeys = {
-  LogicalKeyboardKey.keyW: (0, -1),
-  LogicalKeyboardKey.keyS: (0, 1),
-  LogicalKeyboardKey.keyA: (-1, 0),
-  LogicalKeyboardKey.keyD: (1, 0),
-};
+const _labelBack = Color(0xed111228);
+const _labelSoft = Color(0xffc3c8ee);
 
-/// Porto Ipê. Toque num prédio e o personagem vai pela rua até a porta.
-class CityView extends StatefulWidget {
-  const CityView({
+/// Porto Ipê inteira: a cena desenhada, o personagem e, por cima, a placa de
+/// cada bairro e o nome de cada prédio.
+class CityBoard extends StatefulWidget {
+  const CityBoard({
     super.key,
-    required this.start,
+    required this.controller,
+    required this.scale,
     required this.onPick,
-    required this.onArrive,
+    this.hint,
   });
+  final CityController controller;
 
-  /// Lugar onde o personagem começa.
-  final String start;
+  /// Pontos lógicos por ponto da planta.
+  final double scale;
 
   /// O visitante escolheu um prédio no mapa.
   final ValueChanged<String> onPick;
 
-  /// O personagem chegou a um lugar.
-  final ValueChanged<String> onArrive;
+  /// Instrução da primeira visita, presa embaixo do mapa (computador).
+  final Widget? hint;
 
   @override
-  State<CityView> createState() => CityViewState();
+  State<CityBoard> createState() => CityBoardState();
 }
 
-class CityViewState extends State<CityView>
+class CityBoardState extends State<CityBoard>
     with SingleTickerProviderStateMixin {
-  late final walker = Walker(places[widget.start]!.stop);
-  late String? _place = widget.start;
-  String? _destination, _hover;
-  bool _wholeCity = false, _names = false;
-  bool _reduceMotion = false;
-
-  /// Relógio da cidade, em segundos.
-  double _now = 0, _arrived = 0;
-  Duration _last = Duration.zero;
   late final Ticker _ticker = createTicker(_walk);
-  Timer? _idle, _held;
-  final _frame = ValueNotifier<int>(0);
-  late final _district = ValueNotifier(places[widget.start]!.district.label);
-  final _focus = FocusNode();
+  Duration _last = Duration.zero;
+  Timer? _idle;
   ui.Image? _scene;
-  bool? _sceneNight;
-  _Camera? _camera;
-  final _labels = <String, Rect>{};
+  (bool, CityPlan)? _sceneKey;
+  final _nodes = {for (final id in places.keys) id: FocusNode()};
+  bool _onStreet = false;
 
-  bool get walking => walker.walking;
+  CityController get _city => widget.controller;
 
-  /// Lugar em que o personagem está parado.
-  String? get place => _place;
+  /// Prédio com o foco do teclado.
+  String? get focused {
+    for (final MapEntry(:key, :value) in _nodes.entries) {
+      if (value.hasFocus) return key;
+    }
+    return null;
+  }
 
-  @visibleForTesting
-  Offset screenOf(Offset world) => _camera!.toScreen(world);
+  void focus(String id) => _nodes[id]!.requestFocus();
 
-  @visibleForTesting
-  Map<String, Rect> get labels => _labels;
+  @override
+  void initState() {
+    super.initState();
+    _city.addListener(_schedule);
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context);
     _schedule();
   }
 
   /// Andando, um quadro por sincronismo. Parado, 20 por segundo bastam.
   void _schedule() {
-    final moving = walker.walking && !_reduceMotion;
+    final still = MediaQuery.disableAnimationsOf(context);
+    final moving = _city.walking && !still;
     if (moving && !_ticker.isActive) {
       _last = Duration.zero;
       _ticker.start();
     } else if (!moving && _ticker.isActive) {
       _ticker.stop();
     }
-    if (moving || _reduceMotion) {
+    if (moving || still) {
       _idle?.cancel();
       _idle = null;
     } else {
       _idle ??= Timer.periodic(const Duration(milliseconds: 50), (_) {
-        _now += .05;
-        if (_onScreen()) _frame.value++;
+        if (_visible()) {
+          _city.tick(.05);
+        } else {
+          _city.now += .05;
+        }
       });
     }
   }
 
-  bool _onScreen() {
+  bool _visible() {
     final box = context.findRenderObject() as RenderBox?;
     if (box == null || !box.attached || !box.hasSize) return false;
     final top = box.localToGlobal(Offset.zero).dy;
@@ -117,463 +109,400 @@ class CityViewState extends State<CityView>
   }
 
   void _walk(Duration elapsed) {
-    final dt = math.min(.12, (elapsed - _last).inMicroseconds / 1e6);
+    final dt = math.min(.1, (elapsed - _last).inMicroseconds / 1e6);
     _last = elapsed;
-    _now += dt;
-    if (walker.advance(dt)) _arrive();
-    _updateDistrict();
-    _frame.value++;
-  }
-
-  void _updateDistrict() {
-    _district.value =
-        places[_place ?? nearestPlace(walker.tile)]!.district.label;
-  }
-
-  void _arrive() {
-    _destination = null;
-    _place = stops[walker.tile];
-    _arrived = _now;
-    _schedule();
-    _updateDistrict();
-    _frame.value++;
-    final id = _place;
-    if (id == null) return;
-    walker.facing = Facing.back;
-    widget.onArrive(id);
-  }
-
-  /// Vai até a porta do projeto. Se já está lá, repete a ação.
-  void goTo(String id) {
-    if (!walker.walking && _place == id) {
-      _arrived = _now;
-      _frame.value++;
-      widget.onArrive(id);
-      return;
-    }
-    final path = pathBetween(walker.tile, places[id]!.stop);
-    if (path == null) return;
-    _destination = id;
-    _start(path);
-  }
-
-  void _start(List<Tile> path) {
-    if (_reduceMotion) {
-      walker.jump(path.last);
-      _arrive();
-    } else if (walker.follow(path)) {
-      _place = null;
-      _schedule();
-      setState(() {});
-    } else {
-      _arrive();
-    }
-  }
-
-  /// Um passo pedido pelo teclado ou pelo direcional. `false` quando não há
-  /// rua nem porta daquele lado.
-  bool step(int dc, int dl) {
-    if (walker.walking) return true;
-    final next = (c: walker.tile.c + dc, l: walker.tile.l + dl);
-    walker.turn(dc, dl);
-    if (!isStreet(next.c, next.l)) {
-      final id = dl < 0 ? buildings[next] : null;
-      _place = id;
-      if (id != null) {
-        _arrived = _now;
-        widget.onArrive(id);
-      }
-      _frame.value++;
-      return id != null;
-    }
-    _destination = null;
-    _start([next]);
-    return true;
-  }
-
-  void replay() {
-    _arrived = _now;
-    _frame.value++;
-  }
-
-  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is KeyUpEvent) return KeyEventResult.ignored;
-    final keyboard = HardwareKeyboard.instance;
-    if (keyboard.isMetaPressed ||
-        keyboard.isControlPressed ||
-        keyboard.isAltPressed) {
-      return KeyEventResult.ignored;
-    }
-    final direction =
-        arrowKeys[event.logicalKey] ?? _letterKeys[event.logicalKey];
-    if (direction != null) {
-      step(direction.$1, direction.$2);
-      return KeyEventResult.handled;
-    }
-    if (_place != null &&
-        (event.logicalKey == LogicalKeyboardKey.enter ||
-            event.logicalKey == LogicalKeyboardKey.space)) {
-      replay();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
-
-  /// Prédio ou bloco de rua em um ponto do mapa.
-  ({String? id, Tile? street})? _targetAt(Offset point) {
-    for (final e in _labels.entries) {
-      if (e.value.contains(point)) return (id: e.key, street: null);
-    }
-    final camera = _camera;
-    if (camera == null) return null;
-    final tile = tileOf(camera.toWorld(point));
-    final building = buildings[tile];
-    if (building != null) return (id: building, street: null);
-    if (isStreet(tile.c, tile.l)) return (id: stops[tile], street: tile);
-    return null;
-  }
-
-  void _tap(Offset point) {
-    _focus.requestFocus();
-    final target = _targetAt(point);
-    if (target == null) return;
-    if (target.id != null) {
-      widget.onPick(target.id!);
-      return;
-    }
-    final path = pathBetween(walker.tile, target.street!);
-    if (path == null) return;
-    _destination = null;
-    _start(path);
-  }
-
-  void _setHover(String? id) {
-    if (id == _hover) return;
-    setState(() => _hover = id);
-  }
-
-  void _toggleCity() => setState(() => _wholeCity = !_wholeCity);
-
-  void _release() {
-    _held?.cancel();
-    _held = null;
+    _city.tick(dt);
   }
 
   @override
   void dispose() {
-    _release();
+    _city.removeListener(_schedule);
     _idle?.cancel();
     _ticker.dispose();
-    _frame.dispose();
-    _district.dispose();
-    _focus.dispose();
     _scene?.dispose();
+    for (final node in _nodes.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
-  ui.Image _paintScene(bool dark) {
+  ui.Image _paint(CityPlan plan, bool dark) {
     final recorder = ui.PictureRecorder();
-    paintScene(Brush(Canvas(recorder), night: dark));
+    paintScene(Brush(Canvas(recorder), night: dark), plan);
     final picture = recorder.endRecording();
-    final image = picture.toImageSync(mapWidth, mapHeight);
+    final image = picture.toImageSync(plan.width, plan.height);
     picture.dispose();
     return image;
   }
 
+  Offset? _streetAt(Offset local) => _city.plan.streetAt(local / widget.scale);
+
   @override
   Widget build(BuildContext context) {
     final dark = night(context);
-    if (_sceneNight != dark) {
+    final plan = _city.plan;
+    if (_sceneKey != (dark, plan)) {
       _scene?.dispose();
-      _scene = _paintScene(dark);
-      _sceneNight = dark;
+      _scene = _paint(plan, dark);
+      _sceneKey = (dark, plan);
     }
-    final screen = MediaQuery.sizeOf(context);
-    final dpr = MediaQuery.devicePixelRatioOf(context);
-    final compact = screen.width < 860;
-    final touch =
-        screen.width < 760 ||
-        Theme.of(context).platform == TargetPlatform.android ||
-        Theme.of(context).platform == TargetPlatform.iOS;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = _wholeCity
-            ? (compact ? math.max(214.0, width * .59) : 660.0)
-            : compact
-            ? 340.0
-            : (screen.height - 400).clamp(384.0, 512.0);
-        final overlay = !(_wholeCity && compact);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final s = widget.scale;
+    final size = Size(plan.width * s, plan.height * s);
+    return SizedBox.fromSize(
+      size: size,
+      child: ListenableBuilder(
+        listenable: _city,
+        builder: (context, _) => Stack(
+          clipBehavior: Clip.none,
           children: [
-            SizedBox(
-              key: const Key('city-map'),
-              width: width,
-              height: height,
-              child: Stack(
-                clipBehavior: Clip.hardEdge,
-                children: [
-                  Positioned.fill(
-                    child: Focus(
-                      focusNode: _focus,
-                      onKeyEvent: _onKey,
-                      child: Semantics(
-                        label:
-                            'Mapa de Porto Ipê. Com o foco aqui, as setas andam '
-                            'pelas ruas. A lista de todos os projetos está '
-                            'abaixo.',
-                        child: MouseRegion(
-                          cursor: _hover == null
-                              ? MouseCursor.defer
-                              : SystemMouseCursors.click,
-                          onHover: (e) =>
-                              _setHover(_targetAt(e.localPosition)?.id),
-                          onExit: (_) => _setHover(null),
-                          child: GestureDetector(
-                            key: const Key('map-canvas'),
-                            behavior: HitTestBehavior.opaque,
-                            onTapUp: (d) => _tap(d.localPosition),
-                            child: RepaintBoundary(
-                              child: CustomPaint(
-                                size: Size(width, height),
-                                painter: _CityPainter(this, dpr, dark),
-                              ),
-                            ),
-                          ),
+            Positioned.fill(
+              child: ExcludeSemantics(
+                child: MouseRegion(
+                  cursor: _onStreet
+                      ? SystemMouseCursors.click
+                      : MouseCursor.defer,
+                  onHover: (e) {
+                    final over = _streetAt(e.localPosition) != null;
+                    if (over != _onStreet) setState(() => _onStreet = over);
+                  },
+                  child: GestureDetector(
+                    key: const Key('map-canvas'),
+                    behavior: HitTestBehavior.opaque,
+                    onTapUp: (d) {
+                      final point = _streetAt(d.localPosition);
+                      if (point != null) _city.walkTo(point);
+                    },
+                    child: ClipRect(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          size: size,
+                          painter: _CityPainter(_city, _scene!, s, dark),
                         ),
                       ),
                     ),
                   ),
-                  if (overlay)
-                    Positioned(
-                      left: 10,
-                      top: 10,
-                      child: IgnorePointer(
-                        child: ValueListenableBuilder(
-                          valueListenable: _district,
-                          builder: (context, name, _) => _Chip(name),
-                        ),
-                      ),
-                    ),
-                  if (!_wholeCity)
-                    Positioned(
-                      right: compact ? 8 : 10,
-                      top: compact ? 8 : 10,
-                      child: _MiniMap(this, compact: compact),
-                    ),
-                  if (overlay)
-                    Positioned(
-                      left: 10,
-                      bottom: 10,
-                      child: Row(
-                        spacing: 6,
-                        children: [
-                          _Chip(
-                            _wholeCity ? 'Chegar perto' : 'Cidade inteira',
-                            key: const Key('whole-city'),
-                            pressed: _wholeCity,
-                            onTap: _toggleCity,
-                          ),
-                          _Chip(
-                            'Nomes',
-                            key: const Key('map-names'),
-                            pressed: _names,
-                            onTap: () {
-                              setState(() => _names = !_names);
-                              _frame.value++;
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  if (touch && overlay)
-                    Positioned(right: 8, bottom: 8, child: _pad()),
-                ],
+                ),
               ),
             ),
-            if (_wholeCity && compact)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: GameLink('Voltar para perto do personagem', _toggleCity),
+            for (final block in plan.blocks)
+              Positioned(
+                left: block.sign.dx * s,
+                top: block.sign.dy * s,
+                child: FractionalTranslation(
+                  translation: const Offset(-.5, 0),
+                  child: DistrictSign(
+                    block.district,
+                    key: Key('sign-${block.district.name}'),
+                  ),
+                ),
               ),
-            Semantics(
-              liveRegion: true,
-              label: _place == null
-                  ? ''
-                  : 'Cheguei: ${places[_place]!.name}. A descrição está abaixo '
-                        'do mapa.',
-              child: SizedBox(height: 1, width: width),
-            ),
+            for (final id in places.keys) _building(id, s),
+            if (_city.hover != null &&
+                Theme.of(context).platform != TargetPlatform.android &&
+                Theme.of(context).platform != TargetPlatform.iOS &&
+                !plan.narrow)
+              _tip(_city.hover!, s),
+            if (widget.hint != null)
+              Positioned(
+                left: 6,
+                right: 6,
+                bottom: 4,
+                child: Center(child: widget.hint),
+              ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 
-  Widget _pad() {
-    Widget arrow(String label, IconData icon, int dc, int dl) => Positioned(
-      left: (dc + 1) * 36,
-      top: (dl + 1) * 36,
-      width: 36,
-      height: 36,
+  Widget _building(String id, double s) {
+    final spot = _city.plan.spots[id]!;
+    final place = places[id]!;
+    final width = math.min(spot.slot * s, 132 * math.max(1, s)).toDouble();
+    final selected = _city.current == id;
+    final over = _city.hover == id;
+    final back = selected
+        ? selectedGold
+        : over
+        ? Colors.white
+        : _labelBack;
+    final front = selected || over ? ink : Colors.white;
+    final soft = selected
+        ? const Color(0xff3d3420)
+        : over
+        ? const Color(0xff46465e)
+        : _labelSoft;
+    final color = selected
+        ? const Color(0xffb37a00)
+        : Color(place.district.color);
+    final label = Container(
+      key: Key('label-$id'),
+      height: 32,
+      padding: const EdgeInsets.symmetric(horizontal: 7),
+      decoration: BoxDecoration(
+        color: back,
+        border: Border(bottom: BorderSide(color: color, width: 3)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            place.name,
+            maxLines: 1,
+            softWrap: false,
+            style: pixel(
+              13,
+              front,
+            ).copyWith(height: 1.05, letterSpacing: .4),
+          ),
+          Text(
+            place.what,
+            maxLines: 1,
+            softWrap: false,
+            style: mono(15, soft).copyWith(height: .9, letterSpacing: 0),
+          ),
+        ],
+      ),
+    );
+    return Positioned(
+      left: spot.center * s - width / 2,
+      top: spot.top * s - 34,
+      width: width,
+      height: 64 * s + 34,
       child: Semantics(
         button: true,
-        label: label,
-        onTap: () => step(dc, dl),
-        child: Listener(
-          key: Key('pad-$label'),
-          behavior: HitTestBehavior.opaque,
-          onPointerDown: (_) {
-            _release();
-            step(dc, dl);
-            _held = Timer.periodic(
-              const Duration(milliseconds: 90),
-              (_) => step(dc, dl),
-            );
-          },
-          onPointerUp: (_) => _release(),
-          onPointerCancel: (_) => _release(),
-          child: ColoredBox(
-            color: const Color(0xbd12142c),
-            child: Icon(icon, color: Colors.white, size: 26),
+        selected: selected,
+        label: '${place.name}, ${place.what}, ${place.district.label}',
+        excludeSemantics: true,
+        onTap: () => widget.onPick(id),
+        child: InkWell(
+          key: Key('building-$id'),
+          focusNode: _nodes[id],
+          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+          onTap: () => widget.onPick(id),
+          onHover: (v) => _city.setHover(v ? id : null),
+          onFocusChange: (v) => _city.setHover(v ? id : null),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: 32,
+              child: OverflowBox(
+                maxWidth: double.infinity,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    label,
+                    if (_city.visited.contains(id))
+                      Positioned(
+                        right: -4,
+                        top: -4,
+                        child: Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: const Color(0xff6fd08c),
+                            border: Border.all(
+                              color: const Color(0xff0b0a18),
+                              width: 2,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (selected)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 35,
+                        child: _Bounce(_city),
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       ),
     );
-    return SizedBox(
-      width: 108,
-      height: 108,
-      child: Stack(
-        children: [
-          arrow('Andar para cima', Icons.arrow_drop_up, 0, -1),
-          arrow('Andar para a esquerda', Icons.arrow_left, -1, 0),
-          arrow('Andar para a direita', Icons.arrow_right, 1, 0),
-          arrow('Andar para baixo', Icons.arrow_drop_down, 0, 1),
-        ],
+  }
+
+  /// Caixa com a frase do projeto, junto do prédio sob o ponteiro.
+  Widget _tip(String id, double s) {
+    final spot = _city.plan.spots[id]!;
+    final project = PortfolioData.projects.firstWhere((p) => p.id == id);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: CustomSingleChildLayout(
+          delegate: _TipPlace(
+            spot.center * s,
+            spot.top * s - 38,
+            (spot.top + 70) * s,
+          ),
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 260),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: ink, width: 3),
+              boxShadow: const [
+                BoxShadow(color: Color(0x4d000000), offset: Offset(0, 4)),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(project.title, style: pixel(14, ink)),
+                Text(
+                  project.impact,
+                  style: body(13, ink).copyWith(height: 1.4),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Texto ou botão escuro por cima do mapa.
-class _Chip extends StatelessWidget {
-  const _Chip(this.label, {super.key, this.pressed = false, this.onTap});
-  final String label;
-  final bool pressed;
-  final VoidCallback? onTap;
+/// Abaixo do prédio; sem espaço, acima do rótulo.
+class _TipPlace extends SingleChildLayoutDelegate {
+  const _TipPlace(this.center, this.above, this.below);
+  final double center, above, below;
 
   @override
-  Widget build(BuildContext context) {
-    final text = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      child: Text(label, style: pixel(15, pressed ? ink : Colors.white)),
-    );
-    final color = pressed ? selectedGold : const Color(0xd112142c);
-    if (onTap == null) return ColoredBox(color: color, child: text);
-    return Semantics(
-      button: true,
-      toggled: pressed,
-      child: Material(
-        color: color,
-        child: InkWell(onTap: onTap, child: text),
-      ),
-    );
-  }
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size child) => Offset(
+    (center - child.width / 2).clamp(4, math.max(4, size.width - child.width - 4)),
+    below + child.height > size.height ? above - child.height : below,
+  );
+
+  @override
+  bool shouldRelayout(_TipPlace old) =>
+      old.center != center || old.above != above || old.below != below;
 }
 
-/// Onde a imagem do mapa fica dentro do visor.
-class _Camera {
-  const _Camera(this.scale, this.origin);
+/// Seta que quica sob o nome do projeto aberto.
+class _Bounce extends StatelessWidget {
+  const _Bounce(this.city);
+  final CityController city;
 
-  /// Pontos lógicos por ponto da arte.
-  final double scale;
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: const Size(double.infinity, 10),
+    painter: _BouncePainter(city),
+  );
+}
 
-  /// Ponto da arte no canto superior esquerdo.
-  final Offset origin;
+class _BouncePainter extends CustomPainter {
+  _BouncePainter(this.city) : super(repaint: city.frame);
+  final CityController city;
 
-  Offset toScreen(Offset world) => (world - origin) * scale;
-  Offset toWorld(Offset screen) => screen / scale + origin;
-
-  static _Camera of(Size size, double dpr, Offset hero, bool wholeCity) {
-    final width = size.width * dpr, height = size.height * dpr;
-    final double pixels;
-    if (wholeCity) {
-      final fit = math.min(width / mapWidth, height / mapHeight);
-      // Tela estreita demais para 1:1 reduz a imagem, só neste modo.
-      pixels = fit >= 1 ? (fit + .02).floorToDouble() : fit;
-    } else {
-      // Cada ponto da arte vira um número inteiro de pontos da tela.
-      pixels = math.max(2, ((size.width < 700 ? 1.34 : 2) * dpr).round()) + 0.0;
-    }
-    final viewWidth = width / pixels, viewHeight = height / pixels;
-    double keep(double v, int map, double view) =>
-        view >= map ? (map - view) / 2 : v.clamp(0, map - view).toDouble();
-    double snap(double v) => (v * pixels).round() / pixels;
-    return _Camera(
-      pixels / dpr,
-      Offset(
-        snap(keep(hero.dx - viewWidth / 2, mapWidth, viewWidth)),
-        snap(keep(hero.dy - 34 - viewHeight / 2, mapHeight, viewHeight)),
-      ),
+  @override
+  void paint(Canvas canvas, Size size) {
+    final still = city.reduceMotion;
+    final y = still || (city.now / .7).floor().isEven ? 0.0 : 4.0;
+    final x = size.width / 2;
+    canvas.drawPath(
+      Path()
+        ..moveTo(x - 6, y)
+        ..lineTo(x + 6, y)
+        ..lineTo(x, y + 6)
+        ..close(),
+      Paint()..color = selectedGold,
     );
   }
+
+  @override
+  bool shouldRepaint(_BouncePainter old) => true;
+}
+
+/// Placa do bairro, com a cor e o tema.
+class DistrictSign extends StatelessWidget {
+  const DistrictSign(this.district, {super.key});
+  final District district;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 28,
+    padding: const EdgeInsets.fromLTRB(1, 1, 1, 1),
+    decoration: BoxDecoration(
+      color: const Color(0xff241a33),
+      border: Border.all(color: const Color(0xff0b0a18), width: 2),
+      boxShadow: const [
+        BoxShadow(color: Color(0x59000000), offset: Offset(0, 3)),
+      ],
+    ),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(6, 0, 6, 0),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color(0xff6a4f7c)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 6,
+        children: [
+          Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: Color(district.color),
+              border: Border.all(color: const Color(0xff0b0a18), width: 2),
+            ),
+          ),
+          Text(
+            district.label,
+            softWrap: false,
+            style: pixel(15, Colors.white).copyWith(height: 1),
+          ),
+          Text(
+            district.theme,
+            softWrap: false,
+            style: mono(17, const Color(0xffcfd3f4)).copyWith(height: 1),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _CityPainter extends CustomPainter {
-  _CityPainter(this.city, this.dpr, this.dark) : super(repaint: city._frame);
-  final CityViewState city;
-  final double dpr;
+  _CityPainter(this.city, this.scene, this.scale, this.dark)
+    : super(repaint: city.frame);
+  final CityController city;
+  final ui.Image scene;
+  final double scale;
   final bool dark;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final plan = city.plan;
     final walker = city.walker;
-    final camera = city._camera = _Camera.of(
-      size,
-      dpr,
-      walker.position,
-      city._wholeCity,
-    );
-    final still = city._reduceMotion;
-    final t = still ? 0.0 : city._now;
+    final still = city.reduceMotion;
+    final t = still ? 0.0 : city.now;
     canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    canvas.drawColor(Color(dark ? 0xff27465a : 0xff4f8f5e), BlendMode.srcOver);
-    canvas.save();
-    canvas.scale(camera.scale);
-    canvas.translate(-camera.origin.dx, -camera.origin.dy);
+    canvas.scale(scale);
     canvas.drawImage(
-      city._scene!,
+      scene,
       Offset.zero,
       Paint()
         ..isAntiAlias = false
-        ..filterQuality = camera.scale * dpr < 1
-            ? FilterQuality.medium
-            : FilterQuality.none,
+        ..filterQuality = scale < 1 ? FilterQuality.medium : FilterQuality.none,
     );
     final brush = Brush(canvas, night: dark);
-    paintAlive(brush, t);
+    paintAlive(brush, plan, t);
+    final marked = city.destination ?? city.hover ?? city.current;
+    if (marked != null) _corners(brush, plan.spots[marked]!, t);
+    final over = city.hover;
+    if (over != null && over != marked) _corners(brush, plan.spots[over]!, t);
+    if (walker.walking) _trail(brush, t);
     final x = round(walker.position.dx), y = round(walker.position.dy);
-    // Cantoneiras no destino.
-    final aim = city._destination ?? city._hover;
-    if (aim != null) {
-      final p = places[aim]!;
-      final a = p.c * tileSize, d = p.l * tileSize;
-      final v = still ? 0 : round(math.sin(t * 5) * 1.5);
-      for (final (i, j, s, u) in [
-        (a - v, d - v, 1, 1),
-        (a + 64 + v, d - v, -1, 1),
-        (a - v, d + 64 + v, 1, -1),
-        (a + 64 + v, d + 64 + v, -1, -1),
-      ]) {
-        brush.lit(s > 0 ? i : i - 12, u > 0 ? j : j - 3, 12, 3, 0xffffd23f);
-        brush.lit(s > 0 ? i : i - 3, u > 0 ? j : j - 12, 3, 12, 0xffffd23f);
-      }
-    }
-    brush.lit(x - 11, y - 2, 22, 4, 0x570f0c28);
-    brush.lit(x - 8, y - 3, 16, 6, 0x570f0c28);
-    final place = city._place;
+    brush.lit(x - 11, y - 2, 22, 4, 0x5c0f0c28);
+    brush.lit(x - 8, y - 3, 16, 6, 0x5c0f0c28);
+    final place = city.place;
     if (walker.walking) {
       paintHero(
         canvas,
@@ -584,152 +513,62 @@ class _CityPainter extends CustomPainter {
         side: walker.side,
       );
     } else if (place != null) {
-      final since = still ? 1.9 : math.max(0.0, city._now - city._arrived);
+      final since = still ? 1.9 : math.max(0.0, city.now - city.arrivedAt);
       arrivalActions[place]!(brush, since, x, y);
     } else {
       paintHero(canvas, x, y, facing: walker.facing, side: walker.side);
     }
+    // Sem projeto escolhido, uma seta aponta para o personagem.
+    if (city.current == null && !walker.walking) {
+      final v = (t / .4).floor() % 2;
+      for (var i = 0; i < 5; i++) {
+        brush.lit(x - 5 + i, y - 58 - v + i, 11 - i * 2, 1, 0xffffffff);
+      }
+    }
     canvas.restore();
-    _paintLabels(canvas, size, camera);
-    canvas.restore();
   }
 
-  void _paintLabels(Canvas canvas, Size size, _Camera camera) {
-    city._labels.clear();
-    final current = city._destination ?? city._place;
-    final close = camera.scale * tileSize >= 56;
-    void label(String id, bool strong) {
-      final p = places[id]!;
-      final text = TextPainter(
-        text: TextSpan(
-          text: p.name,
-          style: pixel(
-            size.width < 700 ? 13 : 14,
-            strong ? ink : Colors.white,
-          ).copyWith(letterSpacing: .5),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      final w = text.width.ceilToDouble() + 12;
-      final h = text.height.ceilToDouble() + 6;
-      final top = camera.toScreen(
-        Offset(p.c * tileSize + 32.0, p.l * tileSize + 0.0),
-      );
-      var x = top.dx - w / 2, y = top.dy - h - 2;
-      final bottom = camera.toScreen(Offset(0, (p.l + 1) * tileSize + 0.0)).dy;
-      if (x >= size.width || x + w <= 0 || y >= size.height || bottom <= 0) {
-        text.dispose();
-        return;
-      }
-      x = x.clamp(2, math.max(2, size.width - w - 2)).roundToDouble();
-      y = math.max(2, y).roundToDouble();
-      // De perto, o nome desce para não ficar atrás do selo do bairro.
-      if (close && x < 180 && y < 44) y = 44;
-      final rect = Rect.fromLTWH(x, y, w, h);
-      canvas.drawRect(
-        rect,
-        Paint()..color = strong ? selectedGold : const Color(0xdb12142c),
-      );
-      text.paint(canvas, Offset(x + 6, y + 3));
-      text.dispose();
-      city._labels[id] = rect;
-    }
-
-    if (city._names && close) {
-      for (final id in places.keys) {
-        label(id, id == current);
-      }
-    } else {
-      final hover = city._hover;
-      if (hover != null && hover != current) label(hover, false);
-      if (current != null) label(current, true);
+  /// Cantoneiras no prédio marcado.
+  void _corners(Brush b, Spot spot, double t) {
+    final v = city.reduceMotion ? 0 : round(math.sin(t * 5) * 1.5);
+    final a = spot.building.left, d = spot.building.top;
+    for (final (i, j, s, u) in [
+      (a - v, d - v, 1, 1),
+      (a + 64 + v, d - v, -1, 1),
+      (a - v, d + 64 + v, 1, -1),
+      (a + 64 + v, d + 64 + v, -1, -1),
+    ]) {
+      b.lit(s > 0 ? i - 1 : i - 11, u > 0 ? j - 1 : j - 3, 12, 4, outline);
+      b.lit(s > 0 ? i - 1 : i - 3, u > 0 ? j - 1 : j - 11, 4, 12, outline);
+      b.lit(s > 0 ? i : i - 10, u > 0 ? j : j - 2, 10, 2, 0xffffd23f);
+      b.lit(s > 0 ? i : i - 2, u > 0 ? j : j - 10, 2, 10, 0xffffd23f);
     }
   }
 
-  @override
-  bool shouldRepaint(_CityPainter old) => true;
-}
-
-class _MiniMap extends StatelessWidget {
-  const _MiniMap(this.city, {required this.compact});
-  final CityViewState city;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final size = compact ? const Size(102, 60) : const Size(136, 80);
-    return Semantics(
-      label: 'Minimapa. Toque para ir ao projeto mais perto.',
-      child: GestureDetector(
-        key: const Key('mini-map'),
-        onTapUp: (details) {
-          final c = (details.localPosition.dx - 3) / size.width * columns;
-          final l = (details.localPosition.dy - 3) / size.height * rows;
-          var best = places.keys.first, distance = double.infinity;
-          for (final e in places.entries) {
-            final d = Offset(e.value.c + .5 - c, e.value.l + .5 - l).distance;
-            if (d < distance) {
-              distance = d;
-              best = e.key;
-            }
-          }
-          city.widget.onPick(best);
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: const Color(0xd112142c), width: 3),
-          ),
-          child: CustomPaint(size: size, painter: _MiniPainter(city)),
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniPainter extends CustomPainter {
-  _MiniPainter(this.city) : super(repaint: city._frame);
-  final CityViewState city;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / (columns * 8), size.height / (rows * 8));
-    final paint = Paint()..isAntiAlias = false;
-    void rect(double x, double y, double w, double h, int color) =>
-        canvas.drawRect(Rect.fromLTWH(x, y, w, h), paint..color = Color(color));
-    final current = city._destination ?? city._place;
-    for (var l = 0; l < rows; l++) {
-      for (var c = 0; c < columns; c++) {
-        final k = tileAt(c, l);
-        rect(
-          c * 8.0,
-          l * 8.0,
-          8,
-          8,
-          k == '#' || k == '='
-              ? 0xffcbbfa6
-              : 'Wbf'.contains(k)
-              ? 0xff3f86c9
-              : l < 2 && c < 5
-              ? 0xff8b7a93
-              : 0xff4d8c5a,
-        );
-        final id = buildings[(c: c, l: l)];
-        if (id != null) {
-          rect(
-            c * 8.0 + 1,
-            l * 8.0 + 1,
-            6,
-            6,
-            id == current ? 0xffffd23f : 0xfff4f1ff,
-          );
-        }
+  /// Tracejado no chão do personagem até a porta.
+  void _trail(Brush b, double t) {
+    final route = city.walker.remaining;
+    var next = 8 - (t * 24) % 10;
+    for (var i = 1; i < route.length; i++) {
+      final from = route[i - 1], to = route[i];
+      final d = (to.dx - from.dx).abs() + (to.dy - from.dy).abs();
+      if (d == 0) continue;
+      for (; next < d; next += 10) {
+        final p = Offset.lerp(from, to, next / d)!;
+        final x = round(p.dx), y = round(p.dy);
+        b.lit(x - 3, y - 4, 6, 6, outline);
+        b.lit(x - 2, y - 3, 4, 4, 0xffffd23f);
       }
+      next -= d;
     }
-    final at = city.walker.position / 8;
-    rect(at.dx - 4, at.dy - 7, 8, 8, 0xff1d1b2e);
-    rect(at.dx - 3, at.dy - 6, 6, 6, 0xffff55a3);
+    final end = route.last;
+    final v = (t * 4).floor() % 2;
+    b.lit(end.dx - 9 - v, end.dy - 3, 18 + v * 2, 6, outline);
+    b.lit(end.dx - 8 - v, end.dy - 2, 16 + v * 2, 4, 0xffffd23f);
+    b.lit(end.dx - 4, end.dy - 1, 8, 2, outline);
   }
 
   @override
-  bool shouldRepaint(_MiniPainter old) => true;
+  bool shouldRepaint(_CityPainter old) =>
+      old.scene != scene || old.scale != scale || old.city != city;
 }
