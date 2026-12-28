@@ -355,7 +355,7 @@ void main() {
               child: ProjectGallery(
                 photos: [
                   (
-                    asset: 'assets/projects/cinetela-home.webp',
+                    asset: 'assets/projects/cinetela-demo-inicio.webp',
                     caption: 'Cartaz',
                   ),
                   (

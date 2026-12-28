@@ -276,10 +276,17 @@ class PortfolioData {
         'GitHub Actions',
       ],
       gallery: [
-        (asset: 'assets/projects/pizzaria-demo.webp', caption: 'Cardápio'),
         (
-          asset: 'assets/projects/pizzaria-demo-montagem.webp',
-          caption: 'Montagem da pizza',
+          asset: 'assets/projects/pizzaria-demo.webp',
+          caption: 'Montagem meio a meio',
+        ),
+        (
+          asset: 'assets/projects/pizzaria-demo-pedido.webp',
+          caption: 'Entrega simulada em andamento',
+        ),
+        (
+          asset: 'assets/projects/pizzaria-demo-cozinha.webp',
+          caption: 'Cozinha avança o pedido',
         ),
         (
           asset: 'assets/projects/pizzaria-demo-mobile.webp',
@@ -315,16 +322,16 @@ class PortfolioData {
           caption: 'Grade gerada',
         ),
         (
-          asset: 'assets/projects/ensalamento-v4-detalhe.webp',
-          caption: 'Detalhes da aula na versão local',
+          asset: 'assets/projects/ensalamento-demo-troca.webp',
+          caption: 'Troca de aula à mão',
         ),
         (
-          asset: 'assets/projects/ensalamento-preferencias.webp',
+          asset: 'assets/projects/ensalamento-demo-docentes.webp',
           caption: 'Preferências dos docentes',
         ),
         (
-          asset: 'assets/projects/ensalamento-v3-mobile.webp',
-          caption: 'Consulta no celular',
+          asset: 'assets/projects/ensalamento-demo-mobile.webp',
+          caption: 'Grade no celular',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/ensalamento/',
@@ -352,15 +359,19 @@ class PortfolioData {
       gallery: [
         (
           asset: 'assets/projects/ritmo-demo.webp',
-          caption: 'Agenda, Pomodoro e calendário de foco',
+          caption: 'Agenda e calendário de foco',
         ),
         (
-          asset: 'assets/projects/gerenciador-de-tarefas-v3-detalhe.webp',
-          caption: 'Quadro de tarefas',
+          asset: 'assets/projects/ritmo-demo-quadro.webp',
+          caption: 'Quadro em três colunas',
         ),
         (
-          asset: 'assets/projects/gerenciador-de-tarefas-v3-mobile.webp',
-          caption: 'Agenda no celular',
+          asset: 'assets/projects/ritmo-demo-plano.webp',
+          caption: 'Retrospectiva do ano',
+        ),
+        (
+          asset: 'assets/projects/ritmo-demo-mobile.webp',
+          caption: 'Pomodoro no celular',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/gerenciador-de-tarefas/',
@@ -422,7 +433,11 @@ class PortfolioData {
         ),
         (
           asset: 'assets/projects/quadro-demo-lab.webp',
-          caption: 'Laboratório de rede',
+          caption: 'Empate no relógio de Lamport',
+        ),
+        (
+          asset: 'assets/projects/quadro-demo-eleicao.webp',
+          caption: 'Eleição de novo coordenador',
         ),
         (
           asset: 'assets/projects/sdwb-sala.webp',
@@ -460,7 +475,19 @@ class PortfolioData {
       gallery: [
         (
           asset: 'assets/projects/surveys-demo.webp',
-          caption: 'Painel com linguagens mais usadas',
+          caption: 'Linguagens mais usadas',
+        ),
+        (
+          asset: 'assets/projects/surveys-demo-recortes.webp',
+          caption: 'Brasil e Estados Unidos lado a lado',
+        ),
+        (
+          asset: 'assets/projects/surveys-demo-stack.webp',
+          caption: 'Salário de quem tem stack parecida',
+        ),
+        (
+          asset: 'assets/projects/surveys-demo-mapa.webp',
+          caption: 'Respostas pelo mundo',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/stackoverflow-survey-dashboard/',
@@ -493,12 +520,12 @@ class PortfolioData {
           caption: 'Laboratório no navegador',
         ),
         (
-          asset: 'assets/projects/alpr-placa.webp',
-          caption: 'Placa localizada na foto',
+          asset: 'assets/projects/alpr-etapas.webp',
+          caption: 'Bordas (Sobel) de placa sintética',
         ),
         (
-          asset: 'assets/projects/alpr-etapas.webp',
-          caption: 'Etapas do reconhecimento',
+          asset: 'assets/projects/alpr-bateria.webp',
+          caption: 'Bateria de teste',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/crUEL_PDI_Reconhedor_de_Placas/',
@@ -528,8 +555,16 @@ class PortfolioData {
       ],
       gallery: [
         (
+          asset: 'assets/projects/spark-clima-cluster.webp',
+          caption: 'Execução gravada com 3 workers',
+        ),
+        (
+          asset: 'assets/projects/spark-clima-cluster-meio.webp',
+          caption: 'Tarefas em andamento com 4 workers',
+        ),
+        (
           asset: 'assets/projects/spark-clima-painel.webp',
-          caption: 'Temperatura e emissões anuais',
+          caption: 'Temperatura e emissões por país',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/spark-climate-dashboard/',
@@ -558,12 +593,24 @@ class PortfolioData {
       ],
       gallery: [
         (
-          asset: 'assets/projects/avesso-demo.webp',
-          caption: 'Grade por cor e tamanho',
+          asset: 'assets/projects/avesso-demo-vitrine.webp',
+          caption: 'Vitrine da loja',
         ),
         (
-          asset: 'assets/projects/avesso-demo-vendas.webp',
-          caption: 'Histórico de vendas da loja',
+          asset: 'assets/projects/avesso-demo-peca.webp',
+          caption: 'Página da peça e saldo por loja',
+        ),
+        (
+          asset: 'assets/projects/avesso-demo.webp',
+          caption: 'Estoque por tamanho',
+        ),
+        (
+          asset: 'assets/projects/avesso-demo-analises.webp',
+          caption: 'Receita por dia e curva ABC',
+        ),
+        (
+          asset: 'assets/projects/avesso-demo-retiradas.webp',
+          caption: 'Retiradas com código',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/software-store-api/',
@@ -579,7 +626,7 @@ class PortfolioData {
       points: [
         'Uma consulta Cypher pagina 9 filmes com elenco e média das avaliações',
         'Busca em largura no navegador acha o menor caminho entre dois atores',
-        'No filme do dia, cada palpite mostra a quantos filmes está do secreto',
+        'No modo Clássico, cada palpite mostra quantos saltos no grafo faltam até o secreto',
       ],
       demoNote: 'site estático com 650 filmes em JSON. O Neo4j e o catálogo de 9.125 filmes rodam só localmente.',
       techStack: [
@@ -595,6 +642,11 @@ class PortfolioData {
           asset: 'assets/projects/neo4j-demo-palpites.webp',
           caption: 'Filme do dia: palpites em cores',
         ),
+        (
+          asset: 'assets/projects/neo4j-demo-modos.webp',
+          caption: 'Os 4 modos do Cinedle',
+        ),
+        (asset: 'assets/projects/neo4j-demo-grafo.webp', caption: 'Modo Grafo'),
         (
           asset: 'assets/projects/neo4j-demo.webp',
           caption: 'Conexão entre atores',
@@ -653,6 +705,14 @@ class PortfolioData {
         (
           asset: 'assets/projects/cubix-demo.webp',
           caption: 'Cubo 3D e solução',
+        ),
+        (
+          asset: 'assets/projects/cubix-demo-expandida.webp',
+          caption: 'Vista expandida',
+        ),
+        (
+          asset: 'assets/projects/cubix-demo-professor.webp',
+          caption: 'Modo professor',
         ),
       ],
       liveUrl: 'https://jcsvg.github.io/cubix/',
@@ -766,6 +826,10 @@ class PortfolioData {
         (
           asset: 'assets/projects/omanager-atalhos.webp',
           caption: 'OManager: atalhos do Hyprland',
+        ),
+        (
+          asset: 'assets/projects/omanager-plugins.webp',
+          caption: 'OManager: plugins',
         ),
       ],
       repoUrl: 'https://github.com/JCsvg/omarchy-manager',
