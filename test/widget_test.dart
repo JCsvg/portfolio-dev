@@ -429,7 +429,11 @@ void main() {
       expect(find.text(point), findsOneWidget);
     }
     expect(find.textContaining('SMR'), findsNothing);
-    await tap(tester, find.byKey(const Key('mission-5')));
+    await tap(tester, find.byKey(const Key('mission-2')));
+    for (final point in PortfolioData.experiences[4].bullets) {
+      expect(find.text(point), findsOneWidget);
+    }
+    await tap(tester, find.byKey(const Key('mission-6')));
     for (final point in PortfolioData.experiences[1].bullets) {
       expect(find.text(point), findsOneWidget);
     }

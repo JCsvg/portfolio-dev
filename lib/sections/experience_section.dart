@@ -22,10 +22,10 @@ typedef Quest = ({
   String building,
 });
 
-/// As seis missões: as em andamento primeiro, depois as concluídas.
+/// As sete missões: as em andamento primeiro, depois as concluídas.
 final List<Quest> quests = () {
   final [masters, bachelor, ..._] = PortfolioData.educationItems;
-  final [dep, eldorado, pet, codifica] = PortfolioData.experiences;
+  final [dep, eldorado, pet, codifica, gemp] = PortfolioData.experiences;
   return <Quest>[
     (
       title: masters.title,
@@ -48,6 +48,17 @@ final List<Quest> quests = () {
       from: 2024,
       to: 2028,
       building: 'mobicode',
+    ),
+    (
+      title: gemp.role,
+      where: gemp.organization,
+      period: gemp.period,
+      active: true,
+      points: gemp.bullets,
+      tags: gemp.tags,
+      from: 2024,
+      to: 2028,
+      building: 'ensalamento',
     ),
     (
       title: 'Ciência da Computação',

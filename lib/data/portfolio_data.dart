@@ -135,7 +135,7 @@ class PortfolioData {
       tags: ['React', 'TypeScript', 'PostgreSQL', 'PHP', 'Docker'],
     ),
     ExperienceItem(
-      role: 'Estágio na Eldorado',
+      role: 'Estágio no Instituto Eldorado',
       organization: 'Otimização de Código com Casamento e Reescrita de Padrões',
       period: '2026',
       badge: 'Estágio',
@@ -174,6 +174,20 @@ class PortfolioData {
         'Acompanhei a parte técnica dos projetos para clientes, com foco em Flutter.',
       ],
       tags: ['Gestão', 'Empresa júnior', 'Flutter'],
+    ),
+    ExperienceItem(
+      role: 'Membro do GEMP',
+      organization:
+          'Maratona de Programação · Universidade Estadual de Londrina (UEL)',
+      period: '2024 a Atual',
+      badge: 'Membro',
+      bullets: [
+        'Projeto da UEL que treina alunos para a Maratona de Programação desde 2013.',
+        'Aulas, competições internas e preparação para a seletiva nacional.',
+        'Desde 2024, treino algoritmos e estruturas de dados nas aulas e nos exercícios.',
+        'Hoje atuo como professor voluntário.',
+      ],
+      tags: ['Algoritmos', 'Estruturas de dados'],
     ),
   ];
 
