@@ -623,6 +623,8 @@ class _CityPainter extends CustomPainter {
       }
       x = x.clamp(2, math.max(2, size.width - w - 2)).roundToDouble();
       y = math.max(2, y).roundToDouble();
+      // De perto, o nome desce para não ficar atrás do selo do bairro.
+      if (close && x < 180 && y < 44) y = 44;
       final rect = Rect.fromLTWH(x, y, w, h);
       canvas.drawRect(
         rect,

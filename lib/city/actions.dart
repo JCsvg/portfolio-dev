@@ -471,11 +471,18 @@ void _radio(Brush b, double t, int x, int y) {
 void _duel(Brush b, double t, int x, int y) {
   final f = (_phase(t, 1.2) * 4).floor();
   _profile(b, x - 8, y, f == 2 ? 1 : 0);
-  b.card(x + 22, y - 24, 3, 24, 0xff6e472c);
-  b.disc(x + 23, y - 27, 7, outline, b.lit);
-  b.disc(x + 23, y - 27, 6, 0xffe8b879, b.lit);
-  b.card(x + 17, y - 18, 13, 10, 0xff7b3fa6);
-  b.lit(x + 22, y - 18, 3, 10, 0xffc9a0ee);
+  // Alvo de palha num poste.
+  b.card(x + 22, y - 20, 3, 20, 0xff6e472c);
+  b.card(x + 18, y - 3, 11, 3, 0xff6e472c);
+  b.disc(x + 23, y - 28, 10, outline, b.lit);
+  b.disc(x + 23, y - 28, 9, 0xffdcb65c, b.lit);
+  b.disc(x + 23, y - 28, 6, 0xffb8423a, b.lit);
+  b.disc(x + 23, y - 28, 4, 0xfff0d98c, b.lit);
+  b.disc(x + 23, y - 28, 1, 0xffb8423a, b.lit);
+  for (final (sx, sy) in const [(13, -37), (32, -36), (33, -22), (19, -40)]) {
+    b.lit(x + sx, y + sy, 2, 1, 0xffdcb65c);
+    b.lit(x + sx + 1, y + sy - 1, 1, 1, 0xfff0d98c);
+  }
   final (ax, ay) = const [(0, -18), (10, -13), (14, 0), (10, 8)][f];
   final hx = x + 1, hy = y - 20;
   final tx = hx + ax, ty = hy + ay;
