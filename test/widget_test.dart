@@ -132,6 +132,41 @@ void main() {
     expect(city.place, isNull);
   });
 
+  testWidgets('Clicar na via em pé anda até o ponto e não abre projeto', (
+    tester,
+  ) async {
+    await load(tester, 1366, 744);
+    await showMap(tester);
+    final city = boardWidget(tester).controller;
+    final origin = tester.getTopLeft(find.byType(CityBoard));
+    for (final point in const [Offset(288, 220), Offset(672, 520)]) {
+      await tester.tapAt(origin + point);
+      await tester.pumpAndSettle();
+      expect(city.walker.position, point);
+      expect(city.walking, isFalse);
+      expect(city.current, isNull);
+      expect(city.place, isNull);
+    }
+  });
+
+  testWidgets('No celular, tocar na rua e na via também anda', (tester) async {
+    await load(tester, 390, 844);
+    await showMap(tester);
+    final city = boardWidget(tester).controller;
+    final top = narrowPlan.streets.first;
+    for (final point in [Offset(200, top + 24.0), Offset(19, top + 80.0)]) {
+      // A página acompanha o personagem: o mapa muda de lugar a cada passeio.
+      final board = tester.getRect(find.byType(CityBoard));
+      await tester.tapAt(
+        board.topLeft + point * (board.width / narrowPlan.width),
+      );
+      await tester.pumpAndSettle();
+      expect((city.walker.position - point).distance, lessThan(2));
+      expect(city.current, isNull);
+      expect(city.place, isNull);
+    }
+  });
+
   testWidgets('Setas pulam de prédio em prédio', (tester) async {
     await load(tester, 1366, 744);
     await showMap(tester);

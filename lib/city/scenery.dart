@@ -446,7 +446,7 @@ void _street(Brush b, CityPlan plan, int y) {
 /// Via em pé, com faixa de pedestre em cada cruzamento.
 void _lane(Brush b, CityPlan plan, int cx) {
   final top = plan.streets.first, bottom = plan.streets.last + 32;
-  final m = plan.narrow ? 15 : 20;
+  final m = plan.laneHalf;
   _tiles(
     b,
     cx - m,

@@ -26,6 +26,12 @@ int checkRoute(CityPlan plan, List<Offset> route, String reason) {
       final street = plan.streets.any((s) => at.dy >= s && at.dy <= s + 32);
       final lane = plan.lanes.any((x) => (x - at.dx).abs() < .01);
       expect(street || lane, isTrue, reason: '$reason: $at');
+      // A via em pé vai só da primeira à última rua.
+      expect(
+        at.dy,
+        inInclusiveRange(plan.streets.first, plan.streets.last + 32),
+        reason: '$reason: $at',
+      );
       final feet = Rect.fromCenter(center: at, width: 14, height: 4);
       for (final spot in plan.spots.values) {
         expect(feet.overlaps(spot.building), isFalse, reason: '$reason: $at');
@@ -141,9 +147,72 @@ void main() {
   });
 
   test('Clicar na rua leva para a rua; fora dela, nada', () {
-    expect(widePlan.streetAt(const Offset(500, 150)), const Offset(500, 160));
-    expect(widePlan.streetAt(const Offset(2, 290)), const Offset(14, 294));
-    expect(widePlan.streetAt(const Offset(500, 100)), isNull);
+    void click(CityPlan plan, double x, double y, Offset? feet) =>
+        expect(plan.streetAt(Offset(x, y)), feet, reason: '($x, $y)');
+    // Meio de quarteirão e pontas da rua.
+    click(widePlan, 500, 150, const Offset(500, 160));
+    click(widePlan, 137, 280, const Offset(137, 294));
+    click(widePlan, 2, 290, const Offset(14, 294));
+    click(widePlan, 959, 580, const Offset(946, 596));
+    // Cruzamento: vale a rua deitada.
+    click(widePlan, 280, 150, const Offset(280, 160));
+    // Via em pé, no meio e nas duas pontas.
+    click(widePlan, 270, 220, const Offset(288, 220));
+    click(widePlan, 690, 381, const Offset(672, 381));
+    click(widePlan, 288, 170, const Offset(288, 170));
+    click(widePlan, 288, 130, const Offset(288, 160));
+    click(widePlan, 672, 615, const Offset(672, 596));
+    // Calçada colada na rua e na via.
+    click(widePlan, 500, 124, const Offset(500, 160));
+    click(widePlan, 320, 220, const Offset(288, 220));
+    click(widePlan, 640, 381, const Offset(672, 381));
+    // Longe de rua e via.
+    click(widePlan, 500, 100, null);
+    click(widePlan, 480, 220, null);
+    click(widePlan, 288, 60, null);
+    click(widePlan, 150, 220, null);
+    // Celular.
+    final top = narrowPlan.streets.first;
+    click(narrowPlan, 200, top + 10, Offset(200, top + 24));
+    click(narrowPlan, 10, top + 60, Offset(19, top + 60));
+    click(narrowPlan, 45, top + 60, Offset(19, top + 60));
+    click(narrowPlan, 120, top + 60, null);
+    click(narrowPlan, 19, 40, null);
+  });
+
+  test('De qualquer rua para qualquer rua, sem cortar quadra', () {
+    for (final plan in plans) {
+      final clicks = <Offset>{};
+      for (var y = 0; y < plan.height; y += 23) {
+        for (var x = 0; x < plan.width; x += 37) {
+          final feet = plan.streetAt(Offset(x + 0.0, y + 0.0));
+          if (feet != null) clicks.add(feet);
+        }
+        for (final x in plan.lanes) {
+          final feet = plan.streetAt(Offset(x + 0.0, y + 0.0));
+          if (feet != null) clicks.add(feet);
+        }
+      }
+      final points = clicks.toList()..shuffle(math.Random(3));
+      expect(points.length, greaterThan(60));
+      for (final from in points.take(25)) {
+        for (final to in points.take(80)) {
+          final route = plan.route(from, to);
+          expect(route.last, to);
+          checkRoute(plan, [from, ...route], '$from > $to');
+        }
+      }
+      // Clique novo no meio da caminhada, até parar no ponto.
+      final random = math.Random(11);
+      final walker = Walker(plan.start);
+      for (var i = 0; i < 600; i++) {
+        final to = points[random.nextInt(points.length)];
+        if (!walker.follow(plan.route(walker.position, to))) continue;
+        checkRoute(plan, walker.remaining, 'clique $i');
+        walker.advance(random.nextDouble() * 1.5);
+        if (!walker.walking) expect(walker.position, to);
+      }
+    }
   });
 
   test('Personagem de tranças em 64 x 64, inteiro em todas as poses', () {

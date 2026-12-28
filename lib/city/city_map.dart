@@ -3,6 +3,7 @@
 /// lugares e caminhos.
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' show Offset, Rect;
 
 enum District {
@@ -124,39 +125,103 @@ class CityPlan {
   /// Onde o personagem começa.
   Offset get start => Offset(narrow ? 118 : 392, streets.first + 24.0);
 
-  /// Rua clicada em um ponto, já no lugar dos pés.
+  /// Meia largura de uma via em pé.
+  int get laneHalf => narrow ? 15 : 20;
+
+  /// Ponto de rua ou via mais perto de [p], já no lugar dos pés. A calçada
+  /// colada também vale; longe disso, nada.
   Offset? streetAt(Offset p) {
-    for (final s in streets) {
-      if (p.dy >= s - 4 && p.dy <= s + 36) {
-        return Offset(
-          p.dx.roundToDouble().clamp(14, width - 14).toDouble(),
-          s + 24.0,
-        );
-      }
+    const curb = 16.0;
+    double outside(double v, num low, num high) =>
+        math.max(0, math.max(low - v, v - high)).toDouble();
+    Offset? best;
+    var near = double.infinity;
+    void offer(double away, Offset feet) {
+      if (away > curb || away >= near) return;
+      near = away;
+      best = feet;
     }
-    return null;
+
+    final x = p.dx.roundToDouble().clamp(14, width - 14).toDouble();
+    for (final s in streets) {
+      offer(outside(p.dy, s, s + 32), Offset(x, s + 24.0));
+    }
+    // As ruas entram antes: no empate do cruzamento, vale a rua deitada.
+    final y = p.dy
+        .roundToDouble()
+        .clamp(streets.first + 24, streets.last + 24)
+        .toDouble();
+    for (final lane in lanes) {
+      offer(
+        math.max(
+          outside(p.dx, lane - laneHalf, lane + laneHalf),
+          outside(p.dy, streets.first, streets.last + 32),
+        ),
+        Offset(lane.toDouble(), y),
+      );
+    }
+    return best;
   }
 
-  /// Pontos de [from] até [to], só por rua e via, sem contar a partida.
+  /// Pontos de [from] até [to], só por rua e via, sem contar a partida. Os dois
+  /// podem estar numa rua ou no meio de uma via.
   List<Offset> route(Offset from, Offset to) {
-    if ((from.dy - to.dy).abs() < 1) return [to];
-    for (final x in lanes) {
-      // Já numa via: desce ou sobe por ela, centrado.
-      if ((x - from.dx).abs() < 1) {
-        return [Offset(x.toDouble(), from.dy), Offset(x.toDouble(), to.dy), to];
+    double? feetOf(Offset p) {
+      for (final s in streets) {
+        if ((s + 24 - p.dy).abs() < 1) return s + 24.0;
+      }
+      return null;
+    }
+
+    double? laneOf(Offset p) {
+      for (final x in lanes) {
+        if ((x - p.dx).abs() < 1) return x.toDouble();
+      }
+      return null;
+    }
+
+    bool onStreet(Offset p) => feetOf(p) != null;
+
+    // Clique no meio de um passo: acerta o ponto antes de virar.
+    final start = Offset(laneOf(from) ?? from.dx, feetOf(from) ?? from.dy);
+    if (start != from) return [start, ...route(start, to)];
+
+    // Mesma rua, ou mesma via: vai reto.
+    if (from.dy == to.dy && onStreet(from)) return [to];
+    final lane = laneOf(from);
+    if (lane != null && lane == laneOf(to)) return [to];
+    // Quem está no meio de uma via entra e sai dela por uma das ruas.
+    List<Offset> corners(Offset p) => onStreet(p)
+        ? [p]
+        : [for (final s in streets) Offset(laneOf(p)!, s + 24.0)];
+    var best = <Offset>[];
+    var score = double.infinity;
+    for (final a in corners(from)) {
+      for (final b in corners(to)) {
+        for (final x in lanes) {
+          final path = [
+            if (a != from) a,
+            if (a.dy != b.dy) ...[
+              Offset(x.toDouble(), a.dy),
+              Offset(x.toDouble(), b.dy),
+            ],
+            b,
+            if (b != to) to,
+          ];
+          var length = 0.0;
+          var last = from;
+          for (final p in path) {
+            length += (p.dx - last.dx).abs() + (p.dy - last.dy).abs();
+            last = p;
+          }
+          if (length < score) {
+            score = length;
+            best = path;
+          }
+        }
       }
     }
-    final feet = [for (final s in streets) s + 24.0];
-    if (!feet.any((y) => (y - from.dy).abs() < 1)) {
-      final y = feet.reduce(
-        (a, b) => (a - from.dy).abs() <= (b - from.dy).abs() ? a : b,
-      );
-      final step = Offset(from.dx, y);
-      return [step, ...route(step, to)];
-    }
-    double cost(int x) => (from.dx - x).abs() + (to.dx - x).abs();
-    final x = lanes.reduce((a, b) => cost(a) <= cost(b) ? a : b).toDouble();
-    return [Offset(x, from.dy), Offset(x, to.dy), to];
+    return best;
   }
 
   /// Prédio mais perto na direção pedida. Parte do prédio [base] ou, sem ele,
