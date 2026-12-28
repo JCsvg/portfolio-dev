@@ -73136,9 +73136,9 @@ $1(a){return B.c.fZ(a*4)/4},
 $S:2}
 A.ahe.prototype={
 $0(){var s,r,q,p,o,n,m,l,k,j,i,h,g,f="Universidade Estadual de Londrina (UEL) \xb7 Londrina, PR",e=null,d=null
-d=B.Dw
+d=B.Dx
 e=B.Dy
-s=B.Dx
+s=B.Dw
 r=s.a
 q=s.b
 p=s.c
@@ -77002,12 +77002,12 @@ B.ji=new A.hE(B.a0e,B.i1,null)
 B.Dt=new A.dX(1,B.ay,B.ji,null)
 B.Du=new A.dX(82,B.ay,B.ji,null)
 B.Dv=new A.v6(null,null,null,null,null,null,null,null,null,null,null,null,null)
-B.Ki=s(["Projeto da UEL que treina alunos para a Maratona de Programa\xe7\xe3o desde 2013.","Aulas, competi\xe7\xf5es internas e prepara\xe7\xe3o para a seletiva nacional.","Desde 2024, treino algoritmos e estruturas de dados nas aulas e nos exerc\xedcios.","Hoje atuo como professor volunt\xe1rio."],t.s)
-B.GM=s(["Algoritmos","Estruturas de dados"],t.s)
-B.Dw=new A.v7("Membro do GEMP","Maratona de Programa\xe7\xe3o \xb7 Universidade Estadual de Londrina (UEL)","2024 a Atual",B.Ki,B.GM)
 B.H2=s(["Fui membro at\xe9 2026 e sigo como colaborador durante o mestrado.","Participei do desenvolvimento do MOBIcode, app de mobilidade urbana para Londrina.","Apresentei o MOBIcode no Pr\xf3-Ensino 2025 e 2026.","Ajudei a escrever artigos do grupo e fui autor de alguns.","Colaborei na apostila de Python do grupo."],t.s)
 B.GH=s(["Flutter","Dart","Python","Extens\xe3o"],t.s)
-B.Dx=new A.v7("PET Computa\xe7\xe3o & Design","ProPET / UEL","2024 a Atual",B.H2,B.GH)
+B.Dw=new A.v7("PET Computa\xe7\xe3o & Design","ProPET / UEL","2024 a Atual",B.H2,B.GH)
+B.Ki=s(["Projeto da UEL que treina alunos para a Maratona de Programa\xe7\xe3o desde 2013.","Aulas, competi\xe7\xf5es internas e prepara\xe7\xe3o para a seletiva nacional.","Desde 2024, treino algoritmos e estruturas de dados nas aulas e nos exerc\xedcios.","Hoje atuo como professor volunt\xe1rio."],t.s)
+B.GM=s(["Algoritmos","Estruturas de dados"],t.s)
+B.Dx=new A.v7("Membro do GEMP","Grupo de Estudos de Maratona de Programa\xe7\xe3o \xb7 Universidade Estadual de Londrina (UEL)","2024 a Atual",B.Ki,B.GM)
 B.I6=s(["Presidi por dois anos a empresa j\xfanior de tecnologia da UEL.","Liderei a administra\xe7\xe3o e a reestrutura\xe7\xe3o da empresa.","Cuidei da gest\xe3o da equipe e da organiza\xe7\xe3o dos processos internos.","Criei um curso de Flutter e usei na capacita\xe7\xe3o de novos membros.","Acompanhei a parte t\xe9cnica dos projetos para clientes, com foco em Flutter."],t.s)
 B.Hk=s(["Gest\xe3o","Empresa j\xfanior","Flutter"],t.s)
 B.Dy=new A.v7("Empresa j\xfanior da UEL","Presidente da Codifica","2023 a 2025",B.I6,B.Hk)
