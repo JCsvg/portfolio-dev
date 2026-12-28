@@ -196,62 +196,6 @@ void _rock(Brush b, int x, int y) {
   b.disc(x + 25, y + 36, 6, 0xffaaa4b8);
 }
 
-/// O morro é uma peça só, atrás do observatório e do estacionamento.
-void _hill(Brush b) {
-  const width = 5 * _t;
-  for (var x = 0; x < width; x++) {
-    final fall = x > width - 56 ? math.pow((x - width + 56) / 56, 2) * 58 : 0.0;
-    final top = round(
-      12 + math.sin(x / 41 + 1) * 8 + math.sin(x / 13) * 3 + fall,
-    );
-    final face = round(top + 9 + math.sin(x / 23) * 3);
-    final foot = round(58 + math.sin(x / 29 + 2) * 7 + math.sin(x / 7) * 2);
-    b.rect(x, top - 1, 1, 1, 0xff2f5a34);
-    b.rect(x, top, 1, face - top, x % 7 < 3 ? 0xff7fbb5c : 0xff74b253);
-    if (foot > face) {
-      b.rect(x, face, 1, 2, 0xff3f7a3f);
-      b.rect(
-        x,
-        face + 2,
-        1,
-        foot - face - 2,
-        (x + (x ~/ 19) * 7) % 23 < 2
-            ? 0xff6d6184
-            : x % 31 < 16
-            ? 0xffa294ab
-            : 0xff9385a0,
-      );
-      for (var y = face + 9; y < foot - 2; y += 9) {
-        if (noise(x >> 4, y, 2) < .7) {
-          b.rect(x, y + round(math.sin(x / 11) * 2), 1, 1, 0xff6d6184);
-        }
-      }
-      b.rect(x, foot, 1, 3, 0xff4f7f45);
-    }
-  }
-  for (final (a, d) in const [
-    (14, 20),
-    (52, 12),
-    (98, 16),
-    (150, 9),
-    (196, 20),
-    (236, 15),
-  ]) {
-    b.rect(a + 4, d + 12, 3, 5, 0xff5d4030);
-    for (final (dy, w) in const [(0, 5), (4, 9), (8, 11)]) {
-      b.rect(a + 5 - (w >> 1), d + dy, w + 1, 5, 0xff1f4a3a);
-      b.rect(a + 6 - (w >> 1), d + dy + 1, w - 1, 3, 0xff2f7a55);
-    }
-  }
-  for (var i = 0; i < 14; i++) {
-    final a = 8 + (noise(i, 3, 1) * 250).floor();
-    final d = 62 + (noise(i, 5, 2) * 52).floor();
-    if ((a > 60 && a < 132) || (a > 188 && a < 260)) continue;
-    b.disc(a, d, 5, 0xff6d6184);
-    b.disc(a - 1, d - 1, 3, 0xffaa9fb8);
-  }
-}
-
 void _kiosk(Brush b, int x, int y) {
   b.shadow(x + 10, y + 55, 44);
   b.wall(x + 16, y + 36, 32, 21, 0xfff2d7a8, 0xffddbd8c);
@@ -615,7 +559,6 @@ void _props(Brush b, CityPlan plan) {
     _lighthouse(b, 290, y - 12);
     return;
   }
-  _hill(b);
   _araucaria(b, 4, 176);
   _rock(b, 62, 190);
   _araucaria(b, 126, 182);
@@ -663,7 +606,6 @@ void paintScene(Brush b, CityPlan plan) {
     _ground(b, block);
   }
   _water(b, plan);
-  // O morro fica atrás dos prédios e as ruas passam por cima.
   _props(b, plan);
   for (final y in plan.streets) {
     _street(b, plan, y);
