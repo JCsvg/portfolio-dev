@@ -178,7 +178,7 @@ class PortfolioData {
     ExperienceItem(
       role: 'Membro do GEMP',
       organization:
-          'Maratona de Programação · Universidade Estadual de Londrina (UEL)',
+          'Grupo de Estudos de Maratona de Programação · Universidade Estadual de Londrina (UEL)',
       period: '2024 a Atual',
       badge: 'Membro',
       bullets: [
