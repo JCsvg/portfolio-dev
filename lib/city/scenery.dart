@@ -531,18 +531,19 @@ void _boat(Brush b, int x, int y) {
 }
 
 void _lighthouse(Brush b, int x, int y) {
-  for (final (a, d, r) in const [(22, 46, 11), (40, 48, 11), (50, 44, 7)]) {
+  for (final (a, d, r) in const [(22, 28, 11), (40, 30, 11), (50, 26, 7)]) {
     b.ball(x + a, y + d, r, 0xff85809a);
   }
-  for (var j = 0; j < 34; j++) {
-    final w = 16 + j ~/ 6;
+  // Torre baixa: o farol inteiro cabe entre a última rua e a borda.
+  for (var j = 0; j < 16; j++) {
+    final w = 16 + j ~/ 3;
     b.rect(x + 32 - (w >> 1) - 1, y + 10 + j, w + 2, 1, outline);
     b.rect(
       x + 32 - (w >> 1),
       y + 10 + j,
       w,
       1,
-      (j ~/ 9).isOdd ? 0xffe2592b : 0xfff4efd8,
+      (j ~/ 4).isOdd ? 0xffe2592b : 0xfff4efd8,
     );
   }
   b.box(x + 23, y + 9, 18, 2, 0xff3c3660);
@@ -555,8 +556,8 @@ void _props(Brush b, CityPlan plan) {
   if (plan.narrow) {
     final y = plan.water;
     _pier(b, 30, y, 96, 20);
-    _boat(b, 150, y + 2);
-    _lighthouse(b, 290, y - 12);
+    _boat(b, 150, y + 7);
+    _lighthouse(b, 290, y + 1);
     return;
   }
   _araucaria(b, 4, 176);
@@ -585,11 +586,11 @@ void _props(Brush b, CityPlan plan) {
   _roundGarden(b, 884, 500);
   _pier(b, 20, 604, 88, 26);
   _pier(b, 150, 604, 70, 22);
-  _boat(b, 236, 606);
+  _boat(b, 236, 611);
   _pier(b, 346, 604, 270, 20);
-  _boat(b, 700, 608);
+  _boat(b, 700, 611);
   _pier(b, 790, 604, 80, 24);
-  _lighthouse(b, 890, 592);
+  _lighthouse(b, 890, 605);
 }
 
 /// A cena parada, refeita ao trocar o tema ou a planta.

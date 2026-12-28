@@ -227,6 +227,51 @@ void main() {
     }
   });
 
+  for (final (width, height) in const [
+    (1101.0, 700.0),
+    (1150.0, 700.0),
+    (1280.0, 720.0),
+    (1366.0, 634.0),
+  ]) {
+    testWidgets('A $width px placas e nomes não cobrem a rua', (tester) async {
+      await load(tester, width, height);
+      await showMap(tester);
+      final city = tester.getRect(find.byType(CityBoard));
+      final s = city.width / widePlan.width;
+      Rect of(String key) => tester.getRect(find.byKey(Key(key)));
+      final signs = {
+        for (final d in District.values) d: of('sign-${d.name}'),
+      };
+      for (final block in widePlan.blocks) {
+        final sign = signs[block.district]!;
+        final area = block.area;
+        expect(sign.left, greaterThanOrEqualTo(city.left + area.left * s));
+        expect(sign.right, lessThanOrEqualTo(city.left + area.right * s));
+      }
+      final labels = [for (final id in places.keys) of('label-$id')];
+      for (final (i, label) in labels.indexed) {
+        for (final other in [...labels.skip(i + 1), ...signs.values]) {
+          expect(label.overlaps(other), isFalse, reason: '$i');
+        }
+      }
+      for (final y in widePlan.streets) {
+        final street = Rect.fromLTRB(
+          city.left,
+          city.top + y * s,
+          city.right,
+          city.top + (y + 32) * s,
+        );
+        final covers = [
+          for (final id in places.keys) ...[of('building-$id'), of('label-$id')],
+          ...signs.values,
+        ];
+        for (final rect in covers) {
+          expect(rect.overlaps(street), isFalse, reason: '$y $rect');
+        }
+      }
+    });
+  }
+
   for (final width in [1366.0, 390.0]) {
     testWidgets('Os 17 lugares a $width px, com descrição e botões', (
       tester,

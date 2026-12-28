@@ -147,6 +147,9 @@ class CityBoardState extends State<CityBoard>
       _sceneKey = (dark, plan);
     }
     final s = widget.scale;
+    // Placas e nomes encolhem junto com o mapa menor que o desenho, para não
+    // cobrirem a rua nem um ao outro.
+    final k = math.min(1.0, s);
     final size = Size(plan.width * s, plan.height * s);
     return SizedBox.fromSize(
       size: size,
@@ -190,18 +193,31 @@ class CityBoardState extends State<CityBoard>
                 top: block.sign.dy * s,
                 child: FractionalTranslation(
                   translation: const Offset(-.5, 0),
-                  child: DistrictSign(
-                    block.district,
-                    key: Key('sign-${block.district.name}'),
+                  child: Transform.scale(
+                    scale: k,
+                    alignment: Alignment.topCenter,
+                    // Placa mais larga que o bairro encolhe até caber.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: block.area.width * math.max(1, s) - 4,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: DistrictSign(
+                          block.district,
+                          key: Key('sign-${block.district.name}'),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            for (final id in places.keys) _building(id, s),
+            for (final id in places.keys) _building(id, s, k),
             if (_city.hover != null &&
                 Theme.of(context).platform != TargetPlatform.android &&
                 Theme.of(context).platform != TargetPlatform.iOS &&
                 !plan.narrow)
-              _tip(_city.hover!, s),
+              _tip(_city.hover!, s, k),
             if (widget.hint != null)
               Positioned(
                 left: 6,
@@ -215,10 +231,10 @@ class CityBoardState extends State<CityBoard>
     );
   }
 
-  Widget _building(String id, double s) {
+  Widget _building(String id, double s, double k) {
     final spot = _city.plan.spots[id]!;
     final place = places[id]!;
-    final width = math.min(spot.slot * s, 132 * math.max(1, s)).toDouble();
+    final width = math.min(spot.slot * s, 132 * math.max(1, s) * k).toDouble();
     final selected = _city.current == id;
     final over = _city.hover == id;
     final back = selected
@@ -266,9 +282,9 @@ class CityBoardState extends State<CityBoard>
     );
     return Positioned(
       left: spot.center * s - width / 2,
-      top: spot.top * s - 34,
+      top: spot.top * s - 34 * k,
       width: width,
-      height: 64 * s + 34,
+      height: 64 * s + 34 * k,
       child: Semantics(
         button: true,
         selected: selected,
@@ -284,38 +300,42 @@ class CityBoardState extends State<CityBoard>
           onFocusChange: (v) => _city.setHover(v ? id : null),
           child: Align(
             alignment: Alignment.topCenter,
-            child: SizedBox(
-              height: 32,
-              child: OverflowBox(
-                maxWidth: double.infinity,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    label,
-                    if (_city.visited.contains(id))
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          width: 10,
-                          height: 10,
-                          decoration: BoxDecoration(
-                            color: const Color(0xff6fd08c),
-                            border: Border.all(
-                              color: const Color(0xff0b0a18),
-                              width: 2,
+            child: Transform.scale(
+              scale: k,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                height: 32,
+                child: OverflowBox(
+                  maxWidth: double.infinity,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      label,
+                      if (_city.visited.contains(id))
+                        Positioned(
+                          right: -4,
+                          top: -4,
+                          child: Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: const Color(0xff6fd08c),
+                              border: Border.all(
+                                color: const Color(0xff0b0a18),
+                                width: 2,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    if (selected)
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 35,
-                        child: _Bounce(_city),
-                      ),
-                  ],
+                      if (selected)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          top: 35,
+                          child: _Bounce(_city),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -326,7 +346,7 @@ class CityBoardState extends State<CityBoard>
   }
 
   /// Caixa com a frase do projeto, junto do prédio sob o ponteiro.
-  Widget _tip(String id, double s) {
+  Widget _tip(String id, double s, double k) {
     final spot = _city.plan.spots[id]!;
     final project = PortfolioData.projects.firstWhere((p) => p.id == id);
     return Positioned.fill(
@@ -334,7 +354,7 @@ class CityBoardState extends State<CityBoard>
         child: CustomSingleChildLayout(
           delegate: _TipPlace(
             spot.center * s,
-            spot.top * s - 38,
+            spot.top * s - 34 * k - 4,
             (spot.top + 70) * s,
           ),
           child: Container(
