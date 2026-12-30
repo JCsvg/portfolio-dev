@@ -51,6 +51,7 @@ class ProjectsSection extends StatelessWidget {
             ? 'Cada prédio é um projeto. Clique num e eu ando até a porta. '
                   'Setas também andam.'
             : null,
+        center: true,
       ),
     );
     Widget city(CityPlan plan, double scale, {Widget? hint}) {

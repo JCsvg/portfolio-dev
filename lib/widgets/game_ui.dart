@@ -87,15 +87,25 @@ class GameLink extends StatelessWidget {
 
 /// Título de seção com a frase ao lado.
 class TitleBlock extends StatelessWidget {
-  const TitleBlock(this.title, this.description, {super.key});
+  const TitleBlock(
+    this.title,
+    this.description, {
+    super.key,
+    this.center = false,
+  });
   final String title;
   final String? description;
+
+  /// No mapa, o título fica sobre o meio do bloco, que também é centralizado.
+  final bool center;
+
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < 860;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Wrap(
+        alignment: center ? WrapAlignment.center : WrapAlignment.start,
         crossAxisAlignment: WrapCrossAlignment.end,
         spacing: 16,
         runSpacing: 4,

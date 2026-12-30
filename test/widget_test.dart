@@ -307,6 +307,33 @@ void main() {
     });
   }
 
+  for (final (width, height) in const [
+    (390.0, 844.0),
+    (1000.0, 700.0),
+    (1150.0, 700.0),
+    (1366.0, 560.0),
+    (1518.0, 704.0), // 1366x634 com o navegador em 90%
+    (1920.0, 1080.0),
+  ]) {
+    testWidgets('A ${width}x$height o título fica no meio do bloco', (
+      tester,
+    ) async {
+      await load(tester, width, height);
+      await showMap(tester);
+      var title = tester.getRect(find.text('Porto Ipê'));
+      final phrase = find.textContaining('Cada prédio é um projeto. Clique');
+      if (phrase.evaluate().isNotEmpty) {
+        title = title.expandToInclude(tester.getRect(phrase));
+      }
+      var block = tester.getRect(find.byType(CityBoard));
+      final side = find.byKey(const Key('panel-side'));
+      if (side.evaluate().isNotEmpty) {
+        block = block.expandToInclude(tester.getRect(side));
+      }
+      expect(title.center.dx, moreOrLessEquals(block.center.dx, epsilon: 1));
+    });
+  }
+
   testWidgets('Saíram pesquisa, filtros, copiar link e o contador', (
     tester,
   ) async {
